@@ -22,6 +22,7 @@ const OFF_MENU = /\b(pizza|burger|pasta|sandwich|momos?|sushi|shawarma|fries|tac
 const OPTIONS = /\b(?:show|list|options?|menu|restaurants?|kya (?:hai|milega|kya)|dikhao|dikha do|what(?:'s| is)? (?:do you have|all|good|available|there)|what (?:do|can) (?:you|i) (?:have|sell|serve|get|eat|order))\b/i;
 const ELSE = /\b(?:something else|anything else|other|another option|different|kuch (?:aur|or)|aur (?:kuch|dikhao)|cheaper|sasta|less expensive|faster|quicker|jaldi)\b/i;
 const QUESTION = /\?\s*$|^(?:is|are|does|do|how|what|whats|which|why|can|kitna|kitne|kya)\b/i;
+const ABOUT_DISH = /\b(?:spicy|teekha|mild|hot|contains?|allerg\w+|nuts?|peanuts?|dairy|gluten|egg|soy|price|cost|how much|kitna|kitne|how long|safe)\b/;
 export const HINGLISH = /\b(?:chahiye|chaiye|kuch|hai|karo|kar ?do|mujhe|khana|bhai|wala|aur|nahi|teekha|se kam|mangwa)\b/i;
 const SPICE = ["not spicy", "very mild", "mild", "medium spicy", "spicy", "very spicy"];
 const about = (d: { name: string; price: number; spice_level: number; allergens: string[] }, eta: number) =>
@@ -170,7 +171,11 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
     if (vocabulary.has(w) || vocabulary.has(w.replace(/s$/, ""))) return [w];
     return fixTypo(w, vocabulary) ?? [];
   }).join(" ");
-  const query = from ?? asQuery(t);
+  const query = from ? `${asQuery(t.slice(0, t.search(/\bfrom\s/)))} ${from}`.trim() : asQuery(t);
+  if (ctx.removed.length && !query && !inCart.length) {
+    const f = await call("search_restaurants", { limit: 8 });
+    return `${note}These are safe for you: ${listed((f.results ?? []) as Found[])}. Would you like one of them?`;
+  }
   const hasLimit = said.max_total !== null || said.max_eta !== null || said.min_spice !== null || said.max_spice !== null || said.diet !== null || said.avoid.length > 0;
   // An unfiltered search would "find" some dish for any message at all. Only do that when the user wants a pick.
   const browsing = OPTIONS.test(t);
@@ -182,8 +187,8 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
   const asksAboutDish = QUESTION.test(t) && !hasLimit && !/\b(?:can|could|may) (?:i|we|you) (?:have|get|order|please)|\bget me\b/.test(t);
   if (asksAboutDish) {
     const line = cart.lines.find((l) => l.dish.id === mentioned(t)?.id) ?? (query ? undefined : cart.lines[cart.lines.length - 1]);
-    if (line && /\b(?:it|this|that|is|spicy|contain|have|has|nuts?|price|cost|much|kitna|kitne)\b/.test(t)) return about({ ...line.dish, allergens: effectiveAllergens(line.dish) }, cart.eta);
-    if (!line && !query && ctx.lastSeen && /\b(?:it|this|that|spicy|nuts?|price|cost|much|kitna|kitne)\b/.test(t)) return about(ctx.lastSeen, ctx.lastSeen.eta_minutes);
+    if (line && ABOUT_DISH.test(t)) return about({ ...line.dish, allergens: effectiveAllergens(line.dish) }, cart.eta);
+    if (!line && !query && ctx.lastSeen && ABOUT_DISH.test(t)) return about(ctx.lastSeen, ctx.lastSeen.eta_minutes);
   }
   if (!query && !hasLimit && !wantsAnything(text)) return `${note}I'm best with food, and I couldn't spot a dish there. Try a dish name, a cuisine, "spicy under ₹300", or "show me options".`;
   const quantity = Math.min(said.quantity ?? 1, 50);

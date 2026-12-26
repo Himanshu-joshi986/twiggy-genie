@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVocabulary, decide, isExplicitYes, readConversation, readStated, understoodFully } from "../src/agent/intent";
+import { buildVocabulary, decide, isExplicitYes, onlyStated, readConversation, readStated, understoodFully } from "../src/agent/intent";
 
 describe("readStated", () => {
   it.each([
@@ -32,8 +32,17 @@ describe("isExplicitYes", () => {
 
 describe("understoodFully", () => {
   const v = buildVocabulary(["Paneer Biryani", "Masala Dosa", "Chinese", "Gulab Jamun"]);
-  it.each(["masala dosa please", "make it two", "no make it 1", "ek aur", "one paneer biryani", "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian", "chinese food, I am allergic to soy", "bhai kuch teekha khana hai, 300 se kam mein", "a dessert under 150", "Show me the order preview", "where is my order?", "okay, your first suggestion please"])("code: %s", (t) => expect(understoodFully(t, v)).toBe(true));
-  it.each(["masala dosa without onion", "masala dosa and paneer biryani", "something for my date", "is masala dosa spicy?", "swap the paneer for something less spicy", "paneer biryani but not from yesterday's place", "make it two and add a gulab jamun", "i am sad", "order food"])("model: %s", (t) => expect(understoodFully(t, v)).toBe(false));
+  it.each(["masala dosa please", "make it two", "no make it 1", "ek aur", "one paneer biryani", "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian", "chinese food, I am allergic to soy", "bhai kuch teekha khana hai, 300 se kam mein", "a dessert under 150", "Show me the order preview", "where is my order?", "okay, your first suggestion please", "okay, 10 of your first suggestion please", "your first suggestion please, up to 500 is fine", "wait, I am allergic to dairy", "swap the paneer for something less spicy"])("code: %s", (t) => expect(understoodFully(t, v)).toBe(true));
+  it.each(["masala dosa without onion", "masala dosa and paneer biryani", "something for my date", "is masala dosa spicy?", "swap the paneer for whatever my mother likes", "paneer biryani but not from yesterday's place", "make it two and add a gulab jamun", "i am sad", "order food"])("model: %s", (t) => expect(understoodFully(t, v)).toBe(false));
+});
+
+describe("onlyStated", () => {
+  it("drops filters the user never mentioned and keeps the ones they did", () => {
+    expect(onlyStated("search_restaurants", { query: "jeera rice", cuisine: "South Indian", max_price: 200, limit: 1 }, ["order a jeera rice from Dosa House 41"])).toEqual({ query: "jeera rice", limit: 5 });
+    expect(onlyStated("search_restaurants", { query: "dosa", max_price: 200, min_spice: 3 }, ["a dosa for my cousin"])).toEqual({ query: "dosa" });
+    expect(onlyStated("search_restaurants", { cuisine: "Chinese", max_price: 300, min_spice: 3 }, ["spicy chinese for my cousin under 300"])).toEqual({ cuisine: "Chinese", max_price: 300, min_spice: 3 });
+    expect(onlyStated("preview_order", { max_total: 2000 }, ["one dosa"])).toEqual({});
+  });
 });
 
 describe("decide", () => {

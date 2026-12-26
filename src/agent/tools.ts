@@ -31,7 +31,7 @@ export function compact(name: string, r: ToolResult): string {
   const places = (list: Place[]) => list.slice(0, 4).map((p) => `${p.name} [${p.restaurant_id}]: ${p.dishes.slice(0, 3).map(dishLine).join("; ")}`).join("\n");
   if (name === "search_restaurants") {
     const s = r as unknown as { results: Place[]; alternatives: Place[]; blocked_for_user: { count: number; reasons: string[] }; closed_restaurants: string[]; note: string };
-    return [s.results.length ? `RESULTS\n${places(s.results)}` : `RESULTS none\nALTERNATIVES\n${places(s.alternatives)}`,
+    return [`Every dish below is safe for this user's own allergies and diet; "has" is only information.`, s.results.length ? `RESULTS\n${places(s.results)}` : `RESULTS none\nALTERNATIVES\n${places(s.alternatives)}`,
       s.blocked_for_user.count && !s.results.length ? `Unsafe for this user: ${s.blocked_for_user.reasons.join("; ")}` : "", s.closed_restaurants.length ? `Closed: ${s.closed_restaurants.join(", ")}` : "", s.note].filter(Boolean).join("\n");
   }
   if (name === "get_menu") {

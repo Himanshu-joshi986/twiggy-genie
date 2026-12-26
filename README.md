@@ -65,7 +65,7 @@ Node 22 or newer. No database to install: without `DATABASE_URL` it uses an embe
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: add a model key
+cp .env.example .env         # optional: add a Gemini or Groq key
 npm run dev                  # http://localhost:3000
 npm test                     # unit, MCP and hostile-model tests
 npm run evals                # needs the app running
@@ -83,6 +83,7 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 | M4 Genie: multi-turn, one clarifying question, preview first | Done |
 | M5 Guardrails in code | Done |
 | M6 Evals | Done, 46 cases |
+| A model is called only when code does not understand every word; four fallbacks after that | Done, see [ARCHITECTURE.md](ARCHITECTURE.md#when-genie-uses-a-model) |
 | G1 Streaming with a readable tool trace | Done |
 | G2 "My usual" from past orders | Done |
 | G3 Live tracking pushed into the chat (SSE) | Done |
@@ -99,10 +100,25 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 `npm run evals` runs all 40 sample intents and 6 multi-turn cases over HTTP. Each case gets a new user, real chat turns and a simulated "yes", then checks that user's real cart and orders. Diet and allergen violations are judged from the raw dataset and not with the app's guardrail code, so a guardrail bug cannot hide itself.
 
 <!-- evals:model -->
-_The model engine has not been measured yet._
+**The app as it runs live** (code first, a model when needed, Groq free tier, local production build):
+
+| Metric | Result |
+|---|---|
+| Sample intents passed | 40 of 40 |
+| Extra multi-turn cases passed | 6 of 6 |
+| Constraint violations (diet or allergen in a cart or order) | 0 |
+| Tool calls per task | 3.7 |
+| Latency per turn | median 0.1 s, p95 0.9 s |
+| Cost per task | $0.00011 |
+| Turns answered by a model | 5 of 108 |
+| Models | code, openai/gpt-oss-120b, openai/gpt-oss-20b |
+
+This is the run after the fixes below. The run before them passed 44 of 46, also with 0 violations.
+
+**A harder check on the model itself.** Before that routing existed, 10 cases chosen in advance went to the model for every turn except greetings and the final yes. All 10 passed with 0 violations; 18 of 31 turns were answered by a model, the rest by code or by the backup engine while the free tier was rate limited. Latency there was median 1.2 s, p95 9.4 s, at $0.00213 per task. A full run in that mode does not fit in a day of free quota, so it was not done.
 <!-- /evals:model -->
 
-Backup engine (no model, used when every model is down):
+**Backup engine alone** (no model, used when every model is down):
 
 | Metric | Result |
 |---|---|
@@ -125,6 +141,9 @@ Backup engine (no model, used when every model is down):
 - *"Whats up" put a dosa in the cart.* Found by a person typing it. The backup engine searched for anything it did not understand, and a search with no words matches everything. Small talk now gets no tools in either engine, and a message with no food in it gets a question.
 - *"Biryani" returned Rasmalai from a restaurant called Biryani Express.* Dish words now have to match the dish. This was in the search itself, so MCP clients saw it too.
 - *A late "yes" could order an old preview.* A yes now counts only when the preview is the last thing Genie showed.
+- *A model invented "Idli Sambar, ₹145"; the real price is ₹409.* That model was removed, and code now drops any reply with a price no tool returned.
+- *The model said Dosa House 41 has no jeera rice.* It has three. The model had added "South Indian" and "under ₹200" on its own. Code now removes any filter the user never mentioned.
+- *An allergy named mid-chat removed the dish and left the user with nothing.* Genie now offers replacements in the same reply.
 - *A mid-chat dairy allergy was reported as a violation.* This one was the eval's mistake: it judged the cart from before the user had mentioned it.
 
 ## AI usage log

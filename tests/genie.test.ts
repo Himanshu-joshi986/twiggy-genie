@@ -51,7 +51,7 @@ describe("backup engine", () => {
     expect(after[0]).toMatchObject({ quantity: 2 });
     expect(after[0].spice_level).toBeLessThan(before.spice_level);
   });
-  it.each(["hii", "whats up", "asdf qwer", "why is the sky blue", "tell me a joke"])("leaves the cart alone when there is no food in the message: %s", async (text) => {
+  it.each(["hii", "whats up", "asdf qwer", "why is the sky blue", "tell me a joke", "is it raining there?"])("leaves the cart alone when there is no food in the message: %s", async (text) => {
     const c = new Chat(await makeUser(db, { diet: "veg" }));
     expect((await c.say(text)).tools).toEqual([]);
     await c.say("masala dosa please");
@@ -73,6 +73,20 @@ describe("backup engine", () => {
     expect((await c.cart()).items).toHaveLength(1);
     await c.say("remove it");
     expect((await c.cart()).items).toHaveLength(0);
+  });
+  it("offers something else when an allergy removes the dish", async () => {
+    const c = new Chat(await makeUser(db));
+    await c.say("butter chicken please");
+    const r = await c.say("wait, I am allergic to dairy");
+    expect(r.text).toMatch(/^I removed Butter Chicken.*Would you like one of them\?$/);
+    expect((await c.cart()).items).toEqual([]);
+  });
+  it("orders the named dish from the named restaurant", async () => {
+    const c = new Chat(await makeUser(db, { city: "Pune" }));
+    await c.say("order a jeera rice from Dosa House 41");
+    const [item] = (await c.cart()).items;
+    const has = (await db.query("select 1 from dishes where restaurant_id = 'R041' and name ilike 'jeera rice%'")).rows.length > 0;
+    expect(item ? /jeera rice/i.test(item.name) : !has).toBe(true);
   });
   it("remembers which dish a follow-up question is about", async () => {
     const c = new Chat(await makeUser(db, { diet: "veg" }));

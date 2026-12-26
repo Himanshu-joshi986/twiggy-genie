@@ -2,7 +2,7 @@ import { convertToModelMessages, createUIMessageStream, dynamicTool, isStepCount
 import type { Db } from "../lib/db";
 import { applyStatedLimits, loadCart } from "../domain/cart";
 import type { User } from "../domain/types";
-import { buildVocabulary, decide, isExplicitYes, readConversation, understoodFully } from "./intent";
+import { buildVocabulary, decide, isExplicitYes, onlyStated, readConversation, understoodFully } from "./intent";
 import { configuredModels, modelChain } from "./models";
 import { buildPrompt } from "./prompt";
 import { HINGLISH, OVER_LIMIT, runRules, type Dish } from "./rules";
@@ -40,7 +40,8 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
     onError: (e) => { console.error("[genie]", e); return "Something went wrong. Please try again."; },
     execute: async ({ writer }) => {
       const userText = textOf(messages.at(-1)!);
-      const said = readConversation(messages.filter((m) => m.role === "user").map(textOf));
+      const userTexts = messages.filter((m) => m.role === "user").map(textOf);
+      const said = readConversation(userTexts);
       const { removed } = await applyStatedLimits(db, user, said);
       // Status updates ("started cooking") are pushed in between and are not part of the conversation.
       const lastReply = messages.findLast((m) => m.role === "assistant" && !m.id.startsWith("update-"));
@@ -68,7 +69,7 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
       try {
         const models = options.engine === "rules" ? [] : (options.models ?? configuredModels());
         // The model is for messages that need understanding. Greetings, a plain yes, "make it two" and "masala dosa under 300" do not.
-        const byCode = decision.mode !== "act" || isExplicitYes(userText) || understoodFully(userText, vocab);
+        const byCode = decision.mode !== "act" || isExplicitYes(userText) || (understoodFully(userText, vocab) && !(lastReply?.metadata?.engine === "llm" && /\b(?:first|second|third)\b/i.test(userText))); // "the first one" in a list that a model wrote is the model's to resolve
         const answered = models.length > 0 && !byCode && ((await answerWithModel(models)) || (untrue && !used.some((t) => MUTATIONS.has(t)) && (await answerWithModel(models, CORRECTION))));
         if (!answered) {
           meta.engine = meta.model = byCode && options.engine !== "rules" ? "code" : "rules";
@@ -94,7 +95,7 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
       async function answerWithModel(models: Models, correction?: string): Promise<boolean> {
         const tools: ToolSet = Object.fromEntries(mcp.tools.filter((t) => !NOT_FOR_MODEL.has(t.name)).map((t) => [t.name, dynamicTool({
           description: t.description, inputSchema: jsonSchema(t.inputSchema as Parameters<typeof jsonSchema>[0]),
-          execute: (input) => call(t.name, input as Record<string, unknown>),
+          execute: (input) => call(t.name, onlyStated(t.name, (input ?? {}) as Record<string, unknown>, userTexts)),
           toModelOutput: ({ output }) => ({ type: "text", value: compact(t.name, output as ToolResult) }), // the screen gets it all, the model a digest
         })]));
         const result = streamText({

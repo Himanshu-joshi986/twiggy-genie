@@ -128,8 +128,10 @@ export function decide(text: string, ctx: TurnContext): Decision {
 /* ---------- is a model needed at all? ---------- */
 
 const NUM = "\\d{1,2}|" + Object.keys(NUMBER_WORDS).join("|");
-const COMMAND = new RegExp(`^(?:(?:no|ok|okay|please|actually)[\\s,]+)*(?:make (?:it|that) (?:${NUM})|(?:${NUM}) kar ?do|ek aur|one more|another one|(?:remove it|isko hata ?do)|\\d{1,2}|show me (?:the order preview|my cart)|(?:what(?:'?s| is) )?(?:in )?my cart|what(?:'?s| is) the total|(?:clear|empty) (?:the |my )?cart|(?:order )?my usual|(?:the |your )?(?:first|second|third)(?: one| suggestion)?|(?:where(?:'?s| is)|track) my order|cancel (?:my|the) order|no|nope|nahi|not (?:yet|now))(?: please| bhai)?[\\s.!?]*$`, "i");
-const PLAIN = new Set(("a an the one some i im i'm am want need would like get give me us order bring send please pls for of my now today tonight ok okay then hi hey hello " +
+const COMMAND = new RegExp(`^(?:(?:no|ok|okay|please|actually)[\\s,]+)*(?:make (?:it|that) (?:${NUM})|(?:${NUM}) kar ?do|ek aur|one more|another one|(?:remove it|isko hata ?do)|\\d{1,2}|show me (?:the order preview|my cart)|(?:what(?:'?s| is) )?(?:in )?my cart|what(?:'?s| is) the total|(?:clear|empty) (?:the |my )?cart|(?:order )?my usual|(?:where(?:'?s| is)|track) my order|cancel (?:my|the) order|no|nope|nahi|not (?:yet|now))(?: please| bhai)?[\\s.!?]*$`, "i");
+/** "Okay, 2 of your first suggestion please, up to 500 is fine". */
+export const PICKS_ONE = /^(?:(?:ok|okay|yes|sure)[\s,]+)*(?:\d{1,2} (?:of )?)?(?:the |your )?(?:first|second|third)(?: one| suggestion)?(?: please)?[\s,.!]*(?:is (?:fine|ok|okay))?[\s.!]*$/i;
+const PLAIN = new Set(("wait a an the one some i im i'm am want need would like get give me us order bring send please pls for of my now today tonight ok okay then hi hey hello " +
   "food dish meal lunch dinner breakfast something anything add from plate plates that is mujhe kuch khana chahiye chaiye hai bhai yaar ek mein " + Object.keys(NUMBER_WORDS).join(" ")).split(" "));
 const LIMITS = [
   /(?:that\s+(?:arrives?|comes?|reaches)\s+|delivered\s+|arriving\s+)?(?:in|within|under)?\s*\d{1,3}\s*-?\s*(?:minutes?|mins?|minat)\b/gi,
@@ -146,11 +148,31 @@ export function understoodFully(text: string, vocabulary: Set<string>): boolean 
   const t = text.trim().toLowerCase().replace(/[’`]/g, "'").replace(/(\d),(\d{3})/g, "$1$2");
   if (COMMAND.test(t)) return true;
   if (t.includes("?")) return false;
+  const swap = t.match(/^(?:please\s+)?(?:swap|replace|change)\s+(.+?)\s+(?:for|with|to)\s+(.+?)[\s.!]*$/);
+  if (swap) return `${swap[1]} ${swap[2]}`.split(/\s+/).every((w) => vocabulary.has(w) || /^(?:the|my|it|that|a|an|one|something|else|less|more|spicy|spicier|milder|mild)$/.test(w));
+  if (PICKS_ONE.test(LIMITS.reduce((s, re) => s.replace(re, " "), t).replace(/\s+/g, " ").trim())) return true;
   const rest = [...AVOID, ...LIMITS].reduce((s, re) => s.replace(re, " "), t).split(/[^a-z0-9'₹]+/).filter(Boolean);
   const isFood = (w: string) => vocabulary.has(w) || vocabulary.has(w.replace(/s$/, ""));
   const s = readStated(t);
   const isRequest = rest.some(isFood) || s.max_total !== null || s.max_eta !== null || s.min_spice !== null || s.max_spice !== null || s.diet !== null || s.avoid.length > 0;
   return isRequest && rest.every((w) => isFood(w) || PLAIN.has(w) || /^\d{1,2}$/.test(w));
+}
+
+/**
+ * Models like to add filters nobody asked for ("South Indian", "under 200"), and then report that nothing was
+ * found. A filter survives only if the user said something that could have meant it.
+ */
+export function onlyStated(tool: string, args: Record<string, unknown>, userTexts: string[]): Record<string, unknown> {
+  const said = userTexts.join(" ").toLowerCase();
+  const number = (n: unknown) => said.replace(/(\d),(\d{3})/g, "$1$2").includes(String(n));
+  const reason: Record<string, boolean> = {
+    max_price: userTexts.some((u) => readStated(u).max_total !== null) || /cheap|sasta|budget|less expensive|(?:₹|rs\.?)\s*\d/.test(said), max_total: number(args.max_total),
+    max_eta_minutes: /min|hour|fast|quick|jaldi|soon|hurry/.test(said), min_rating: /rat(?:ed|ing)|best|top|star|good/.test(said),
+    min_spice: /spic|teekh|tikh|hot|fiery/.test(said), max_spice: /spic|mild|teekh|tikh|light|kid|plain/.test(said),
+    veg_only: /veg|jain|meat/.test(said), cuisine: !args.query, include_closed: /clos/.test(said),
+  };
+  const kept = Object.fromEntries(Object.entries(args).filter(([k]) => reason[k] ?? true));
+  return tool === "search_restaurants" && kept.limit !== undefined ? { ...kept, limit: Math.max(5, Number(kept.limit) || 5) } : kept;
 }
 
 /** Words that make a request searchable: everything in dish, cuisine and restaurant names, plus a few synonyms. */

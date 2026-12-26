@@ -27,7 +27,7 @@ const dishes = new Map((JSON.parse(readFileSync("data/dishes.json", "utf8")) as 
 const intents = JSON.parse(readFileSync("data/intents.json", "utf8")) as Case[];
 
 interface Item { dish_id: string; name: string; quantity: number }
-interface Turn { user: string; reply: string; tools: { name: string; output: Record<string, any> }[]; ms: number; engine: string; model: string; tokens: [number, number] }
+interface Turn { user: string; reply: string; tools: { name: string; input: unknown; output: Record<string, any> }[]; ms: number; engine: string; model: string; tokens: [number, number] }
 
 async function http(path: string, token: string | null, body?: unknown) {
   for (let attempt = 0; ; attempt++) {
@@ -52,7 +52,7 @@ class Session {
     const turn: Turn = {
       user: text, ms: Date.now() - start,
       reply: reply.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join(" "),
-      tools: reply.parts.flatMap((p) => (p.type === "dynamic-tool" ? [{ name: p.toolName, output: (p.output ?? {}) as Record<string, any> }] : [])),
+      tools: reply.parts.flatMap((p) => (p.type === "dynamic-tool" ? [{ name: p.toolName, input: p.input, output: (p.output ?? {}) as Record<string, any> }] : [])),
       engine: reply.metadata?.engine ?? "?", model: reply.metadata?.model ?? "?", tokens: [reply.metadata?.input_tokens ?? 0, reply.metadata?.output_tokens ?? 0],
     };
     this.turns.push(turn);
