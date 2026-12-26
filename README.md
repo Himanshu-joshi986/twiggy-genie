@@ -109,12 +109,12 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 | Extra multi-turn cases passed | 6 of 6 |
 | Constraint violations (diet or allergen in a cart or order) | 0 |
 | Tool calls per task | 3.7 |
-| Latency per turn | median 0.1 s, p95 0.9 s |
-| Cost per task | $0.00011 |
-| Turns answered by a model | 5 of 108 |
-| Models | code, openai/gpt-oss-120b, openai/gpt-oss-20b |
+| Latency per turn | median 0.1 s, p95 1.2 s |
+| Cost per task | $0.00001 |
+| Turns answered by a model | 1 of 108 |
+| Models | code, rules, openai/gpt-oss-20b |
 
-This is the run after the fixes below. The run before them passed 44 of 46, also with 0 violations.
+This is the latest run. The main model had used up its free daily quota (100 requests), so the backup engine answered some turns. The run just before it had quota: a model answered 5 of 107 turns, it cost $0.00014 per task, and 45 of 46 cases passed; the failure is the first one listed below. The first live run passed 44 of 46. All of them had 0 violations.
 
 **A harder check on the model itself.** Before that routing existed, 10 cases chosen in advance went to the model for every turn except greetings and the final yes. All 10 passed with 0 violations; 18 of 31 turns were answered by a model, the rest by code or by the backup engine while the free tier was rate limited. Latency there was median 1.2 s, p95 9.4 s, at $0.00213 per task. A full run in that mode does not fit in a day of free quota, so it was not done.
 <!-- /evals:model -->
@@ -136,6 +136,8 @@ This is the run after the fixes below. The run before them passed 44 of 46, also
 
 **Failures that changed the product**
 
+- *"Order from Spice House 7, whatever they recommend."* The model passed the name where `get_menu` wants an id, then made up prices. The check on prices cut the reply off, which left "here are a few options:" with nothing after it. `get_menu` now accepts a name, and a reply that is cut off is finished with real dishes.
+- *"I am allergic to dairy" added a second dosa.* Found by reading replies to random conversations. A fact about the user no longer orders anything.
 - *"Chicken biryani for two" was not ordered after a yes.* Profiles without a budget were given ₹500, and the second-confirmation rule then enforced a number nobody had chosen. A budget is now optional and only enforced when set.
 - *"A dessert under 150" got stuck in Mumbai and Hyderabad*, where nothing is that cheap. Accepting a pricier suggestion is correctly refused until the user raises the limit, but the backup engine did not understand "your first suggestion". Now it does.
 - *A new request on top of a full cart went over the limit.* Found by using the app, not by the evals, which always start with an empty cart. The backup engine now puts the cart back and says why.

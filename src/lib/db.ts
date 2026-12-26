@@ -10,21 +10,26 @@ export interface Db extends Queryable {
   tx<T>(fn: (q: Queryable) => Promise<T>): Promise<T>;
 }
 
+/** Postgres text cannot hold a NUL character. Drop it here, so that no input anywhere can turn into a 500. */
+const clean = (params?: unknown[]) => params?.map((p) => (typeof p === "string" ? p.replaceAll("\0", "") : p));
+
 /** Hosted Postgres (Neon). */
 async function openPostgres(connectionString: string): Promise<Db> {
   const { Pool } = await import("pg");
-  const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 10_000 });
+  const pool = new Pool({ connectionString, max: 5, idleTimeoutMillis: 5_000, connectionTimeoutMillis: 15_000 });
+  // On Vercel, close idle connections before the function is suspended; otherwise the next request may get a dead one.
+  if (process.env.VERCEL) (await import("@vercel/functions")).attachDatabasePool(pool);
   // An idle connection dropped by the server must not crash the process.
   pool.on("error", (e) => console.error("[db] idle client error", e.message));
   return {
-    query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await pool.query(sql, params)).rows as T[] }),
+    query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await pool.query(sql, clean(params))).rows as T[] }),
     exec: async (sql) => void (await pool.query(sql)),
     async tx(fn) {
       const client = await pool.connect();
       try {
         await client.query("begin");
         const out = await fn({
-          query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await client.query(sql, params)).rows as T[] }),
+          query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await client.query(sql, clean(params))).rows as T[] }),
         });
         await client.query("commit");
         return out;
@@ -44,11 +49,11 @@ export async function openPglite(dir?: string): Promise<Db> {
   if (dir) await (await import("node:fs/promises")).mkdir(dir, { recursive: true });
   const pg = dir ? new PGlite(dir) : new PGlite();
   const db: Db = {
-    query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await pg.query<T>(sql, params as never[])).rows }),
+    query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await pg.query<T>(sql, clean(params) as never[])).rows }),
     exec: async (sql) => void (await pg.exec(sql)),
     tx: (fn) =>
       pg.transaction((t) =>
-        fn({ query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await t.query<T>(sql, params as never[])).rows }) }),
+        fn({ query: async <T,>(sql: string, params?: unknown[]) => ({ rows: (await t.query<T>(sql, clean(params) as never[])).rows }) }),
       ) as never,
   };
   await setupDatabase(db);

@@ -105,7 +105,7 @@ export function createTwiggyServer(db: Db, user: User) {
   server.registerTool("get_menu", {
     title: "Get a restaurant's menu",
     description: "Full menu of one restaurant. Dishes with allowed=false break this user's diet or allergies and cannot be added.",
-    inputSchema: z.object({ restaurant_id: z.string().max(40).describe("e.g. R001"), only_allowed: z.boolean().optional().describe("Leave out dishes this user cannot have") }),
+    inputSchema: z.object({ restaurant_id: z.string().max(40).describe("e.g. R001. The exact restaurant name also works."), only_allowed: z.boolean().optional().describe("Leave out dishes this user cannot have") }),
     outputSchema: menuOut, annotations: readOnly,
   }, ({ restaurant_id, only_allowed }) => run("get_menu", async () => getMenu(db, user, await current(), restaurant_id, only_allowed)));
 
@@ -140,7 +140,7 @@ export function createTwiggyServer(db: Db, user: User) {
   server.registerTool("preview_order", {
     title: "Preview the order",
     description: "Check the cart and get a confirmation_id (valid 10 minutes, single use, tied to this exact cart). Does NOT order. Show the preview to the user and wait for a yes.",
-    inputSchema: z.object({ max_total: z.number().int().positive().optional().describe("Spending limit the user stated for this order, in rupees. The preview is refused above it.") }),
+    inputSchema: z.object({ max_total: z.number().positive().optional().describe("Spending limit the user stated for this order, in rupees. The preview is refused above it.") }),
     outputSchema: previewOut, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, (input) => run("preview_order", () => previewOrder(db, user, input)));
 

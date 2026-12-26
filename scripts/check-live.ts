@@ -152,6 +152,20 @@ check("M4", "nothing ordered before a yes", (await http("/api/orders", a)).body.
 let yes = await say(a, chat, "yes");
 if (/checking once more/i.test(yes.reply)) yes = await say(a, chat, "yes");
 check("M4", "\"yes\" places it", (await http("/api/orders", a)).body.recent_orders.length === 1, yes.reply);
+/* The same request, sent the ways a rushed client or a double click sends it */
+{
+  const t = await newUser({ diet: "nonveg", allergens: [], city: "Bengaluru", budget: 5000 });
+  const raw = async (name: string, a: Json = {}) => (await http("/mcp", t, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: a } })).body.result as Json;
+  await Promise.all(Array.from({ length: 8 }, () => raw("add_to_cart", { dish_id: "D0001" })));
+  const cart = await raw("view_cart");
+  check("MCP", "a plain HTTP client without an Accept header gets JSON", !!cart?.structuredContent, JSON.stringify(cart));
+  check("MCP", "8 adds at the same moment all count", cart?.structuredContent?.items[0]?.quantity === 8, JSON.stringify(cart?.structuredContent?.items));
+  const id = (await raw("preview_order")).structuredContent.confirmation_id;
+  let placed = await Promise.all(Array.from({ length: 8 }, () => raw("place_order", { confirmation_id: id })));
+  const second = placed.find((r) => r.structuredContent?.status === "NEEDS_SECOND_CONFIRMATION");
+  if (second) placed = await Promise.all(Array.from({ length: 8 }, () => raw("place_order", { confirmation_id: second.structuredContent.confirmation_id })));
+  check("MCP", "a double click places one order, not two", placed.filter((r) => r.structuredContent?.status === "PLACED").length === 1);
+}
 const fresh = await newUser(profile);
 const vague = await say(fresh, [], "something nice");
 check("M4", "a vague request gets one question and no action", (vague.reply.match(/\?/g) ?? []).length === 1 && vague.tools.length === 0, vague.reply);

@@ -226,9 +226,10 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
 }
 
 export async function getMenu(db: Db, user: User, c: Constraints, restaurantId: string, onlyAllowed = false) {
-  const { rows } = await db.query<Restaurant>("select * from restaurants where id = $1", [restaurantId]);
-  if (!rows[0]) throw new DomainError("NOT_FOUND", `There is no restaurant with id ${plainLabel(restaurantId)}.`);
-  const dishes = await db.query<Dish>("select * from dishes where restaurant_id = $1 order by id", [restaurantId]);
+  // Assistants often send the name they just read out instead of the id. A full name is unique enough within one city.
+  const { rows } = await db.query<Restaurant>("select * from restaurants where id = upper($1) or (lower(name) = lower($1) and city = $2) order by id limit 1", [restaurantId.trim(), user.city]);
+  if (!rows[0]) throw new DomainError("NOT_FOUND", `There is no restaurant "${plainLabel(restaurantId)}" in ${user.city}. Find one with search_restaurants, which also offers alternatives.`);
+  const dishes = await db.query<Dish>("select * from dishes where restaurant_id = $1 order by id", [rows[0].id]);
   const travel = travelMinutes(rows[0], user);
   const views = dishes.rows.map((d) => dishView(d, c, travel));
   return {

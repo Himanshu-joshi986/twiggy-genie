@@ -44,7 +44,8 @@ export function readStated(text: string): Stated {
   const spicy = !mild && /\b(?:spicy|teekha|tikha|spicier|fiery)\b/.test(t);
   const q =
     t.match(/\b(\d{1,2})\s*(?:x|plates?|portions?|pcs|pieces?|servings?)?\s+(?!min|km|₹|rs|rupee|se kam|tak)[a-z]/)?.[1] ??
-    t.match(/\b(?:make (?:it|that)|for|quantity|x)\s+(\d{1,2})\b(?!\s*(?:min|rs|rupee))/)?.[1];
+    t.match(/\b(?:make (?:it|that)|for|quantity|x)\s+(\d{1,2})\b(?!\s*(?:min|rs|rupee))/)?.[1] ??
+    t.match(/\bx(\d{1,2})\b/)?.[1];
   const w = t.match(new RegExp(`\\b(?:make (?:it|that)|order|get|for|want|a|bhejo|chahiye)\\s+(${Object.keys(NUMBER_WORDS).join("|")})\\b`))?.[1] ?? t.match(/\b(ek|do|teen|char|paanch|two|three|four|five)\s+(?:plates?\s+)?[a-z]/)?.[1];
   return {
     avoid: normalizeAllergens(avoid).known,
@@ -83,8 +84,8 @@ export interface TurnContext { cartItems: number; hasPastTurn: boolean; justAske
 export type Decision = { mode: "act" } | { mode: "chat"; reply: string } | { mode: "ask"; why: string; question: string };
 
 const REFERS_BACK = /^(?:please\s+)?(?:make (?:it|that)|same (?:again|thing|one)|add (?:one|two|another)(?: more)?$|(?:one|two|ek|do) more|another one|double it|ek aur|do kar ?do|swap|remove it|change it)/i;
-const ORDERISH = /\b(?:some|any)thing\b|\bfood\b|\bhungry\b|\bbhook\b|\bkuch\b|\bkhana\b|\border\b|\beat\b|\bsurprise\b|\blunch\b|\bdinner\b|\bbreakfast\b|\bsnacks?\b|\bmeal\b/i;
-const NOT_A_REQUEST = /\b(?:track|where|status|cancel|usual|last time|previous|history|help|who|how|what can|kahan)\b/i;
+const ORDERISH = /\b(?:some|any)thing\b|\bfood\b|\bhungry\b|\bbhookh?\b|\bkuch\b|\bkhana\b|\border\b|\beat\b|\bsurprise\b|\blunch\b|\bdinner\b|\bbreakfast\b|\bsnacks?\b|\bmeal\b/i;
+const NOT_A_REQUEST = /\b(?:track|where|status|cancel|usual|last time|last order|reorder|previous|history|help|who|how|what can|kahan)\b/i;
 
 /** Small talk, matched against the whole message, so "hi, one masala dosa" is still an order. */
 const FILLER = "(?:[\\s,.!?]*(?:genie|twiggy|there|bro|bhai|yaar|dude|man|buddy|friend|ji|today|again|so much|a lot))*";
@@ -121,14 +122,14 @@ export function decide(text: string, ctx: TurnContext): Decision {
     s.max_total !== null || s.max_eta !== null || s.min_spice !== null || s.max_spice !== null || s.diet !== null || s.avoid.length > 0 ||
     t.toLowerCase().split(/[^a-z0-9]+/).some((w) => ctx.vocabulary.has(w) || ctx.vocabulary.has(w.replace(/s$/, "")));
   if (!specific && ORDERISH.test(t))
-    return { mode: "ask", why: "no cuisine, dish, restaurant, price, time or spice level given", question: "Happy to help! Are you in the mood for something spicy, something light, or a dessert?" };
+    return { mode: "ask", why: "no cuisine, dish, restaurant, price, time or spice level given", question: "Happy to help! Are you in the mood for something spicy, something mild, or a dessert?" };
   return { mode: "act" };
 }
 
 /* ---------- is a model needed at all? ---------- */
 
 const NUM = "\\d{1,2}|" + Object.keys(NUMBER_WORDS).join("|");
-const COMMAND = new RegExp(`^(?:(?:no|ok|okay|please|actually)[\\s,]+)*(?:make (?:it|that) (?:${NUM})|(?:${NUM}) kar ?do|ek aur|one more|another one|(?:remove it|isko hata ?do)|\\d{1,2}|show me (?:the order preview|my cart)|(?:what(?:'?s| is) )?(?:in )?my cart|what(?:'?s| is) the total|(?:clear|empty) (?:the |my )?cart|(?:order )?my usual|(?:where(?:'?s| is)|track) my order|cancel (?:my|the) order|no|nope|nahi|not (?:yet|now))(?: please| bhai)?[\\s.!?]*$`, "i");
+const COMMAND = new RegExp(`^(?:(?:no|ok|okay|please|actually)[\\s,]+)*(?:make (?:it|that) (?:${NUM})|(?:${NUM}) kar ?do|ek aur|one more|another one|(?:remove it|isko hata ?do)|\\d{1,2}|show me (?:the order preview|my cart)|(?:what(?:'?s| is) )?(?:in )?my cart|what(?:'?s| is) the total|(?:clear|empty) (?:the |my )?cart|(?:order )?my usual|(?:repeat|reorder|order) (?:my |the )?(?:last|previous) order|reorder|(?:something |anything )?cheaper|(?:where(?:'?s| is)|track) my order|cancel (?:my|the) order|no|nope|nahi|not (?:yet|now))(?: please| bhai)?[\\s.!?]*$`, "i");
 /** "Okay, 2 of your first suggestion please, up to 500 is fine". */
 export const PICKS_ONE = /^(?:(?:ok|okay|yes|sure)[\s,]+)*(?:\d{1,2} (?:of )?)?(?:the |your )?(?:first|second|third)(?: one| suggestion)?(?: please)?[\s,.!]*(?:is (?:fine|ok|okay))?[\s.!]*$/i;
 const PLAIN = new Set(("wait a an the one some i im i'm am want need would like get give me us order bring send please pls for of my now today tonight ok okay then hi hey hello " +
@@ -148,17 +149,22 @@ export const onlyRaisesLimit = (text: string) =>
  * True when code understands every single word, so a model could add nothing but cost and delay. One word it does
  * not know ("without onion", "for my date") and the message goes to the model.
  */
+const REFUSES = /^(?:i\s+)?(?:do(?:n'?t| not) (?:want|like)|(?:any|every)thing (?:but|except)|except|other than)\s+(?:a |an |any |the )?(.+?)[\s.!]*$/;
 export function understoodFully(text: string, vocabulary: Set<string>): boolean {
   const t = text.trim().toLowerCase().replace(/[’`]/g, "'").replace(/(\d),(\d{3})/g, "$1$2");
   if (COMMAND.test(t) || onlyRaisesLimit(t)) return true;
+  if (/\btomorrow\b/.test(t) || /^(?:add|order|get|send)\s+\d{3,}\s+[a-z ]+$/.test(t)) return true; // both get a fixed answer
+  const refused = t.match(REFUSES)?.[1];
+  if (refused) return refused.split(/\s+/).every((w) => vocabulary.has(w) || vocabulary.has(w.replace(/s$/, "")));
   if (t.includes("?")) return false;
   const swap = t.match(/^(?:please\s+)?(?:swap|replace|change)\s+(.+?)\s+(?:for|with|to)\s+(.+?)[\s.!]*$/);
   if (swap) return `${swap[1]} ${swap[2]}`.split(/\s+/).every((w) => vocabulary.has(w) || /^(?:the|my|it|that|a|an|one|something|else|less|more|spicy|spicier|milder|mild)$/.test(w));
   if (PICKS_ONE.test(LIMITS.reduce((s, re) => s.replace(re, " "), t).replace(/\s+/g, " ").trim())) return true;
-  const rest = [...AVOID, ...LIMITS].reduce((s, re) => s.replace(re, " "), t).split(/[^a-z0-9'₹]+/).filter(Boolean);
+  const superlative = /\b(?:cheapest|fastest|quickest|(?:best|top|highest)[ -]rated)\b/g;
+  const rest = [...AVOID, ...LIMITS, superlative].reduce((s, re) => s.replace(re, " "), t).split(/[^a-z0-9'₹]+/).filter(Boolean);
   const isFood = (w: string) => vocabulary.has(w) || vocabulary.has(w.replace(/s$/, ""));
   const s = readStated(t);
-  const isRequest = rest.some(isFood) || s.max_total !== null || s.max_eta !== null || s.min_spice !== null || s.max_spice !== null || s.diet !== null || s.avoid.length > 0;
+  const isRequest = t.search(superlative) >= 0 || rest.some(isFood) || s.max_total !== null || s.max_eta !== null || s.min_spice !== null || s.max_spice !== null || s.diet !== null || s.avoid.length > 0;
   return isRequest && rest.every((w) => isFood(w) || PLAIN.has(w) || /^\d{1,2}$/.test(w));
 }
 

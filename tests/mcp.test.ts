@@ -82,3 +82,32 @@ describe("auth", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("forgiving at the edges", () => {
+  const raw = async (token: string, headers: Record<string, string>, name: string, args: object = {}) =>
+    mcp(new Request(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...headers }, body: JSON.stringify({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name, arguments: args } }) }));
+
+  it.each([[{}], [{ Accept: "*/*" }], [{ Accept: "application/json" }]])("answers a plain HTTP client in JSON: %j", async (headers) => {
+    const res = await raw(await tokenFor(profile), headers as Record<string, string>, "get_menu", { restaurant_id: "r001" });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    expect(await res.json()).toMatchObject({ id: 7, result: { structuredContent: { restaurant: { restaurant_id: "R001" } } } });
+  });
+  it("refuses odd input without an internal error", async () => {
+    const token = await tokenFor(profile);
+    for (const [name, args] of [["get_menu", { restaurant_id: "\0" }], ["add_to_cart", { dish_id: "\0" }], ["place_order", { confirmation_id: "\0" }], ["preview_order", { max_total: 1e12 }]] as const) {
+      const text = await (await raw(token, {}, name, args)).text();
+      expect(text).toContain('"isError":true');
+      expect(text).not.toContain("INTERNAL");
+    }
+  });
+  it("finds a menu by the restaurant's name too", async () => {
+    const { call } = await legacy(await tokenFor(profile));
+    const byId = (await call("get_menu", { restaurant_id: "R001" })).structuredContent as unknown as { restaurant: { name: string; restaurant_id: string } };
+    expect((await call("get_menu", { restaurant_id: byId.restaurant.name.toLowerCase() })).structuredContent).toEqual(byId);
+    expect((await call("get_menu", { restaurant_id: "Spice House 7" })).content[0].text).toContain("search_restaurants");
+  });
+  it("reads loose but clear profiles", async () => {
+    for (const p of [{ diet: "veg", allergens: "peanut, dairy", city: "Pune", budget: "500" }, { diet: "veg", allergens: null, city: "Pune", budget: null }]) await tokenFor(p);
+  });
+});

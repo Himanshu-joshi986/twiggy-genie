@@ -25,13 +25,28 @@ const CORS = {
   "Access-Control-Expose-Headers": "*, WWW-Authenticate",
 };
 
+/**
+ * The protocol asks clients to accept both JSON and an event stream, and the SDK answers 406 when one is missing.
+ * Curl and simple scripts often leave the header out, so accept them, and answer in plain JSON if they did not ask for a stream.
+ */
+async function lenient(req: Request, run: (r: Request) => Promise<Response>) {
+  const accept = req.headers.get("accept") ?? "";
+  if (req.method !== "POST" || (accept.includes("application/json") && accept.includes("text/event-stream"))) return run(req);
+  const headers = new Headers(req.headers);
+  headers.set("accept", "application/json, text/event-stream");
+  const res = await run(new Request(req.url, { method: "POST", headers, body: await req.text(), signal: req.signal }));
+  if (accept.includes("text/event-stream") || !res.headers.get("content-type")?.includes("text/event-stream")) return res;
+  const messages = [...(await res.text()).matchAll(/^data: ?(\{.*)$/gm)].map((m) => m[1]);
+  return new Response(messages.at(-1) ?? "", { status: res.status, headers: { "Content-Type": "application/json" } });
+}
+
 async function serve(req: Request) {
   let res: Response;
   try {
     const token = bearer(req);
     const user = token ? await userForToken(await getDb(), token) : null;
     res = user
-      ? await handler.fetch(req, { authInfo: { token: token!, clientId: user.id, scopes: ["order"] } })
+      ? await lenient(req, (r) => handler.fetch(r, { authInfo: { token: token!, clientId: user.id, scopes: ["order"] } }))
       : Response.json(
           { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Missing, invalid or expired bearer token. Get one from the Twiggy web app or POST /api/eval/token." } },
           { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="twiggy"' } });

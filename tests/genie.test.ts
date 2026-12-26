@@ -273,7 +273,8 @@ describe("failover", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const c = new Chat(await makeUser(db), { models: [scripted([() => ({ text: "Soup is lovely in the rain. It costs Rs. 999 only. Buy it." })])] });
     const { text } = await c.say("what goes well with rainy weather?");
-    expect(text).toBe("Soup is lovely in the rain. Tell me which one you like and I'll check the exact price.");
+    expect(text).toMatch(/^Soup is lovely in the rain\. You could have .+ from .+Which one\?$/); // real dishes, not an empty promise
+    expect(text).not.toContain("999");
   });
   it("changes one dish and adds another in one message", async () => {
     const c = new Chat(await makeUser(db, { diet: "veg" }));
@@ -288,5 +289,44 @@ describe("failover", () => {
     const b = await new Chat(await makeUser(db), { models: [broken(), broken()] }).say("masala dosa for my cousin");
     expect(b.meta.engine).toBe("rules");
     expect(b.tools.at(-1)!.name).toBe("preview_order");
+  });
+});
+
+describe("messy messages", () => {
+  const start = async () => new Chat(await makeUser(db, { diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 5000 }));
+  it("an allergy named mid-chat never orders more", async () => {
+    const c = await start();
+    await c.say("dosa");
+    const before = await c.cart();
+    expect((await c.say("i am allergic to dairy")).text).toContain("Noted");
+    expect((await c.cart()).items).toEqual(before.items);
+  });
+  it.each(["i dont want dosa", "I don't want dosa", "anything but south indian", "0 dosa", "add 100 dosas", "what's in my cart", "order dinner for tomorrow"])("adds nothing for %j", async (m) => {
+    const c = await start();
+    const { text } = await c.say(m);
+    expect((await c.cart()).items).toEqual([]);
+    expect(text).not.toMatch(/validation|dosa \(/i);
+  });
+  it("reads quantities written in other ways", async () => {
+    const c = await start();
+    await c.say("paneer butter masala x3");
+    expect((await c.cart()).items[0].quantity).toBe(3);
+    const two = await start();
+    await two.say("2 dosa 1 idli");
+    expect((await two.cart()).items.map((i) => i.quantity).sort()).toEqual([1, 2]);
+  });
+  it("orders the last order again", async () => {
+    const c = await start();
+    await c.say("masala dosa"); await c.say("yes");
+    expect((await c.say("repeat last order")).text).toContain("Same as last time");
+  });
+});
+
+describe("answers these without a model", () => {
+  it("because the reply is fixed or fully understood", async () => {
+    const { buildVocabulary, understoodFully } = await import("../src/agent/intent");
+    const v = buildVocabulary(["Masala Dosa", "South Indian"]);
+    for (const m of ["cheapest dish", "add 100 dosas", "order me dinner for tomorrow 8pm", "I don't want dosa", "anything but south indian", "repeat last order"]) expect(understoodFully(m, v), m).toBe(true);
+    for (const m of ["i dont want onion in it", "masala dosa without onion", "tell me a joke"]) expect(understoodFully(m, v), m).toBe(false);
   });
 });

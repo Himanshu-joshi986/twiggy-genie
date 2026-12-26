@@ -5,7 +5,7 @@ import type { User } from "../domain/types";
 import { buildVocabulary, decide, isExplicitYes, onlyStated, readConversation, understoodFully } from "./intent";
 import { configuredModels, modelChain } from "./models";
 import { buildPrompt } from "./prompt";
-import { HINGLISH, OVER_LIMIT, runRules, type Dish } from "./rules";
+import { HINGLISH, OVER_LIMIT, runRules, type Dish, listed, type Found } from "./rules";
 import { compact, connectTools, type CallTool, type ToolResult } from "./tools";
 
 export interface GenieMeta { engine: "llm" | "rules" | "code"; model: string; input_tokens: number; output_tokens: number; ms: number }
@@ -144,7 +144,13 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
         }
         if (untrue) console.warn(`[genie] ${meta.model} made something up, reply dropped`);
         if (shown) {
-          if (untrue) writer.write({ type: "text-delta", id: textId, delta: "Tell me which one you like and I'll check the exact price." });
+          if (untrue) {
+            // The rest of the reply was made up. Finish it with real dishes, so that it never ends in an empty promise.
+            const fromSearch = (r?: ToolResult) => [r?.results, r?.alternatives].map((x) => (x ?? []) as Found[]).find((x) => x.length) ?? [];
+            let real = seen.map((r) => fromSearch(r as ToolResult)).findLast((x) => x.length);
+            real ??= fromSearch(await shownCall(writer, call)("search_restaurants", { limit: 5 }));
+            writer.write({ type: "text-delta", id: textId, delta: real.length ? `You could have ${listed(real)}. Which one?` : "Name a dish and I'll look it up." });
+          }
           writer.write({ type: "text-end", id: textId });
         }
         if (failed) return shown;

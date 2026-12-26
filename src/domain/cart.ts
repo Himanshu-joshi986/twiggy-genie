@@ -76,7 +76,7 @@ export function assertAllowed(dish: Dish, c: Constraints) {
 }
 
 async function getDish(q: Queryable, id: string) {
-  const dish = (await q.query<Dish>("select * from dishes where id = $1", [id])).rows[0];
+  const dish = (await q.query<Dish>("select * from dishes where id = $1", [id.trim().toUpperCase()])).rows[0];
   if (!dish) throw new DomainError("NOT_FOUND", `There is no dish with id ${plainLabel(id)}. Use a dish_id returned by search_restaurants or get_menu.`);
   return dish;
 }
@@ -124,6 +124,7 @@ export async function addToCart(db: Db, user: User, input: AddInput) {
 
 /** Set an exact quantity for a dish already in the cart; 0 removes it. "Make it two" lands here. */
 export async function setQuantity(db: Db, user: User, dishId: string, quantity: number, addedBy?: string) {
+  dishId = dishId.trim().toUpperCase();
   return db.tx(async (q) => {
     await lockCart(q, user.id);
     const lines = (await loadCart(q, user)).lines.filter((l) => l.dish.id === dishId);

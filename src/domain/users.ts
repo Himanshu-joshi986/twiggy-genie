@@ -23,8 +23,9 @@ const COLUMNS = "id, email, name, diet, allergens, other_allergens, budget, city
 const profileShape = z.object({
   name: z.string().trim().min(1).max(60).default("Guest"),
   diet: z.string().default("nonveg"),
-  allergens: z.array(z.string().max(40)).max(20).default([]),
-  budget: z.number().positive().max(1_000_000).transform(Math.round).nullish(),
+  // Callers of the token endpoint may send "peanut, dairy", null or "500"; all of them have one clear meaning.
+  allergens: z.preprocess((v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : v ?? []), z.array(z.string().max(40)).max(20)),
+  budget: z.preprocess((v) => (typeof v === "string" && /^\s*\d+(\.\d+)?\s*$/.test(v) ? Number(v) : v), z.number().positive().max(1_000_000).transform(Math.round).nullish()),
   city: z.string().default("Bengaluru"),
   locality: z.string().optional(),
   address_line: z.string().trim().max(160).optional(),

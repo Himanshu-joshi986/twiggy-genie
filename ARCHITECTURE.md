@@ -113,6 +113,12 @@ Eight restaurant descriptions carry instructions. Three layers, none of which is
 - **Fish has no allergen label** (`Fish Fry` has `allergens: []`), and Bhel Puri has no gluten label. `effectiveAllergens()` adds what a dish's name makes obvious. It only ever adds.
 - **Allergies the data does not cover**, such as sesame, are kept and shown as unverifiable, and they trigger the second confirmation. Silently ignoring them would be worse.
 
+## Tested beyond the evals
+
+- **Real Postgres, in parallel.** Eight adds at the same moment all count, and eight simultaneous `place_order` calls place one order, because every cart write and every order takes the same row lock first. `npm run check:live` repeats this against any URL.
+- **Random conversations.** 840 random messages for 60 users with different diets, allergies and cities: no blocked dish reached a cart, and nothing was ordered without a yes. Reading the replies also found bugs that the evals had missed, such as "I am allergic to dairy" adding a second dosa.
+- **Plain HTTP clients.** The MCP SDK answers 406 unless a client accepts both JSON and an event stream. `/mcp` also serves clients that leave the header out.
+
 ## Trade-offs
 
 | Decision | Why | Cost |

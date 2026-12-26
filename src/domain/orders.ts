@@ -56,7 +56,7 @@ async function issueConfirmation(q: Queryable, user: User, cart: Cart, stage: 1 
 export async function previewOrder(db: Db, user: User, opts: { max_total?: number } = {}) {
   return db.tx(async (q) => {
     await lockCart(q, user.id);
-    if (opts.max_total !== undefined) await q.query("update carts set max_total = $2 where user_id = $1", [user.id, opts.max_total]);
+    if (opts.max_total !== undefined) await q.query("update carts set max_total = $2 where user_id = $1", [user.id, Math.min(Math.floor(opts.max_total), 1_000_000)]);
     const cart = await loadCart(q, user);
     assertOrderable(cart, user);
     const reasons = extraConfirmationReasons(cart, user);
