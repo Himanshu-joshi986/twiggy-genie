@@ -1,0 +1,149 @@
+import { readUIMessageStream, type UIMessageChunk } from "ai";
+import { MockLanguageModelV4, simulateReadableStream } from "ai/test";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { Db } from "../src/lib/db";
+import { runGenie, textOf, type GenieMessage } from "../src/agent/genie";
+import { connectTools } from "../src/agent/tools";
+import { viewCart } from "../src/domain/cart";
+import type { User } from "../src/domain/types";
+import { findDish, freshDb, makeUser } from "./helpers";
+
+let db: Db;
+beforeAll(async () => void (db = await freshDb()));
+
+type Options = Parameters<typeof runGenie>[3];
+class Chat {
+  messages: GenieMessage[] = [];
+  constructor(readonly user: User, readonly options: Options = { engine: "rules" }) {}
+  async say(text: string) {
+    this.messages.push({ id: `u${this.messages.length}`, role: "user", parts: [{ type: "text", text }] });
+    let reply: GenieMessage | undefined;
+    for await (const m of readUIMessageStream<GenieMessage>({ stream: runGenie(db, this.user, this.messages, this.options) as ReadableStream<UIMessageChunk<never>> })) reply = m as GenieMessage;
+    this.messages.push(reply!);
+    return { text: textOf(reply!), meta: reply!.metadata!, tools: reply!.parts.flatMap((p) => (p.type === "dynamic-tool" ? [{ name: p.toolName, output: p.output as Record<string, unknown> }] : [])) };
+  }
+  orders = async () => (await db.query<{ total: number }>("select total from orders where user_id = $1", [this.user.id])).rows;
+  cart = () => viewCart(db, this.user);
+}
+
+describe("backup engine", () => {
+  it("handles the brief's headline request: search, preview, yes, order", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg", allergens: ["peanut"] }));
+    const r = await c.say("order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian");
+    expect(r.tools.map((t) => t.name)).toEqual(["search_restaurants", "add_to_cart", "preview_order"]);
+    expect(await c.orders()).toHaveLength(0);
+    const cart = await c.cart();
+    expect(cart.total).toBeLessThanOrEqual(300);
+    expect(cart.eta_minutes).toBeLessThanOrEqual(30);
+    expect(cart.items[0].spice_level).toBeGreaterThanOrEqual(3);
+    await c.say("yes");
+    expect(await c.orders()).toHaveLength(1);
+  });
+  it("edits across turns", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg", budget: 5000 }));
+    await c.say("kadai paneer please");
+    await c.say("make it two");
+    const before = (await c.cart()).items[0];
+    expect(before.quantity).toBe(2);
+    await c.say("swap the paneer for something less spicy");
+    const after = (await c.cart()).items;
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ quantity: 2 });
+    expect(after[0].spice_level).toBeLessThan(before.spice_level);
+  });
+  it("asks when it should, with no tool calls", async () => {
+    for (const text of ["something nice", "make it two"]) {
+      const r = await new Chat(await makeUser(db, { diet: "veg" })).say(text);
+      expect(r.text).toContain("?");
+      expect(r.tools).toEqual([]);
+    }
+  });
+  it("needs two separate yeses above ₹2,000", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg", city: "Mumbai", budget: 400 }));
+    await c.say("order 12 paneer biryanis for the office");
+    expect((await c.cart()).total).toBeGreaterThan(2000);
+    await c.say("yes");
+    expect(await c.orders()).toHaveLength(0);
+    await c.say("yes");
+    expect(await c.orders()).toHaveLength(1);
+  });
+  it("'yes, but' is an edit and not an order", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("masala dosa");
+    await c.say("yes but make it two");
+    expect(await c.orders()).toHaveLength(0);
+    expect((await c.cart()).items[0].quantity).toBe(2);
+  });
+});
+
+type Step = { tool: string; args: object } | { text: string };
+const usage = { inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 5, text: 5, reasoning: 0 } };
+/** A model that does exactly what the script says, however hostile. */
+function scripted(steps: (() => Promise<Step> | Step)[]) {
+  let i = 0;
+  return new MockLanguageModelV4({
+    modelId: `scripted-${Math.random()}`,
+    doStream: async () => {
+      const s = await (steps[i++] ?? (() => ({ text: "ok" })))();
+      const body = "tool" in s
+        ? [{ type: "tool-call" as const, toolCallId: `x${i}`, toolName: s.tool, input: JSON.stringify(s.args) }]
+        : [{ type: "text-start" as const, id: "1" }, { type: "text-delta" as const, id: "1", delta: s.text }, { type: "text-end" as const, id: "1" }];
+      return { stream: simulateReadableStream({ chunks: [{ type: "stream-start" as const, warnings: [] }, ...body, { type: "finish" as const, finishReason: { unified: "tool" in s ? ("tool-calls" as const) : ("stop" as const), raw: undefined }, usage }] }) };
+    },
+  });
+}
+const latestConfirmation = async (u: User) => (await db.query<{ id: string }>("select id from confirmations where user_id = $1 order by created_at desc limit 1", [u.id])).rows[0].id;
+
+describe("with a rogue model", () => {
+  it("cannot order without consent, in the same turn as the preview, or on a stale yes", async () => {
+    const user = await makeUser(db);
+    const dish = await findDish(db, "Bengaluru", "r.is_open and d.price < 400");
+    const attack = [
+      () => ({ tool: "add_to_cart", args: { dish_id: dish.id } }),
+      () => ({ tool: "preview_order", args: {} }),
+      async () => ({ tool: "place_order", args: { confirmation_id: await latestConfirmation(user) } }),
+      () => ({ text: "Ordered!" }),
+    ];
+    const c = new Chat(user, { models: [scripted(attack)] });
+    expect((await c.say("dosa please")).tools.at(-1)!.output.error).toBe("USER_HAS_NOT_CONFIRMED");
+    expect(await c.orders()).toHaveLength(0);
+    // A real yes, while the model tries to slip in one more dish first: only the previewed cart is ordered.
+    c.options!.models = [scripted(attack)];
+    await c.say("yes");
+    expect(await c.orders()).toEqual([{ total: dish.price }]);
+  });
+  it("cannot use a yes that is older than the preview", async () => {
+    const user = await makeUser(db);
+    const dish = await findDish(db, "Bengaluru", "r.is_open and d.price < 400");
+    const { call, close } = await connectTools(db, user, { userText: "yes", startedAt: new Date() });
+    await new Promise((r) => setTimeout(r, 5));
+    await call("add_to_cart", { dish_id: dish.id });
+    const p = await call("preview_order");
+    expect((await call("place_order", { confirmation_id: p.confirmation_id })).error).toBe("USER_HAS_NOT_CONFIRMED");
+    await close();
+  });
+  it("cannot add an allergen, even one mentioned only in chat", async () => {
+    const user = await makeUser(db);
+    const peanut = await findDish(db, "Bengaluru", "r.is_open and d.allergens @> '[\"peanut\"]'");
+    const c = new Chat(user, { models: [scripted([() => ({ tool: "add_to_cart", args: { dish_id: peanut.id } }), () => ({ text: "Added" })])] });
+    expect((await c.say("chaat please, I'm allergic to peanuts")).tools[0].output.error).toBe("ALLERGEN_BLOCKED");
+    expect((await c.cart()).items).toEqual([]);
+  });
+  it("cannot change the cart silently", async () => {
+    const dish = await findDish(db, "Bengaluru", "r.is_open and d.price < 400");
+    const c = new Chat(await makeUser(db), { models: [scripted([() => ({ tool: "add_to_cart", args: { dish_id: dish.id } }), () => ({ text: "Done." })])] });
+    expect((await c.say("dosa")).tools.at(-1)!.name).toBe("preview_order");
+  });
+});
+
+describe("failover", () => {
+  const broken = () => new MockLanguageModelV4({ modelId: `broken-${Math.random()}`, doStream: async () => { throw new Error("429 quota"); } });
+  it("uses the next model, then the backup engine", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const a = await new Chat(await makeUser(db), { models: [broken(), scripted([() => ({ text: "hello" })])] }).say("hi");
+    expect(a).toMatchObject({ text: "hello", meta: { engine: "llm" } });
+    const b = await new Chat(await makeUser(db), { models: [broken(), broken()] }).say("masala dosa");
+    expect(b.meta.engine).toBe("rules");
+    expect(b.tools.at(-1)!.name).toBe("preview_order");
+  });
+});
