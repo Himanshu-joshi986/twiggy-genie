@@ -192,17 +192,34 @@ const joined = pick ? await http(`/api/group/${code}`, undefined, { name: "Ravi"
 check("Bonus", "a friend adds a dish from the group link, without logging in", joined.status === 200 && (await http("/api/cart", b)).body.items.some((i: Json) => i.added_by === "Ravi"), JSON.stringify(joined.body).slice(0, 200));
 for (const p of ["/", "/lab", `/g/${code}`]) check("Web", `page ${p.replace(code, "...")} opens without logging in`, (await fetch(base + p)).status === 200);
 
-const events = await fetch(`${base}/api/orders/${orderId}/events`, { headers: { Authorization: `Bearer ${eater}` } });
+// A dropped connection is reopened, as EventSource does in the browser, and the number of drops is printed.
 const seen: string[] = [];
-const reader = events.body!.getReader();
 const until = Date.now() + (args.slow ? 200_000 : 5_000);
-for (let text = ""; Date.now() < until; ) {
-  const next = await Promise.race([reader.read(), new Promise<null>((r) => setTimeout(() => r(null), Math.max(0, until - Date.now())))]);
-  if (!next || next.done) break;
-  text += new TextDecoder().decode(next.value);
-  seen.splice(0, seen.length, ...[...text.matchAll(/^data: (.*)$/gm)].map((m) => JSON.parse(m[1]).status));
+let drops = 0;
+while (Date.now() < until && seen.at(-1) !== "DELIVERED") {
+  try {
+    const events = await fetch(`${base}/api/orders/${orderId}/events`, { headers: { Authorization: `Bearer ${eater}` }, signal: AbortSignal.timeout(Math.max(1, until - Date.now())) });
+    const decoder = new TextDecoder();
+    let text = "";
+    for await (const chunk of events.body as unknown as AsyncIterable<Uint8Array>) {
+      text += decoder.decode(chunk, { stream: true });
+      const lines = text.split("\n");
+      text = lines.pop()!;
+      for (const line of lines) {
+        if (!line.startsWith("data: ")) continue;
+        const { status } = JSON.parse(line.slice(6));
+        if (status !== seen.at(-1)) seen.push(status);
+      }
+    }
+  } catch {
+    // Timed out or dropped: the loop decides whether to reconnect.
+  }
+  if (Date.now() < until && seen.at(-1) !== "DELIVERED") {
+    drops++;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
 }
-await reader.cancel().catch(() => {});
+if (drops) console.log(`NOTE  the event stream was reopened ${drops} time(s)`);
 check("G3", "order status is pushed over SSE", seen.length > 0);
 if (args.slow) {
   const all = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
