@@ -48,8 +48,8 @@ export function cartView(cart: Cart, user: User) {
   const c = constraintsFor(user, cart.row);
   const warnings: string[] = [];
   if (cart.restaurant && !cart.restaurant.is_open) warnings.push(`${plainLabel(cart.restaurant.name)} is closed and cannot take this order.`);
-  if (cart.row.max_total !== null && cart.total > cart.row.max_total) warnings.push(`Total is above the ₹${cart.row.max_total} limit the user set.`);
-  else if (user.budget !== null && cart.total > user.budget) warnings.push(`Total is above the user's usual budget of ₹${user.budget}.`);
+  if (cart.row.max_total !== null && cart.total > cart.row.max_total) warnings.push(`Total is above the ₹${cart.row.max_total} limit set for this order.`);
+  else if (user.budget !== null && cart.total > user.budget) warnings.push(`Total is above the usual budget of ₹${user.budget}.`);
   if (c.other_allergens.length) warnings.push(`Dish data has no labels for: ${c.other_allergens.join(", ")}. This cannot be verified.`);
   return {
     restaurant: cart.restaurant && cart.lines.length

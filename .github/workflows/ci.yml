@@ -1,0 +1,19 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Evals on the backup engine (no API key needed)
+        run: |
+          npx next start -p 3000 &
+          until curl -sf localhost:3000/api/health; do sleep 1; done
+          npm run evals -- --engine rules --out evals/ci | tee eval.log
+          ! grep -q '^FAIL' eval.log
