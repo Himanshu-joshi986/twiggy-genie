@@ -74,6 +74,13 @@ npm run check:live -- --url http://localhost:3000   # every line of the brief, c
 
 With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does it.
 
+### Deploy to Vercel
+
+1. Import the repository in Vercel. Keep the detected Next.js settings.
+2. Add a Neon Postgres database in Singapore, the region the functions run in (`vercel.json`). It must provide `DATABASE_URL` to the build too, because the build creates the tables and loads the dataset.
+3. Add `GROQ_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY`. Without one, Genie runs in basic mode.
+4. Deploy, then run `npm run check:live -- --url https://your-app.vercel.app`.
+
 ## Features
 
 | | Status |

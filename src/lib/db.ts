@@ -94,7 +94,7 @@ export function getDb(): Promise<Db> {
 async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) return openPostgres(url);
-  if (process.env.VERCEL) throw new Error("DATABASE_URL is required in production");
+  if (process.env.VERCEL) throw new Error("DATABASE_URL is not set. Connect a Neon database to this Vercel project, for the Production environment, and redeploy.");
   const db = await openPglite(process.env.PGLITE_DIR || undefined);
   await (await import("../domain/users")).seedTestLogins(db); // hosted databases get these from npm run db:setup
   return db;
