@@ -96,7 +96,7 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 | G2 "My usual" from past orders | Done |
 | G3 Live tracking pushed into the chat (SSE), with pop-ups, sound, browser notifications and a rating at the end | Done |
 | Safety lab: attack the live MCP server from the browser | Done |
-| Browse with filters and full menus, order history, reorder | Done |
+| Browse by one or more cuisines, filters and full menus, dishes from other cities when yours has none, order history, reorder | Done |
 | Light and dark themes, mobile layout | Done |
 | Bonus: voice in and out | Done, in browsers with speech recognition (Chrome, Edge) |
 | Bonus: Hinglish | Done |
@@ -143,7 +143,7 @@ This is the latest run. The main model had used up its free daily quota (100 req
 
 **Failures that changed the product**
 
-- *Buttons that led to nothing.* Found by using the live site. Browse showed the same eight cuisines in every city, but no city in the dataset has all of them, and the app's own suggestion "A late-night dessert" failed because typo fixing read "night" as "light". Cuisines, filters and suggestions are now checked against the menu first, and a test taps every one of them in all six cities.
+- *Buttons that led to nothing.* Found by using the live site. Browse showed the same eight cuisines in every city, but no city in the dataset has all of them, and the app's own suggestion "A late-night dessert" failed because typo fixing read "night" as "light". Now a cuisine your city lacks shows the kitchens of the cities that have it, "seafood biryani" shows the seafood and the biryani, and a test taps every cuisine, filter and suggestion in all six cities.
 - *"Order from Spice House 7, whatever they recommend."* The model passed the name where `get_menu` wants an id, then made up prices. The check on prices cut the reply off, which left "here are a few options:" with nothing after it. `get_menu` now accepts a name, and a reply that is cut off is finished with real dishes.
 - *"I am allergic to dairy" added a second dosa.* Found by reading replies to random conversations. A fact about the user no longer orders anything.
 - *"Chicken biryani for two" was not ordered after a yes.* Profiles without a budget were given ₹500, and the second-confirmation rule then enforced a number nobody had chosen. A budget is now optional and only enforced when set.

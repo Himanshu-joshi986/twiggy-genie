@@ -171,7 +171,7 @@ for (const city of ["Bengaluru", "Chennai", "Delhi"]) {
   const t = await newUser({ diet: "veg", allergens: ["peanut"], city });
   const start = (await http("/api/restaurants", t)).body;
   const empty: string[] = [];
-  for (const c of start.cuisines as Json[]) if (!(await http(`/api/restaurants?cuisine=${encodeURIComponent(c.name)}`, t)).body.results.length) empty.push(c.name);
+  for (const c of start.cuisines as Json[]) if (await http(`/api/restaurants?cuisine=${encodeURIComponent(c.name)}`, t).then(({ body: x }) => ![...x.results, ...x.elsewhere, ...x.alternatives].length)) empty.push(c.name);
   const idea = (await http("/api/ideas", t)).body.ideas[0].text as string;
   const r = await say(t, [], idea);
   check("Web", `${city}: all ${start.cuisines.length} cuisine buttons have dishes, and "${idea}" finds one`, start.cuisines.length > 1 && !empty.length && r.tools.includes("preview_order"), `${empty.join()} ${r.reply}`);

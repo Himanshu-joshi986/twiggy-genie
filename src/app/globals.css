@@ -36,6 +36,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 @utility field { @apply min-h-11 w-full rounded-xl border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted sm:text-sm; }
 @utility chip { @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-sm font-medium transition-colors hover:border-leaf aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-leaf-ink; }
 
+@utility tile { @apply relative flex min-h-24 cursor-pointer flex-col items-center justify-start rounded-2xl border border-line bg-card px-0.5 pb-2 pt-2 text-center sm:min-h-32 sm:pt-3 transition-[background-color,border-color,transform] hover:border-leaf active:scale-[0.97] aria-pressed:border-leaf aria-pressed:bg-leaf-soft; }
+
 /* The kitchen ticket: a paper slip with torn edges. Colours are fixed, because paper does not have a dark mode. */
 .ticket {
   --t: 7px;

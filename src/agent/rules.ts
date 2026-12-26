@@ -45,8 +45,9 @@ function offer(r: ToolResult, nobodyHas = "") {
   const alts = (r.alternatives as Found[]).flatMap((x) => x.dishes.slice(0, 1).map((d) => `${d.name} from ${x.name} (₹${d.price}, ${d.eta_minutes} min)`)).slice(0, 3);
   const blocked = r.blocked_for_user as { count: number; reasons: string[] };
   const closed = (r.closed_restaurants ?? []) as string[];
-  const why = blocked.count ? `I can't order that for you: every match ${blocked.reasons.join(" / ")}.` : closed.length ? `The kitchens near you that make that are closed right now (${closed.slice(0, 2).join(", ")}).` : nobodyHas ? `No kitchen in ${r.city} makes ${nobodyHas}${/^(?:healthy|light|sweet)$/.test(nobodyHas) ? " food" : ""} right now.` : "I couldn't find an exact match for that.";
-  return alts.length ? `${why} These are safe for you: ${alts.join("; ")}. Would you like one of them?` : `${why} Could you try a different dish or a higher limit?`;
+  const cities = (r.other_cities ?? []) as string[];
+  const why = blocked.count ? `I can't order that for you: every match ${blocked.reasons.join(" / ")}.` : closed.length ? `The kitchens near you that make that are closed right now (${closed.slice(0, 2).join(", ")}).` : nobodyHas ? `No kitchen in ${r.city} makes ${nobodyHas}${/^(?:healthy|light|sweet)$/.test(nobodyHas) ? " food" : ""} right now.${cities.length ? ` ${cities.length > 1 ? `${cities.slice(0, -1).join(", ")} and ${cities.at(-1)} have it` : `${cities[0]} has it`}, if you change your delivery city.` : ""}` : "I couldn't find an exact match for that.";
+  return alts.length ? `${why} ${cities.length ? `In ${r.city}, these` : "These"} are safe for you: ${alts.join("; ")}. Would you like one of them?` : `${why} Could you try a different dish or a higher limit?`;
 }
 
 /**
@@ -77,6 +78,22 @@ async function addTogether(parts: { query: string; quantity: number }[], inResta
     if (r.error) return `${r.message}`;
   }
   return preview(call, "Both from one kitchen:".replace("Both", parts.length === 2 ? "Both" : "All"));
+}
+
+/** "Seafood biryani" is not a dish here. Say so, then offer the seafood and the biryani, or say which city has them. */
+async function eachWord(query: string, city: string, call: CallTool): Promise<string | null> {
+  const parts = [...new Set(query.split(" "))];
+  if (parts.length < 2 || parts.length > 3 || /\d/.test(query)) return null;
+  const here: string[] = [], away: string[] = [];
+  for (const word of parts) {
+    const r = await call("search_restaurants", { query: word, limit: 5 });
+    const [first] = (r.results ?? []) as Found[], cities = (r.other_cities ?? []) as string[];
+    if (first) here.push(`for ${word}, ${first.dishes[0].name} from ${first.name} (₹${first.dishes[0].price}, ${first.dishes[0].eta_minutes} min)`);
+    else if (cities.length) away.push(`${word} is made in ${cities.slice(0, 2).join(" and ")}`);
+  }
+  if (!here.length && !away.length) return null;
+  const elsewhere = away.length ? ` No kitchen in ${city} has ${away.length > 1 ? "either" : "the other"}: ${away.join(", and ")}. You can change your delivery city in Browse.` : "";
+  return `No single dish here is ${query}.${here.length ? ` But ${here.join("; ")}.` : ""}${elsewhere}${here.length ? " Would you like one of them?" : " Or tell me something else you feel like."}`;
 }
 
 export async function runRules(ctx: RulesContext, call: CallTool): Promise<string> {
@@ -259,7 +276,8 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
   const results = found.results as Found[];
   if (!results.length) {
     const pair = await addTogether(text.split(/\s*(?:,|&|\+|\band\b|\baur\b|\bwith\b|\s(?=\d{1,2} [a-z]))\s*/i).map((p) => ({ query: asQuery(p), quantity: readStated(p).quantity ?? 1 })).filter((p) => p.query), cart.restaurant?.id, call);
-    return note + (pair ?? offer(found, hasLimit || from || /\bor\b/.test(t) ? "" : query));
+    const apart = pair || hasLimit || from || /\bor\b/.test(t) || (found.blocked_for_user as { count: number }).count || (found.closed_restaurants as string[]).length || (found.other_cities as string[]).length ? null : await eachWord(query, String(found.city), call);
+    return note + (pair ?? apart ?? offer(found, hasLimit || from || /\bor\b/.test(t) ? "" : query));
   }
   const best = results[0].dishes[0];
   if (asksAboutDish) return `${about(best, best.eta_minutes)} That's the one from ${results[0].name}. I haven't added it.${inCart.length ? "" : " Want it?"}`;

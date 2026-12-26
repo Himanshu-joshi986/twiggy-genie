@@ -9,6 +9,8 @@ export interface PickedDish { dish_id: string; name: string; quantity?: number }
 export interface News { icon: IconName; title: string; body: string }
 
 interface Shop {
+  /** Cuisines picked in Browse. They live here so the home screen can open Browse on one. */
+  cuisines: string[]; setCuisines: (c: string[]) => void;
   user: User; cart: CartData | null; order: OrderData | null; busy: boolean; view: View;
   setBusy: (b: boolean) => void; setView: (v: View) => void; setCart: (c: CartData) => void; setOrder: (o: OrderData | null) => void;
   refreshCart: () => void; toast: (text: string, bad?: boolean) => void;
@@ -25,6 +27,7 @@ export const useShop = () => useContext(Ctx)!;
 export function ShopProvider({ user, children }: { user: User; children: React.ReactNode }) {
   const [cart, setCart] = useState<CartData | null>(null);
   const [order, setOrder] = useState<OrderData | null>(null);
+  const [cuisines, setCuisines] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<View>("chat");
   const [note, setNote] = useState<{ text: string; bad?: boolean; id: number } | null>(null);
@@ -73,9 +76,9 @@ export function ShopProvider({ user, children }: { user: User; children: React.R
   }, [toast]);
 
   const value = useMemo<Shop>(() => ({
-    user, cart, order, busy, view, setBusy, setView, setCart, setOrder, refreshCart, toast, announce, add,
+    cuisines, setCuisines, user, cart, order, busy, view, setBusy, setView, setCart, setOrder, refreshCart, toast, announce, add,
     say: (t) => { setView("chat"); sayFn.current?.(t); }, onSay: (fn) => { sayFn.current = fn; },
-  }), [user, cart, order, busy, view, refreshCart, toast, announce, add]);
+  }), [cuisines, user, cart, order, busy, view, refreshCart, toast, announce, add]);
 
   return (
     <Ctx.Provider value={value}>

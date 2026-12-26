@@ -1,11 +1,27 @@
 "use client";
-import { rupees, type CartData } from "./api";
+import { api, messageOf, rupees, type CartData } from "./api";
 import { DishArt } from "./DishArt";
+import { useShop } from "./shop";
 import { Icon, Spice, VegMark } from "./ui";
 
 export interface CardDish { dish_id: string; name: string; price: number; spice_level: number; eta_minutes: number; rating: number; veg_type: string }
 
-export function DishCard({ d, from, onAdd, disabled }: { d: CardDish; from?: string; onAdd?: () => void; disabled?: boolean }) {
+/** "Add", which turns into − 1 + once the dish is in the cart. */
+export function AddButton({ d, disabled, full }: { d: { dish_id: string; name: string }; disabled?: boolean; full?: boolean }) {
+  const { cart, setCart, add, toast } = useShop();
+  const count = cart?.items.find((i) => i.dish_id === d.dish_id && !i.added_by)?.quantity ?? 0;
+  const set = (quantity: number) => api<CartData>("/api/cart/items", "PATCH", { dish_id: d.dish_id, quantity }).then(setCart, (e) => toast(messageOf(e), true));
+  if (!count) return <button className={`btn-quiet px-4 text-leaf ${full ? "w-full" : ""}`} disabled={disabled} onClick={() => void add([d])}>Add<span className="sr-only"> {d.name}</span></button>;
+  return (
+    <div className={`inline-flex items-center justify-between rounded-xl bg-leaf text-leaf-ink ${full ? "w-full" : ""}`}>
+      <button aria-label={`One less ${d.name}`} className="h-11 min-w-9 flex-1 text-lg" onClick={() => set(count - 1)}>−</button>
+      <span key={count} className="pop-in w-5 text-center font-semibold tabular-nums">{count}</span>
+      <button aria-label={`One more ${d.name}`} className="h-11 min-w-9 flex-1 text-lg" onClick={() => set(count + 1)}>+</button>
+    </div>
+  );
+}
+
+export function DishCard({ d, from, onAdd, disabled, stepper }: { d: CardDish; from?: string; onAdd?: () => void; disabled?: boolean; stepper?: boolean }) {
   return (
     <article className="flex w-52 flex-col rounded-2xl border border-line bg-card p-3">
       <div className="flex items-start justify-between gap-2"><DishArt name={d.name} className="size-20" /><VegMark type={d.veg_type} /></div>
@@ -14,6 +30,7 @@ export function DishCard({ d, from, onAdd, disabled }: { d: CardDish; from?: str
       <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted"><span className="inline-flex items-center gap-1"><Icon name="clock" className="size-4" />{d.eta_minutes} min</span><Spice level={d.spice_level} /></p>
       <div className="mt-auto flex items-center justify-between pt-3">
         <span className="font-semibold tabular-nums">{rupees(d.price)}</span>
+        {stepper && <AddButton d={d} />}
         {onAdd && <button className="btn-quiet px-4" disabled={disabled} onClick={onAdd}>Add<span className="sr-only"> {d.name}</span></button>}
       </div>
     </article>

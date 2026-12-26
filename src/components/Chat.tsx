@@ -3,7 +3,8 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type DynamicToolUIPart } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieMessage } from "@/agent/genie";
-import { api, type OrderData } from "./api";
+import { api, type OrderData, type SearchData } from "./api";
+import { CuisineTiles } from "./Cuisines";
 import { DishArt } from "./DishArt";
 import { DishCard, Ticket, type CardDish, type TicketData, type TicketState } from "./food";
 import { STATUS } from "./Moments";
@@ -103,13 +104,14 @@ function useVoice(onText: (t: string) => void) {
 }
 
 export function Chat() {
-  const { user, order, setOrder, refreshCart, setBusy: onBusy, onSay } = useShop();
+  const { user, order, setOrder, refreshCart, setBusy: onBusy, onSay, setCuisines, setView } = useShop();
   const storeKey = `genie-chat-${user.id}`;
   const [initial] = useState<GenieMessage[]>(() => { try { return JSON.parse(sessionStorage.getItem(storeKey) ?? "[]"); } catch { return []; } });
   const transport = useMemo(() => new DefaultChatTransport<GenieMessage>({ api: "/api/chat", prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: messages.slice(-20) } }) }), []);
   const { messages, sendMessage, setMessages, status, error, clearError, stop } = useChat<GenieMessage>({ transport, messages: initial });
   const [input, setInput] = useState("");
   const [ideas, setIdeas] = useState<{ text: string; art: string }[]>([]);
+  const [near, setNear] = useState<SearchData | null>(null);
   const [speak, setSpeak] = useState(false);
   const [updates, setUpdates] = useState<GenieMessage[]>([]);
   const busy = status === "submitted" || status === "streaming";
@@ -126,7 +128,7 @@ export function Chat() {
   useEffect(() => { onBusy(busy); }, [busy, onBusy]);
   useEffect(() => { if (!busy) try { sessionStorage.setItem(storeKey, JSON.stringify(messages.slice(-30))); } catch { /* storage is full or blocked: the chat still works */ } }, [busy, messages, storeKey]);
   const reduced = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  useEffect(() => { end.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }); }, [messages, reduced]);
+  useEffect(() => { if (messages.length) end.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "end" }); }, [messages, reduced]);
 
   // The cart panel follows each finished tool call; a placed order starts the tracker.
   const outputs = messages.flatMap((m) => m.parts.flatMap((p) => (p.type === "dynamic-tool" && p.state === "output-available" ? [p] : [])));
@@ -178,21 +180,30 @@ export function Chat() {
   // Suggestions come from the server, which checks that each one finds something in this city and is safe for this user.
   const fresh = messages.length === 0;
   useEffect(() => { if (fresh) api<{ ideas: { text: string; art: string }[] }>("/api/ideas").then((r) => setIdeas(r.ideas), () => {}); }, [fresh, user]);
+  useEffect(() => { if (fresh) api<SearchData>("/api/restaurants?limit=8&sort=eta").then(setNear, () => {}); }, [fresh, user]);
 
   const lastId = messages.at(-1)?.id;
   const tickets = useMemo(() => ticketStates(messages), [messages]);
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 py-6">
-        <div className="mx-auto max-w-2xl space-y-6" aria-live="polite">
+        <div className={`mx-auto space-y-6 ${fresh ? "max-w-4xl" : "max-w-2xl"}`} aria-live="polite">
           {!messages.length ? (
-            <div className="sm:pt-8">
+            <div>
               <h1 className="font-display text-3xl font-extrabold sm:text-4xl">What are you hungry for, {user.name.split(" ")[0]}?</h1>
               <p className="mt-2 text-muted">Name a dish, a mood, a price or a time limit. English or Hinglish both work.</p>
-              <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {!ideas.length && [1, 2, 3, 4].map((n) => <li key={n} aria-hidden className="pulse-dot h-20 rounded-2xl bg-line" />)}
-                {ideas.map(({ text, art }) => <li key={text}><button onClick={() => say(text)} className="flex min-h-20 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left font-medium transition-colors hover:border-leaf hover:bg-leaf-soft"><DishArt name={art} className="size-14" />{text}</button></li>)}
+                {ideas.map(({ text, art }) => <li key={text}><button onClick={() => say(text)} className="flex h-full min-h-20 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left font-medium transition-colors hover:border-leaf hover:bg-leaf-soft"><DishArt name={art} className="size-14" />{text}</button></li>)}
               </ul>
+              <h2 className="mb-3 mt-8 font-display text-xl font-bold">Or pick a cuisine</h2>
+              <CuisineTiles cuisines={near?.cuisines} chosen={[]} onPick={(name) => { setCuisines([name]); setView("browse"); }} />
+              {!!near?.results.length && (
+                <section aria-label="Quickest to reach you">
+                  <h2 className="mb-3 mt-8 font-display text-xl font-bold">Quickest to reach you</h2>
+                  <div className="scroll-row -mx-4 px-4 pb-2 sm:mx-0 sm:px-0">{near.results.map((r) => <DishCard key={r.restaurant_id} d={r.dishes[0]} from={r.name} stepper />)}</div>
+                </section>
+              )}
             </div>
           ) : (
             <button className="mx-auto block min-h-10 text-sm font-medium text-muted underline" disabled={busy} onClick={() => { setMessages([]); clearError(); }}>Start a new chat</button>

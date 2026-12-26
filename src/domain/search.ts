@@ -1,7 +1,7 @@
 import type { Db } from "../lib/db";
 import { aboutRestaurant, effectiveAllergens, plainLabel, violations } from "./constraints";
 import { DomainError } from "./errors";
-import { distanceKm, travelMinutes } from "./geo";
+import { CITIES, distanceKm, LOCALITIES, travelMinutes } from "./geo";
 import type { Constraints, Dish, Restaurant, User } from "./types";
 
 export const CUISINES = ["South Indian", "North Indian", "Chinese", "Biryani", "Street Food", "Healthy", "Seafood", "Desserts"] as const;
@@ -9,6 +9,12 @@ export const CUISINES = ["South Indian", "North Indian", "Chinese", "Biryani", "
 export interface SearchInput {
   query?: string;
   cuisine?: string;
+  /** Browse only: dishes from any of these. */
+  cuisines?: string[];
+  /** Browse only: one matching word is enough, so "seafood biryani" finds both kinds. */
+  any_word?: boolean;
+  /** Browse only: lead with different dishes, not three sizes of one. */
+  variety?: boolean;
   veg_only?: boolean;
   max_price?: number;
   min_rating?: number;
@@ -58,14 +64,24 @@ export function resolveCuisine(raw?: string): string | undefined {
 
 /* ---------- what the words in a query mean ---------- */
 
-interface Words { dish: Set<string>; food: Set<string>; all: Set<string> }
+/** When a city has no kitchen for a cuisine, these come closest to it. */
+const SIMILAR: Record<string, string[]> = {
+  Biryani: ["North Indian", "Chinese"], Seafood: ["Biryani", "North Indian"], "North Indian": ["Biryani", "Street Food"], "South Indian": ["Healthy", "Street Food"],
+  Chinese: ["Street Food"], "Street Food": ["South Indian", "Chinese"], Healthy: ["South Indian"], Desserts: ["Healthy"],
+};
+interface Words { dish: Set<string>; food: Set<string>; all: Set<string>; cuisinesOf: Map<string, Set<string>> }
 let words: Promise<Words> | undefined;
 /** Words the catalogue uses. The dataset is fixed while the app runs, so this is read once. */
 const loadWords = (db: Db) => (words ??= (async () => {
   const names = async (sql: string) => new Set((await db.query<{ n: string }>(sql)).rows.flatMap((r) => norm(r.n.replace(/\(.*?\)/g, ""))));
-  const [dish, cuisine, restaurant] = await Promise.all([names("select distinct name n from dishes"), names("select distinct cuisine n from restaurants"), names("select name n from restaurants")]);
+  const [dish, cuisine, restaurant, made] = await Promise.all([
+    names("select distinct name n from dishes"), names("select distinct cuisine n from restaurants"), names("select name n from restaurants"),
+    db.query<{ n: string; cuisine: string }>("select distinct d.name n, r.cuisine from dishes d join restaurants r on r.id = d.restaurant_id"),
+  ]);
+  const cuisinesOf = new Map<string, Set<string>>();
+  for (const x of made.rows) for (const w of norm(x.n.replace(/\(.*?\)/g, ""))) cuisinesOf.set(w, (cuisinesOf.get(w) ?? new Set()).add(x.cuisine));
   const food = new Set([...dish, ...cuisine]);
-  return { dish, food, all: new Set([...food, ...restaurant, ...Object.keys(CUISINE_WORDS)]) };
+  return { dish, food, cuisinesOf, all: new Set([...food, ...restaurant, ...Object.keys(CUISINE_WORDS)]) };
 })().catch((e) => { words = undefined; throw e; }));
 
 /** True if one edit (add, drop, change, or swap two neighbours) turns a into b. */
@@ -126,10 +142,15 @@ export async function cityRows(db: Db, city: string) {
   return d.rows.map((dish) => ({ dish, restaurant: byId.get(dish.restaurant_id)! }));
 }
 
-function group(rows: Row[], user: User, c: Constraints, limit: number) {
+function group(rows: Row[], user: User, c: Constraints, limit: number, variety = false) {
   const byR = new Map<string, Row[]>();
   for (const x of rows) byR.set(x.restaurant.id, [...(byR.get(x.restaurant.id) ?? []), x]);
-  return [...byR.values()].slice(0, limit).map((list) => ({
+  const plain = (x: Row) => x.dish.name.replace(/ \((?:Regular|Large|Special|Combo)\)$/, "");
+  const mixed = (list: Row[]) => {
+    const firsts = list.filter((x, i) => list.findIndex((y) => plain(y) === plain(x)) === i);
+    return [...firsts, ...list.filter((x) => !firsts.includes(x))];
+  };
+  return [...byR.values()].slice(0, limit).map((all) => (variety ? mixed(all) : all)).map((list) => ({
     ...restaurantView(list[0].restaurant, user),
     dishes: list.slice(0, 4).map((x) => dishView(x.dish, c, x.travel)),
   }));
@@ -139,7 +160,7 @@ function group(rows: Row[], user: User, c: Constraints, limit: number) {
  * Finds dishes this user can actually eat, grouped by restaurant. When nothing matches exactly, `results` stays
  * empty and close options go in `alternatives` with what was relaxed, so an agent cannot pass one off as a match.
  */
-export async function searchRestaurants(db: Db, user: User, c: Constraints, input: SearchInput, rows?: CityRow[]) {
+export async function searchCity(db: Db, user: User, c: Constraints, input: SearchInput, rows?: CityRow[]) {
   const known = await loadWords(db);
   const readAs: string[] = [];
   const q = parseQuery(norm(input.query ?? "").map((t) => {
@@ -149,7 +170,8 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
   }).join(" "));
   // "biryani" asks for a dish, and Rasmalai from "Biryani Express" is not one. "Biryani Express 31" names the place.
   const namesPlace = q.tokens.some((t) => known.all.has(t) && !known.food.has(t)) || q.tokens.some((t) => /^\d+$/.test(t));
-  const cuisine = resolveCuisine(input.cuisine) ?? q.cuisine;
+  const named = resolveCuisine(input.cuisine) ?? q.cuisine;
+  const cuisines = input.cuisines?.length ? input.cuisines.map((x) => resolveCuisine(x)!) : named ? [named] : [];
   const minSpice = input.min_spice ?? q.minSpice;
   const maxSpice = input.max_spice ?? q.maxSpice;
   const limit = Math.min(input.limit ?? 5, 20);
@@ -159,14 +181,14 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
     const inDish = new Set(norm(dish.name));
     const around = new Set([...norm(restaurant.name), ...norm(restaurant.cuisine)]);
     const hits = q.tokens.filter((t) => inDish.has(t) || (around.has(t) && (namesPlace || !known.dish.has(t)))).length;
-    return { dish, restaurant, travel, eta: dish.prep_minutes + travel, score: q.tokens.length ? hits / q.tokens.length : 1, exact: hits === q.tokens.length };
+    return { dish, restaurant, travel, eta: dish.prep_minutes + travel, score: q.tokens.length ? hits / q.tokens.length : 1, exact: input.any_word ? hits > 0 || !q.tokens.length : hits === q.tokens.length };
   });
 
   const spiceOk = (x: Row) => (minSpice === undefined || x.dish.spice_level >= minSpice) && (maxSpice === undefined || x.dish.spice_level <= maxSpice);
   const priceOk = (x: Row) => input.max_price === undefined || x.dish.price <= input.max_price;
   const etaOk = (x: Row) => input.max_eta_minutes === undefined || x.eta <= input.max_eta_minutes;
   const kindOk = (x: Row) =>
-    (!cuisine || x.restaurant.cuisine === cuisine) && (!input.veg_only || x.dish.veg_type === "veg") && (!input.min_rating || x.restaurant.rating >= input.min_rating);
+    (!cuisines.length || cuisines.includes(x.restaurant.cuisine)) && (!input.veg_only || x.dish.veg_type === "veg") && (!input.min_rating || x.restaurant.rating >= input.min_rating);
   const safe = (x: Row) => violations(x.dish, c).length === 0;
   const open = (x: Row) => x.restaurant.is_open || !!input.include_closed;
 
@@ -190,10 +212,11 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
   let relaxed: string[] = [];
   if (!matches.length) {
     const pool = all.filter((x) => safe(x) && x.restaurant.is_open);
-    // Similar means: same cuisine as what they asked for, and a similar spice level.
+    // Similar means: same cuisine as what they asked for, and a similar spice level. If this city has none of it, the nearest cuisines.
+    const wanted = cuisines.length ? cuisines : q.tokens.flatMap((t) => [...(known.cuisinesOf.get(t) ?? [])]);
     const like = asked.length
       ? { cuisines: new Set(asked.map((x) => x.restaurant.cuisine)), spice: asked.reduce((s, x) => s + x.dish.spice_level, 0) / asked.length }
-      : undefined;
+      : wanted.length ? { cuisines: new Set([...wanted, ...wanted.flatMap((x) => SIMILAR[x] ?? [])]), spice: 2 } : undefined;
     const attempts: [string[], (x: Row) => boolean][] = [
       [["delivery time"], (x) => x.exact && kindOk(x) && spiceOk(x) && priceOk(x)],
       [["dish"], (x) => x.score > 0 && spiceOk(x) && priceOk(x) && etaOk(x)],
@@ -205,7 +228,7 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
     for (const [what, test] of attempts) {
       const rows = pool.filter(test);
       if (!rows.length) continue;
-      alternatives = group(order(rows, like), user, c, Math.min(limit, 4));
+      alternatives = group(order(rows, like), user, c, Math.min(limit, 4), input.variety);
       relaxed = what;
       break;
     }
@@ -216,16 +239,31 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
     : blocked.length
       ? `What was asked for exists but is unsafe for this user (${reasons.join("; ")}). Say so, and offer the alternatives.`
       : "Nothing matches exactly. Say so, and offer the alternatives as alternatives, not as a match.");
-  return {
+  const view = {
     city: user.city,
     total_matches: matches.length,
-    results: group(order(matches), user, c, limit),
+    results: group(order(matches), user, c, limit, input.variety),
     alternatives,
     alternatives_relaxed: relaxed,
     blocked_for_user: { count: blocked.length, reasons },
     closed_restaurants: closed.slice(0, 5),
     note,
   };
+  /** `sold_here` is false if no kitchen in the city makes it, which is different from "too expensive" or "not safe". */
+  return { view, sold_here: asked.length > 0, words: q.tokens };
+}
+
+/** The same search in every other city, delivered to its centre. Cities with nothing this user can eat are left out. */
+export async function searchElsewhere(db: Db, user: User, c: Constraints, input: SearchInput) {
+  const found = await Promise.all(CITIES.filter((x) => x !== user.city).map(async (city) => (await searchCity(db, { ...user, city, lat: LOCALITIES[city][0].lat, lng: LOCALITIES[city][0].lng }, c, input)).view));
+  return found.filter((x) => x.total_matches).sort((a, b) => b.total_matches - a.total_matches);
+}
+
+/** What assistants and Genie use. If no kitchen in the city makes it, `other_cities` says where it is made. */
+export async function searchRestaurants(db: Db, user: User, c: Constraints, input: SearchInput) {
+  const { view, sold_here } = await searchCity(db, user, c, input);
+  const other_cities = sold_here || view.total_matches ? [] : (await searchElsewhere(db, user, c, { ...input, max_eta_minutes: undefined, limit: 1 })).map((x) => x.city);
+  return { ...view, other_cities, note: other_cities.length ? `${view.note} No kitchen in ${user.city} makes it. It is made in ${other_cities.join(", ")}, but Twiggy only delivers within ${user.city} unless the user changes their address.` : view.note };
 }
 
 export async function getMenu(db: Db, user: User, c: Constraints, restaurantId: string, onlyAllowed = false) {

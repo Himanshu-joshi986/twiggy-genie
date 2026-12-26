@@ -1,29 +1,49 @@
 import type { Db } from "../lib/db";
-import { cityRows, CUISINES, searchRestaurants, type SearchInput } from "./search";
+import { cityRows, CUISINES, searchCity, searchElsewhere, type SearchInput } from "./search";
 import type { Constraints, User } from "./types";
 
 /**
- * Search for the Browse page, plus how many dishes each filter would leave. No city in the dataset has every cuisine
- * (Bengaluru has no biryani kitchen, Chennai has no desserts), so a fixed row of buttons would lead to empty pages.
+ * Search for the Browse page. No city in the dataset has every cuisine (Bengaluru has no biryani kitchen, Chennai has
+ * no desserts), so this also says what to show instead of an empty page: each word on its own, or another city.
  */
 export async function browse(db: Db, user: User, c: Constraints, input: SearchInput) {
   const rows = await cityRows(db, user.city);
-  const count = async (i: SearchInput) => (await searchRestaurants(db, user, c, { ...i, limit: 1 }, rows)).total_matches;
-  const [found, cuisines, cheap, quick, spicy, places] = await Promise.all([
-    searchRestaurants(db, user, c, input, rows),
-    Promise.all(CUISINES.map(async (name) => ({ name, here: await count({ cuisine: name }), now: await count({ ...input, cuisine: name }) }))),
+  const look = async (i: SearchInput) => searchCity(db, user, c, { ...i, variety: true }, rows);
+  const count = async (i: SearchInput) => (await look({ ...i, limit: 1 })).view.total_matches;
+  const [found, made, cheap, quick, spicy, places] = await Promise.all([
+    look(input),
+    Promise.all(CUISINES.map(async (name) => {
+      const { view } = await look({ cuisine: name, limit: 1 });
+      return { name: name as string, here: view.total_matches, dish: view.results[0]?.dishes[0].name ?? null };
+    })),
     count({ ...input, max_price: 250 }), count({ ...input, max_eta_minutes: 30 }), count({ ...input, min_spice: 3 }),
-    db.query<{ cuisine: string; city: string }>("select distinct cuisine, city from restaurants where is_open order by city"),
+    db.query<{ cuisine: string; city: string }>("select cuisine, city from restaurants where is_open group by cuisine, city order by count(*) desc, city"),
   ]);
-  const cities = (cuisine: string) => places.rows.filter((p) => p.cuisine === cuisine).map((p) => p.city);
-  const missing = cuisines.filter((x) => !x.here);
+  const open = (cuisine: string) => places.rows.filter((p) => p.cuisine === cuisine).map((p) => p.city);
+  /** `sold_here` means a kitchen in this city cooks it and is open. If `here` is still 0, none of it is safe for this user. */
+  const tiles = made.map((t) => ({ ...t, sold_here: open(t.name).includes(user.city), cities: open(t.name).filter((x) => x !== user.city) }));
+  const chosen = input.cuisines ?? (input.cuisine ? [input.cuisine] : []);
+  const away = tiles.filter((t) => !t.sold_here && chosen.includes(t.name)).map((t) => t.name);
+
+  // "seafood biryani" is not a dish, but there is seafood and there is biryani.
+  const apart = !found.view.total_matches && !found.sold_here && found.words.length > 1 && !found.words.some((w) => /\d/.test(w))
+    ? (await Promise.all(found.words.map(async (word) => ({ word, ...(await look({ ...input, query: word, limit: 4 })) })))).filter((x) => x.sold_here) : [];
+
+  const shut = !found.view.total_matches && found.view.closed_restaurants.length > 0;
+  const far = { ...input, max_eta_minutes: undefined, limit: 3, variety: true };
+  let elsewhere = away.length ? await searchElsewhere(db, user, c, { ...far, query: undefined, cuisine: undefined, cuisines: away })
+    : input.query && (!found.sold_here || shut) ? await searchElsewhere(db, user, c, far) : [];
+  if (!elsewhere.length && input.query && !found.sold_here && !apart.length) elsewhere = await searchElsewhere(db, user, c, { ...far, any_word: true });
+
   return {
-    ...found,
-    /** Cuisines with something this user can order here. `now` is how many dishes are left with the other filters on. */
-    cuisines: cuisines.filter((x) => x.here),
+    ...found.view,
+    /** All eight cuisines. `here` is how many dishes this user can order in this city; `cities` is where else it is cooked. */
+    cuisines: tiles,
     filters: { cheap, quick, spicy },
-    not_here: missing.filter((x) => !cities(x.name).includes(user.city)).map((x) => ({ cuisine: x.name as string, cities: cities(x.name) })),
-    not_safe: missing.filter((x) => cities(x.name).includes(user.city)).map((x) => x.name as string),
+    sold_here: found.sold_here,
+    apart: apart.map((x) => ({ word: x.word, total: x.view.total_matches, results: x.view.results, blocked: x.view.blocked_for_user })),
+    elsewhere: elsewhere.slice(0, 3).map((x) => ({ city: x.city, total: x.total_matches, results: x.results })),
+    away,
   };
 }
 
@@ -59,7 +79,7 @@ const mealAt = (hour: number) => (hour >= 5 && hour < 11 ? "morning" : hour >= 1
 /** Four things to tap that fit the hour in India. Each one is searched first, so tapping it always finds something. */
 export async function ideas(db: Db, user: User, c: Constraints, hour: number, hasUsual: boolean) {
   const rows = await cityRows(db, user.city);
-  const works = async (i: Idea) => (await searchRestaurants(db, user, c, { ...i.find, limit: 1 }, rows)).total_matches > 0;
+  const works = async (i: Idea) => (await searchCity(db, user, c, { ...i.find, limit: 1 }, rows)).view.total_matches > 0;
   const hinglish: Idea = { text: "Kuch teekha chahiye, 300 se kam", art: user.diet === "nonveg" ? "Chettinad Chicken" : "Mysore Masala Dosa", find: { min_spice: 3, max_price: 300 } };
   const picked = hasUsual ? [{ text: "My usual", art: "Veg Thali" }] : [];
   const seen = new Set<string>();
@@ -76,6 +96,6 @@ export async function ideas(db: Db, user: User, c: Constraints, hour: number, ha
 export async function treatFor(db: Db, user: User, c: Constraints) {
   const rows = await cityRows(db, user.city);
   for (const [query, en, hi] of [["dessert", "a dessert", "meetha"], ["biryani", "a biryani", "biryani"]])
-    if ((await searchRestaurants(db, user, c, { query, limit: 1 }, rows)).total_matches) return { en, hi };
+    if ((await searchCity(db, user, c, { query, limit: 1 }, rows)).view.total_matches) return { en, hi };
   return { en: "something quick", hi: "jaldi wala" };
 }

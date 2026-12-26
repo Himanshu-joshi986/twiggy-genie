@@ -22,7 +22,8 @@ const restaurant = z.object({
 const found = restaurant.extend({ dishes: z.array(dish) });
 const searchOut = z.object({
   city: z.string(), total_matches: z.number(), results: z.array(found), alternatives: z.array(found).describe("Close options, only when nothing matched exactly"),
-  alternatives_relaxed: z.array(z.string()), blocked_for_user: z.object({ count: z.number(), reasons: z.array(z.string()) }), closed_restaurants: z.array(z.string()), note: z.string(),
+  alternatives_relaxed: z.array(z.string()), blocked_for_user: z.object({ count: z.number(), reasons: z.array(z.string()) }), closed_restaurants: z.array(z.string()),
+  other_cities: z.array(z.string()).describe("Where it is made, if no kitchen in this city makes it"), note: z.string(),
 });
 const menuOut = z.object({ restaurant, dishes: z.array(dish), blocked_count: z.number() });
 const cart = z.object({
