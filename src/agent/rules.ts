@@ -22,6 +22,7 @@ const OFF_MENU = /\b(pizza|burger|pasta|sandwich|momos?|sushi|shawarma|fries|tac
 const OPTIONS = /\b(?:show|list|options?|menu|restaurants?|kya (?:hai|milega|kya)|dikhao|dikha do|what(?:'s| is)? (?:do you have|all|good|available|there)|what (?:do|can) (?:you|i) (?:have|sell|serve|get|eat|order))\b/i;
 const ELSE = /\b(?:something else|anything else|other|another option|different|kuch (?:aur|or)|aur (?:kuch|dikhao)|cheaper|sasta|less expensive|faster|quicker|jaldi)\b/i;
 const QUESTION = /\?\s*$|^(?:is|are|does|do|how|what|whats|which|why|can|kitna|kitne|kya)\b/i;
+export const HINGLISH = /\b(?:chahiye|chaiye|kuch|hai|karo|kar ?do|mujhe|khana|bhai|wala|aur|nahi|teekha|se kam|mangwa)\b/i;
 const SPICE = ["not spicy", "very mild", "mild", "medium spicy", "spicy", "very spicy"];
 const about = (d: { name: string; price: number; spice_level: number; allergens: string[] }, eta: number) =>
   `${d.name} is ₹${d.price}, ${SPICE[d.spice_level]}, and takes about ${eta} min. ${d.allergens.length ? `It contains ${d.allergens.join(", ").replace(/_/g, " ")}.` : "It has no listed allergens."}`;
@@ -65,6 +66,7 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
   const { text, cart, vocabulary } = ctx;
   const t = text.toLowerCase();
   const said = readStated(text);
+  const hinglish = HINGLISH.test(text);
   // "Is it spicy?" asks about a dish; it does not ask for a spicy one.
   if (/^(?:is|are|how|kya|does)\b.*\b(?:spicy|teekha|tikha|mild)\b/.test(t)) said.min_spice = said.max_spice = null;
   const inCart = cart.lines.map((l) => l.dish);
@@ -84,7 +86,8 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
     const o = r.order as { order_id: string; eta_minutes: number; total: number };
     return `Done! Your order is placed: ₹${o.total}, arriving in about ${o.eta_minutes} minutes. I'll keep you posted here.`;
   }
-  if (/\bcancel\b/.test(t) && /\border\b/.test(t) && !inCart.length) {
+  if (/\bcancel\b/.test(t) && /\border\b/.test(t) && ctx.pendingConfirmation) return "Okay, nothing has been ordered. What should I change?"; // the preview, not an earlier order
+  if (/\bcancel\b/.test(t) && /\border\b/.test(t)) {
     const r = await call("cancel_order");
     return r.error ? `${r.message}` : "Your order is cancelled.";
   }
@@ -100,7 +103,7 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
     const added = await call("add_to_cart", { dish_id: u.dish_id });
     return added.error ? `${added.message}` : preview(call, "Your usual:");
   }
-  if (ctx.decision.mode === "ask") return note + ctx.decision.question;
+  if (ctx.decision.mode === "ask") return note + (hinglish ? "Zaroor! Kuch teekha, kuch halka, ya meetha?" : ctx.decision.question);
   if (/^(no|nope|nahi|not now|cancel)\b/.test(t) && words(t).length <= 3) return "Okay, nothing has been ordered. What should I change?";
 
   if (inCart.length) {

@@ -2,10 +2,10 @@ import { convertToModelMessages, createUIMessageStream, dynamicTool, isStepCount
 import type { Db } from "../lib/db";
 import { applyStatedLimits, loadCart } from "../domain/cart";
 import type { User } from "../domain/types";
-import { buildVocabulary, decide, isExplicitYes, readConversation } from "./intent";
+import { buildVocabulary, decide, isExplicitYes, readConversation, understoodFully } from "./intent";
 import { configuredModels, modelChain } from "./models";
 import { buildPrompt } from "./prompt";
-import { OVER_LIMIT, runRules, type Dish } from "./rules";
+import { HINGLISH, OVER_LIMIT, runRules, type Dish } from "./rules";
 import { compact, connectTools, type CallTool, type ToolResult } from "./tools";
 
 export interface GenieMeta { engine: "llm" | "rules" | "code"; model: string; input_tokens: number; output_tokens: number; ms: number }
@@ -67,11 +67,11 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
       writer.write({ type: "start" });
       try {
         const models = options.engine === "rules" ? [] : (options.models ?? configuredModels());
-        // A plain yes to the preview on screen needs no interpretation: code places exactly that order.
-        const confirming = pending !== null && isExplicitYes(userText);
-        const answered = models.length > 0 && !confirming && ((await answerWithModel(models)) || (untrue && !used.some((t) => MUTATIONS.has(t)) && (await answerWithModel(models, CORRECTION))));
+        // The model is for messages that need understanding. Greetings, a plain yes, "make it two" and "masala dosa under 300" do not.
+        const byCode = decision.mode !== "act" || isExplicitYes(userText) || understoodFully(userText, vocab);
+        const answered = models.length > 0 && !byCode && ((await answerWithModel(models)) || (untrue && !used.some((t) => MUTATIONS.has(t)) && (await answerWithModel(models, CORRECTION))));
         if (!answered) {
-          meta.engine = meta.model = confirming && models.length ? "code" : "rules";
+          meta.engine = meta.model = byCode && options.engine !== "rules" ? "code" : "rules";
           const shown = shownCall(writer, call);
           // If a model died after changing something, do not run the request a second time.
           if (!used.some((t) => MUTATIONS.has(t))) writeText(writer, await runRules({ text: userText, cart, pendingConfirmation: pending, decision, vocabulary: vocab, removed, offered: offeredDishes(lastReply), lastSeen: messages.slice(-7).map(offeredDishes).findLast((d) => d.length)?.[0] }, shown));
@@ -150,7 +150,7 @@ const NOT_FOR_MODEL = new Set(["place_order", "view_cart"]);
 function summary(p: ToolResult, userText: string, removed: string[]) {
   const cart = p.cart as { items: { name: string; quantity: number }[]; total: number; eta_minutes: number; restaurant: { name: string } };
   const order = `${cart.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")} from ${cart.restaurant.name}: ₹${cart.total}, about ${cart.eta_minutes} min.`;
-  const hinglish = /\b(?:chahiye|chaiye|kuch|hai|karo|kar ?do|mujhe|khana|bhai|wala|aur|nahi|teekha|se kam)\b/i.test(userText);
+  const hinglish = HINGLISH.test(userText);
   return `${removed.length ? `I removed ${removed.join(", ")} because of what you avoid. ` : ""}${order} ${hinglish ? "Order kar doon? Haan bol do." : "Shall I place the order? Say yes to confirm."}`;
 }
 

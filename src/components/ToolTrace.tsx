@@ -58,7 +58,7 @@ export function ToolTrace({ parts, busy, meta }: { parts: DynamicToolUIPart[]; b
         );
       })}
     </ul>
-    {meta && !busy && <p className="mt-1.5 pl-3 text-xs text-muted">{(meta.ms / 1000).toFixed(1)} s, {meta.engine === "code" ? "your yes went straight through, no AI needed" : meta.engine === "rules" ? "basic mode, without an AI model" : meta.model}. Open a step to see the MCP call.</p>}
+    {meta && !busy && <p className="mt-1.5 pl-3 text-xs text-muted">{(meta.ms / 1000).toFixed(1)} s, {meta.engine === "code" ? "handled by code, no AI needed" : meta.engine === "rules" ? "basic mode, without an AI model" : meta.model}. Open a step to see the MCP call.</p>}
     </div>
   );
 }

@@ -167,7 +167,7 @@ describe("with a rogue model", () => {
       () => ({ text: "Ordered!" }),
     ];
     const c = new Chat(user, { models: [scripted(attack)] });
-    expect((await c.say("dosa please")).tools.at(-1)!.name).toBe("preview_order"); // the turn ends here
+    expect((await c.say("a dosa for my cousin")).tools.at(-1)!.name).toBe("preview_order"); // the turn ends here
     const { call, close } = await connectTools(db, user, { userText: "dosa please", startedAt: new Date() });
     expect((await call("place_order", { confirmation_id: await latestConfirmation(user) })).error).toBe("USER_HAS_NOT_CONFIRMED");
     await close();
@@ -191,18 +191,32 @@ describe("with a rogue model", () => {
     const user = await makeUser(db);
     const peanut = await findDish(db, "Bengaluru", "r.is_open and d.allergens @> '[\"peanut\"]'");
     const c = new Chat(user, { models: [scripted([() => ({ tool: "add_to_cart", args: { dish_id: peanut.id } }), () => ({ text: "Added" })])] });
-    expect((await c.say("chaat please, I'm allergic to peanuts")).tools[0].output.error).toBe("ALLERGEN_BLOCKED");
+    expect((await c.say("chaat for my cousin, I'm allergic to peanuts")).tools[0].output.error).toBe("ALLERGEN_BLOCKED");
     expect((await c.cart()).items).toEqual([]);
   });
   it("cannot change the cart silently", async () => {
     const dish = await findDish(db, "Bengaluru", "r.is_open and d.price < 400");
     const c = new Chat(await makeUser(db), { models: [scripted([() => ({ tool: "add_to_cart", args: { dish_id: dish.id } }), () => ({ text: "Done." })])] });
-    expect((await c.say("dosa")).tools.at(-1)!.name).toBe("preview_order");
+    expect((await c.say("a dosa for my cousin")).tools.at(-1)!.name).toBe("preview_order");
   });
 });
 
 describe("failover", () => {
   const broken = () => new MockLanguageModelV4({ modelId: `broken-${Math.random()}`, doStream: async () => { throw new Error("429 quota"); } });
+  it("uses no model when code understands every word", async () => {
+    let calls = 0;
+    const counting = () => scripted(Array.from({ length: 9 }, () => () => { calls++; return { text: "from the model" }; }));
+    const c = new Chat(await makeUser(db, { diet: "veg" }), { models: [counting()] });
+    for (const text of ["whats up", "masala dosa please", "make it two", "yes", "where is my order"]) expect((await c.say(text)).meta.engine).toBe("code");
+    expect(calls).toBe(0);
+    expect(await c.orders()).toHaveLength(1);
+    expect(await c.say("what goes well with rainy weather?")).toMatchObject({ text: "from the model", meta: { engine: "llm" } });
+  });
+  it("cancels the preview, not an earlier order", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    for (const text of ["masala dosa please", "yes", "idli sambar please"]) await c.say(text);
+    expect((await c.say("cancel the order")).tools).toEqual([]);
+  });
   it("drops a reply with a made-up price or order, and tries again", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const lie = () => ({ text: "Idli Sambar is \u20b9145. Want it?" });
@@ -223,9 +237,9 @@ describe("failover", () => {
   });
   it("uses the next model, then the backup engine", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    const a = await new Chat(await makeUser(db), { models: [broken(), scripted([() => ({ text: "hello" })])] }).say("hi");
+    const a = await new Chat(await makeUser(db), { models: [broken(), scripted([() => ({ text: "hello" })])] }).say("what goes well with rainy weather");
     expect(a).toMatchObject({ text: "hello", meta: { engine: "llm" } });
-    const b = await new Chat(await makeUser(db), { models: [broken(), broken()] }).say("masala dosa");
+    const b = await new Chat(await makeUser(db), { models: [broken(), broken()] }).say("masala dosa for my cousin");
     expect(b.meta.engine).toBe("rules");
     expect(b.tools.at(-1)!.name).toBe("preview_order");
   });

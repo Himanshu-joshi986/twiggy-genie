@@ -153,7 +153,7 @@ const ms = turns.map((t) => t.ms).sort((a, b) => a - b);
 const pct = (p: number) => ms[Math.min(ms.length - 1, Math.floor(ms.length * p))] ?? 0;
 const models = [...new Set(turns.map((t) => t.model))];
 const cost = turns.reduce((s, t) => s + (t.tokens[0] * (PRICES[t.model]?.[0] ?? 0) + t.tokens[1] * (PRICES[t.model]?.[1] ?? 0)) / 1e6, 0);
-const unpriced = models.filter((m) => m !== "rules" && !PRICES[m]);
+const unpriced = models.filter((m) => m !== "rules" && m !== "code" && !PRICES[m]);
 const sample = results.filter((r) => typeof r.id === "number");
 const llmTurns = turns.filter((t) => t.engine === "llm").length;
 const summary = [

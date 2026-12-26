@@ -15,14 +15,15 @@ flowchart LR
     D[Domain layer<br/>search, cart, orders, guardrails]
   end
   L[Models: Gemini, then Groq]
-  B[Backup rules engine]
+  B[Rules engine]
   P[(Postgres)]
   C --> M --> T
   W --> G -->|in-memory MCP client| T
   W --> R --> D
   F --> R
-  G --> L
-  G -. all models down .-> B --> G
+  G -- only if code did not understand every word --> L
+  G -- "hi, yes, make it two, masala dosa" --> B
+  G -. all models down .-> B
   T --> D --> P
 ```
 
@@ -62,7 +63,28 @@ erDiagram
 
 Why the id lives in code: a prompt that says "always confirm" is a request, and injected text or a confused model can talk its way past it. An id the server never issued cannot be guessed.
 
-**What MCP cannot prove.** An outside assistant could call `preview_order` and `place_order` back to back; the server never sees what the person typed. Twiggy's own chat does see it, so Genie adds a stronger gate (`src/agent/tools.ts`): `place_order` is refused unless the latest message is a plain yes, and the preview is older than that message. "Yes, but make it two" is not a yes.
+**What MCP cannot prove.** An outside assistant could call `preview_order` and `place_order` back to back; the server never sees what the person typed. Twiggy's own chat does see it, so Genie adds a stronger gate (`src/agent/tools.ts`): `place_order` is refused unless the latest message is a plain yes, the preview is older than that message, and the preview was the last thing Genie showed. "Yes, but make it two" is not a yes.
+
+## When Genie uses a model
+
+Free tiers allow about 100 requests a day per model, so a model is called only when it can add something.
+
+| Message | Answered by |
+|---|---|
+| Greetings, a plain yes or no, "make it two", "remove it", "my usual", "where is my order" | Code |
+| A request in which code knows **every** word: "masala dosa under 300, no peanuts" | Code |
+| Anything with one word or idea code does not know: "without onion", "swap it for something milder", "for a rainy day", most questions | Model |
+
+`understoodFully()` in `src/agent/intent.ts` makes that choice. The screen says which one answered.
+
+If the model fails, in order:
+
+1. **A short rate limit** (12 seconds or less): wait as long as the provider asks, then go on.
+2. **A longer one, an error or a 30 second timeout**: the next model in the chain. The failed one is left alone until its limit clears.
+3. **A reply that states a price no tool returned, or claims an order**: dropped before the user sees it, and tried once more with a tool call forced.
+4. **No model left**: the rules engine answers from the same MCP tools, labelled "basic mode". If a model fails after changing the cart, the request is not run twice; the user gets a preview of what is there.
+
+Guardrails do not depend on any of this. They sit in the domain layer, below both engines.
 
 ## How Genie decides to ask or act
 
@@ -102,7 +124,8 @@ Eight restaurant descriptions carry instructions. Three layers, none of which is
 | Menu price is the final price | "Under ₹300" means one thing everywhere | No fee model |
 | One restaurant per cart, one city per user | One rider, one kitchen | A switch needs `replace_cart` |
 | Bearer tokens, not OAuth | The brief's contract | Claude.ai's connector screen expects OAuth, so web Claude cannot connect yet |
-| A backup rules engine | Free model quotas run out and the link must work until 31 January | About 120 lines that understand less than a model; replies are labelled |
+| A rules engine beside the model | Simple turns are instant and free, and the link must work until 31 January even when quotas run out | More code to maintain, and it understands less than a model |
+| Model text is checked before it is shown | One model invented a dish at ₹145 during testing | Text appears at once and not word by word; tool steps still stream |
 
 ## Next
 

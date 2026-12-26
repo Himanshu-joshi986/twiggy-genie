@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildVocabulary, decide, isExplicitYes, readConversation, readStated } from "../src/agent/intent";
+import { buildVocabulary, decide, isExplicitYes, readConversation, readStated, understoodFully } from "../src/agent/intent";
 
 describe("readStated", () => {
   it.each([
@@ -28,6 +28,12 @@ describe("readStated", () => {
 describe("isExplicitYes", () => {
   it.each(["yes", "Yes!", "yes please", "haan", "haan ji, order kar do", "ok go ahead", "confirm", "place the order", "Yes, place it", "theek hai", "👍", "sure"])("yes: %s", (t) => expect(isExplicitYes(t)).toBe(true));
   it.each(["yes but make it two", "no", "ok what about dessert?", "yes, and add a lassi", "don't place the order", "not yet", "confirm if it has peanuts", "maybe", "", "do", "order pizza", "yes if under 200"])("not yes: %s", (t) => expect(isExplicitYes(t)).toBe(false));
+});
+
+describe("understoodFully", () => {
+  const v = buildVocabulary(["Paneer Biryani", "Masala Dosa", "Chinese", "Gulab Jamun"]);
+  it.each(["masala dosa please", "make it two", "no make it 1", "ek aur", "one paneer biryani", "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian", "chinese food, I am allergic to soy", "bhai kuch teekha khana hai, 300 se kam mein", "a dessert under 150", "Show me the order preview", "where is my order?", "okay, your first suggestion please"])("code: %s", (t) => expect(understoodFully(t, v)).toBe(true));
+  it.each(["masala dosa without onion", "masala dosa and paneer biryani", "something for my date", "is masala dosa spicy?", "swap the paneer for something less spicy", "paneer biryani but not from yesterday's place", "make it two and add a gulab jamun", "i am sad", "order food"])("model: %s", (t) => expect(understoodFully(t, v)).toBe(false));
 });
 
 describe("decide", () => {

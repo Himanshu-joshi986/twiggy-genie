@@ -125,6 +125,34 @@ export function decide(text: string, ctx: TurnContext): Decision {
   return { mode: "act" };
 }
 
+/* ---------- is a model needed at all? ---------- */
+
+const NUM = "\\d{1,2}|" + Object.keys(NUMBER_WORDS).join("|");
+const COMMAND = new RegExp(`^(?:(?:no|ok|okay|please|actually)[\\s,]+)*(?:make (?:it|that) (?:${NUM})|(?:${NUM}) kar ?do|ek aur|one more|another one|(?:remove it|isko hata ?do)|\\d{1,2}|show me (?:the order preview|my cart)|(?:what(?:'?s| is) )?(?:in )?my cart|what(?:'?s| is) the total|(?:clear|empty) (?:the |my )?cart|(?:order )?my usual|(?:the |your )?(?:first|second|third)(?: one| suggestion)?|(?:where(?:'?s| is)|track) my order|cancel (?:my|the) order|no|nope|nahi|not (?:yet|now))(?: please| bhai)?[\\s.!?]*$`, "i");
+const PLAIN = new Set(("a an the one some i im i'm am want need would like get give me us order bring send please pls for of my now today tonight ok okay then hi hey hello " +
+  "food dish meal lunch dinner breakfast something anything add from plate plates that is mujhe kuch khana chahiye chaiye hai bhai yaar ek mein " + Object.keys(NUMBER_WORDS).join(" ")).split(" "));
+const LIMITS = [
+  /(?:that\s+(?:arrives?|comes?|reaches)\s+|delivered\s+|arriving\s+)?(?:in|within|under)?\s*\d{1,3}\s*-?\s*(?:minutes?|mins?|minat)\b/gi,
+  /(?:under|below|less than|within|max|up ?to|budget)\s*(?:₹|rs\.?|inr)?\s*\d{2,6}(?:\s*(?:rs|rupees))?/gi,
+  /(?:₹|rs\.?)?\s*\d{2,6}\s*(?:₹|rs|rupees|rupaye)?\s*(?:se kam|ke andar|ke under|tak)\b/gi,
+  /\b(?:not (?:too )?spicy|spicy|teekha|tikha|mild)\b/gi, /\b(?:pure veg|vegetarian|jain|eggetarian)\b/gi,
+];
+
+/**
+ * True when code understands every single word, so a model could add nothing but cost and delay. One word it does
+ * not know ("without onion", "for my date") and the message goes to the model.
+ */
+export function understoodFully(text: string, vocabulary: Set<string>): boolean {
+  const t = text.trim().toLowerCase().replace(/[’`]/g, "'").replace(/(\d),(\d{3})/g, "$1$2");
+  if (COMMAND.test(t)) return true;
+  if (t.includes("?")) return false;
+  const rest = [...AVOID, ...LIMITS].reduce((s, re) => s.replace(re, " "), t).split(/[^a-z0-9'₹]+/).filter(Boolean);
+  const isFood = (w: string) => vocabulary.has(w) || vocabulary.has(w.replace(/s$/, ""));
+  const s = readStated(t);
+  const isRequest = rest.some(isFood) || s.max_total !== null || s.max_eta !== null || s.min_spice !== null || s.max_spice !== null || s.diet !== null || s.avoid.length > 0;
+  return isRequest && rest.every((w) => isFood(w) || PLAIN.has(w) || /^\d{1,2}$/.test(w));
+}
+
 /** Words that make a request searchable: everything in dish, cuisine and restaurant names, plus a few synonyms. */
 export function buildVocabulary(names: string[]) {
   const skip = new Set(["the", "special", "regular", "large", "combo", "house", "hub", "point", "corner", "co", "food", "express", "junction"]);
