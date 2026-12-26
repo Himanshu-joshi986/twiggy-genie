@@ -22,7 +22,7 @@ export interface SearchInput {
 
 const STOP = new Set(
   ("a an the some something anything any food dish meal order get me i want need would like please for with and of in from to my " +
-    "lunch dinner breakfast tonight today now good nice best tasty kuch khana chahiye mujhe").split(" "),
+    "lunch dinner breakfast tonight today now good nice best tasty comfort comforting warm cozy cosy filling hearty special romantic kuch khana chahiye mujhe").split(" "),
 );
 /** Everyday words that name a cuisine in this catalogue. */
 const CUISINE_WORDS: Record<string, string> = {

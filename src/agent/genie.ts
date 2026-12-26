@@ -117,6 +117,8 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
           if (part.type === "error") return false;
           if (part.type === "text-delta") reply += part.delta;
           if (part.type.startsWith("text-")) continue;
+          // Show the call that was really made, after unasked-for filters were removed.
+          if (part.type === "tool-input-available") part.input = onlyStated(part.toolName, (part.input ?? {}) as Record<string, unknown>, userTexts);
           writer.write(part as Parameters<typeof writer.write>[0]);
         }
         const usage = await result.usage;

@@ -12,7 +12,7 @@ export function buildPrompt(p: { user: User; cart: Cart; decision: Decision; pre
     `Reply in plain English, unless the user's last message is in Hindi or Hinglish; then match it. Two or three short sentences, plain text, prices as ₹. No markdown tables.`,
     ``,
     `HOW TO WORK`,
-    `1. If there is anything to search on, search at once. Put only the dish or restaurant name in "query" and use the filters for price, time, spice and allergies. For a total limit shared by several portions, divide it.`,
+    `1. If there is anything to search on, search at once. Put only the dish or restaurant name in "query" and use the filters for price, time, spice and allergies. For a mood or occasion, leave "query" out and judge from the results. For a total limit shared by several portions, divide it.`,
     `2. If "results" has a match, pick the best one, add it with the right quantity, then call preview_order in the same turn. Do not ask which one unless the options differ in a way the user would care about.`,
     `3. If "results" is empty, add nothing. Say plainly that there is no match and why, then offer two or three of the "alternatives" with prices, and ask which one.`,
     `4. preview_order ends your turn: the app shows the total and asks the user to say yes. Write nothing before it.`,

@@ -42,6 +42,9 @@ describe("search", () => {
     expect(all.dishes.length).toBeGreaterThan(0);
     expect(all.dishes.every((d) => /biryani/i.test(d.name))).toBe(true);
   });
+  it("treats a mood as no dish at all", async () => {
+    expect((await search({ city: "Bengaluru" }, { query: "comfort food" })).out.total_matches).toBeGreaterThan(100);
+  });
   it("still finds a restaurant by its name", async () => {
     const { out } = await search({ city: "Bengaluru" }, { query: "Biryani Express 31" });
     expect(out.results.map((r) => r.name)).toEqual(["Biryani Express 31"]);
