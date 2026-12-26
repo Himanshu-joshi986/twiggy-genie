@@ -123,14 +123,14 @@ export async function addToCart(db: Db, user: User, input: AddInput) {
 }
 
 /** Set an exact quantity for a dish already in the cart; 0 removes it. "Make it two" lands here. */
-export async function setQuantity(db: Db, user: User, dishId: string, quantity: number) {
+export async function setQuantity(db: Db, user: User, dishId: string, quantity: number, addedBy?: string) {
   return db.tx(async (q) => {
     await lockCart(q, user.id);
     const lines = (await loadCart(q, user)).lines.filter((l) => l.dish.id === dishId);
     if (!lines.length) throw new DomainError("NOT_FOUND", `Dish ${plainLabel(dishId)} is not in the cart.`);
-    // Group carts can hold one dish under several people; the owner's own line is the one that changes.
-    const line = lines.find((l) => !l.added_by) ?? lines[0];
-    if (quantity === 0) await q.query("delete from cart_items where user_id = $1 and dish_id = $2", [user.id, dishId]);
+    // Group carts can hold one dish under several people; unless told otherwise, the owner's own line changes.
+    const line = lines.find((l) => l.added_by === (addedBy ?? "")) ?? lines[0];
+    if (quantity === 0) await q.query("delete from cart_items where user_id = $1 and dish_id = $2 and added_by = $3", [user.id, dishId, line.added_by]);
     else await q.query("update cart_items set quantity = $4 where user_id = $1 and dish_id = $2 and added_by = $3", [user.id, dishId, line.added_by, quantity]);
     return cartView(await loadCart(q, user), user);
   });

@@ -44,3 +44,5 @@ next-env.d.ts
 .data
 /evals/runs
 /docs/private
+*.log
+AGENTS.md

@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   // PGlite ships a WASM binary and is only used locally; keep it out of the bundle.
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   turbopack: {
