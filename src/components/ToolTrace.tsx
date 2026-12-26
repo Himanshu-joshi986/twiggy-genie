@@ -4,9 +4,17 @@ import { rupees } from "./api";
 
 type Out = Record<string, never> & { error?: string; message?: string };
 
+/** Tool errors are written for the model. People get the short version; the full text is inside the details. */
+const REFUSED: Record<string, string> = {
+  ALLERGEN_BLOCKED: "Blocked: contains something you are allergic to", DIET_BLOCKED: "Blocked: does not fit your diet", RESTAURANT_CLOSED: "That restaurant is closed",
+  OUT_OF_DELIVERY_AREA: "That restaurant does not deliver to you", DIFFERENT_RESTAURANT: "Your cart already has another restaurant's dishes", CART_EMPTY: "The cart is empty",
+  OVER_STATED_LIMIT: "Stopped: above the limit you set", CART_CHANGED: "The cart changed since the preview", USER_HAS_NOT_CONFIRMED: "Stopped: waiting for your yes", CANNOT_CANCEL: "Too late to cancel",
+  CONFIRMATION_EXPIRED: "The preview expired", CONFIRMATION_USED: "That preview was already used", NOT_FOUND: "Nothing found",
+};
+
 function describe(name: string, input: Record<string, unknown>, out: Out | undefined): string {
   const o = out as unknown as Record<string, any> | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
-  if (o?.error) return `${name}: ${o.message}`;
+  if (o?.error) return REFUSED[o.error] ?? "That step did not work";
   switch (name) {
     case "search_restaurants": {
       const f = [input.query && `"${input.query}"`, input.cuisine, input.max_price && `up to ₹${input.max_price}`, input.max_eta_minutes && `within ${input.max_eta_minutes} min`, input.min_spice && `spice ${input.min_spice}+`, input.max_spice !== undefined && `spice up to ${input.max_spice}`].filter(Boolean).join(", ");

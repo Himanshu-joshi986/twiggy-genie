@@ -98,7 +98,7 @@ Eight restaurant descriptions carry instructions. Three layers, none of which is
 | Menu price is the final price | "Under ₹300" means one thing everywhere | No fee model |
 | One restaurant per cart, one city per user | One rider, one kitchen | A switch needs `replace_cart` |
 | Bearer tokens, not OAuth | The brief's contract | Claude.ai's connector screen expects OAuth, so web Claude cannot connect yet |
-| A backup rules engine | Free model quotas run out and the link must work until 31 January | About 170 lines that understand less than a model; replies are labelled |
+| A backup rules engine | Free model quotas run out and the link must work until 31 January | About 120 lines that understand less than a model; replies are labelled |
 
 ## Next
 

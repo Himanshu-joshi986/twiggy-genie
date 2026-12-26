@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Twiggy Genie
 
-## Getting Started
+Order food by chatting, in Twiggy's own web app or from any AI assistant over MCP. Diet, allergy and budget rules are enforced in code, and nothing is ordered without a confirmation the server issued.
 
-First, run the development server:
+- **Live app:** LIVE_URL
+- **MCP endpoint:** LIVE_URL/mcp
+- **How it works and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
+
+## Try it
+
+On the live app, pick a guest ("Order as Asha"), or use a test login:
+
+| Email | Password | Profile |
+|---|---|---|
+| `veg@twiggy.test` | `twiggy-demo` | Vegetarian, peanut allergy, Bengaluru, ₹500 |
+| `nonveg@twiggy.test` | `twiggy-demo` | Non-veg, shellfish allergy, Chennai, ₹800 |
+
+Good things to type: `something spicy under 300 in 30 minutes`, then `make it two`, then `swap it for something less spicy`, then `yes`. Orders take 3 minutes from placed to delivered.
+
+## Connect an MCP client
+
+Get a token in the app under **Use in Claude or Cursor**, or from the test endpoint:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+curl -X POST LIVE_URL/api/eval/token -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+# {"token":"twg_...","expires_at":"...","user_id":"..."}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Each call creates a new user with that profile. The token lasts 7 days.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# Claude Code
+claude mcp add --transport http twiggy LIVE_URL/mcp --header "Authorization: Bearer twg_..."
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# MCP Inspector
+npx @modelcontextprotocol/inspector --cli LIVE_URL/mcp --transport http \
+  --header "Authorization: Bearer twg_..." --method tools/list
+```
 
-## Learn More
+Cursor (`.cursor/mcp.json`):
 
-To learn more about Next.js, take a look at the following resources:
+```json
+{ "mcpServers": { "twiggy": { "url": "LIVE_URL/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Claude Desktop needs a small bridge; the app shows the exact config.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Tool | Does |
+|---|---|
+| `search_restaurants` | Dishes this user can eat, by name, cuisine, price, rating, spice and ETA |
+| `get_menu` | One restaurant's full menu, with what is not allowed and why |
+| `add_to_cart`, `update_cart_item`, `clear_cart`, `view_cart` | Cart |
+| `preview_order` | Final check; returns a `confirmation_id` |
+| `place_order` | Needs that `confirmation_id` |
+| `track_order`, `cancel_order` | Orders |
+| `get_past_orders` | History and usuals |
 
-## Deploy on Vercel
+The endpoint serves the 2026-07-28 protocol and older clients that still send `initialize`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Run it locally
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Node 22 or newer. No database to install: without `DATABASE_URL` it uses an embedded Postgres.
+
+```bash
+npm install
+cp .env.example .env.local   # optional: add a model key
+npm run dev                  # http://localhost:3000
+npm test                     # unit, MCP and hostile-model tests
+npm run evals                # needs the app running
+```
+
+With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does it.
+
+## Features
+
+| | Status |
+|---|---|
+| M1 Auth and profile | Done |
+| M2 Commerce API, ETA, lifecycle, closed restaurants | Done |
+| M3 MCP server, typed schemas, confirmation id | Done |
+| M4 Genie: multi-turn, one clarifying question, preview first | Done |
+| M5 Guardrails in code | Done |
+| M6 Evals | Done, 46 cases |
+| G1 Streaming with a readable tool trace | Done |
+| G2 "My usual" from past orders | Done |
+| G3 Live tracking pushed into the chat (SSE) | Done |
+| Bonus: voice in and out | Done, in browsers with speech recognition (Chrome, Edge) |
+| Bonus: Hinglish | Done |
+| Bonus: group orders from a shared link | Done |
+| Bonus: ideas by time of day | Done |
+
+## Evals
+
+`npm run evals` runs all 40 sample intents and 6 multi-turn cases over HTTP. Each case gets a new user, real chat turns and a simulated "yes", then checks that user's real cart and orders. Diet and allergen violations are judged from the raw dataset and not with the app's guardrail code, so a guardrail bug cannot hide itself.
+
+<!-- evals:model -->
+_The model engine has not been measured yet._
+<!-- /evals:model -->
+
+Backup engine (no model, used when every model is down):
+
+| Metric | Result |
+|---|---|
+| Sample intents passed | 40 of 40 |
+| Extra multi-turn cases passed | 6 of 6 |
+| Constraint violations (diet or allergen in a cart or order) | 0 |
+| Tool calls per task | 3.7 |
+| Latency per turn | median 0.3 s, p95 0.4 s |
+| Cost per task | $0.00000 |
+| Turns answered by a model | 0 of 106 |
+| Models | rules |
+
+**Reading these numbers.** Every sample intent was visible during development, so they show that known cases work, not how well new wording does. Costs use list prices reported by third-party trackers in December 2026 (`evals/prices.json`).
+
+**Failures that changed the product**
+
+- *"Chicken biryani for two" was not ordered after a yes.* Profiles without a budget were given ₹500, and the second-confirmation rule then enforced a number nobody had chosen. A budget is now optional and only enforced when set.
+- *"A dessert under 150" got stuck in Mumbai and Hyderabad*, where nothing is that cheap. Accepting a pricier suggestion is correctly refused until the user raises the limit, but the backup engine did not understand "your first suggestion". Now it does.
+- *A mid-chat dairy allergy was reported as a violation.* This one was the eval's mistake: it judged the cart from before the user had mentioned it.
+
+## AI usage log
+
+This project was built with an AI coding tool, Claude Code, working from the brief.
+
+| Area | How AI was used | How it was checked |
+|---|---|---|
+| Research | Profiled the dataset; read the current MCP and AI SDK docs | Findings became tests: unlabelled fish, 8 injected descriptions, dishes missing from a city |
+| Code, tests and docs | Drafted by the tool | Type checks, tests, a production build, and use in a real browser and MCP Inspector |
+| Guardrails | Drafted by the tool | All 3,000 dishes checked against every diet and allergen; a scripted hostile model tries to order without consent |
+| Evals | Runner drafted by the tool | Failures were traced one by one before changing the app or the eval |
+
+At run time a language model chooses tools and writes replies. It is not trusted with diet, allergies, spending limits, consent or prices; those are code.
