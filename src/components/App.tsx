@@ -1,56 +1,65 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { api, messageOf, rupees, type CartData, type OrderData, type User } from "./api";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { api, messageOf, type User } from "./api";
 import { AuthScreen } from "./AuthScreen";
+import { Browse } from "./Browse";
 import { CartPanel } from "./CartPanel";
 import { Chat } from "./Chat";
+import { Orders } from "./Orders";
 import { ProfileFields, readProfile } from "./ProfileFields";
-import { Dialog, ErrorNote, Wordmark } from "./ui";
+import { ShopProvider, useShop, type View } from "./shop";
+import { Dialog, ErrorNote, Icon, ThemeButton, Wordmark } from "./ui";
 
 export function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   useEffect(() => { api<{ user: User }>("/api/me").then((r) => setUser(r.user), () => setUser(null)); }, []);
   if (user === undefined) return <main className="grid h-full place-items-center"><Wordmark /></main>;
-  return user ? <Home key={user.id} user={user} setUser={setUser} /> : <AuthScreen onUser={setUser} />;
+  return user ? <ShopProvider key={user.id} user={user}><Home setUser={setUser} /></ShopProvider> : <AuthScreen onUser={setUser} />;
 }
 
-function Home({ user, setUser }: { user: User; setUser: (u: User | null) => void }) {
-  const [cart, setCart] = useState<CartData | null>(null);
-  const [order, setOrder] = useState<OrderData | null>(null);
+const TABS: { view: View; label: string; icon: "chat" | "browse" | "cart" | "orders"; mobileOnly?: boolean }[] = [
+  { view: "chat", label: "Genie", icon: "chat" }, { view: "browse", label: "Browse", icon: "browse" }, { view: "cart", label: "Cart", icon: "cart", mobileOnly: true }, { view: "orders", label: "Orders", icon: "orders" },
+];
+
+function Home({ setUser }: { setUser: (u: User | null) => void }) {
+  const { user, cart, view, setView, toast } = useShop();
   const [dialog, setDialog] = useState<"profile" | "connect" | null>(null);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const say = useRef<((t: string) => void) | null>(null);
-  const refreshCart = useCallback(() => { api<CartData>("/api/cart").then(setCart, () => {}); }, []);
-
-  useEffect(() => {
-    api<{ recent_orders: OrderData[] }>("/api/orders").then((r) => {
-      const o = r.recent_orders[0];
-      if (o && o.status !== "DELIVERED" && o.status !== "CANCELLED") setOrder(o);
-    }, () => {});
-    // Friends on a group link, or Claude over MCP, can change this cart too.
-    const t = setInterval(() => { if (!document.hidden) refreshCart(); }, 10_000);
-    return () => clearInterval(t);
-  }, [refreshCart]);
-
   const count = cart?.items.reduce((s, i) => s + i.quantity, 0) ?? 0;
-  const panel = <CartPanel user={user} cart={cart} order={order} busy={busy} setCart={setCart} setOrder={setOrder} onReview={() => { setCartOpen(false); say.current?.("Show me the order preview"); }} />;
+  const show = (v: View) => (view === v ? "" : v === "chat" && view === "cart" ? "hidden lg:block" : "hidden");
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex items-center justify-between gap-2 border-b border-line bg-card px-4 py-2.5">
+      <header className="flex items-center justify-between gap-3 border-b border-line bg-card px-4 py-2">
         <Wordmark />
-        <nav className="flex gap-2">
-          <button className="btn-quiet hidden sm:inline-flex" onClick={() => setDialog("connect")}>Use in Claude or Cursor</button>
-          <button className="btn-quiet" onClick={() => setDialog("profile")}>Profile</button>
-          <button className="btn-quiet lg:hidden" aria-expanded={cartOpen} onClick={() => setCartOpen(!cartOpen)}>{cartOpen ? "Chat" : `Cart${count ? ` ${count}, ${rupees(cart!.total)}` : ""}`}</button>
+        <nav aria-label="Main" className="hidden gap-1 lg:flex">
+          {TABS.filter((t) => !t.mobileOnly).map((t) => <button key={t.view} aria-current={view === t.view ? "page" : undefined} onClick={() => setView(t.view)} className="btn text-muted hover:bg-leaf-soft aria-[current]:bg-leaf-soft aria-[current]:text-ink"><Icon name={t.icon} />{t.label}</button>)}
+          <Link href="/lab" className="btn text-muted hover:bg-leaf-soft"><Icon name="shield" />Safety lab</Link>
         </nav>
+        <div className="flex gap-2">
+          <button className="btn-quiet hidden sm:inline-flex" onClick={() => setDialog("connect")}><Icon name="plug" />Use in Claude</button>
+          <ThemeButton />
+          <button className="btn-quiet size-11 px-0" aria-label="Profile" onClick={() => setDialog("profile")}><Icon name="user" /></button>
+        </div>
       </header>
       <div className="flex min-h-0 flex-1">
-        <main className={`min-w-0 flex-1 ${cartOpen ? "hidden lg:block" : ""}`}><Chat user={user} order={order} setOrder={setOrder} refreshCart={refreshCart} onBusy={setBusy} sayRef={say} /></main>
-        <aside className={`w-full overflow-y-auto border-line p-4 lg:block lg:w-96 lg:border-l ${cartOpen ? "" : "hidden"}`}>{panel}</aside>
+        <main className={`min-w-0 flex-1 ${view === "cart" ? "hidden lg:block" : ""}`}>
+          {/* The chat stays mounted, so a reply keeps streaming while you look around. */}
+          <div className={`h-full ${show("chat")}`}><Chat /></div>
+          {view === "browse" && <Browse />}
+          {view === "orders" && <Orders />}
+        </main>
+        <aside className={`relative w-full overflow-y-auto border-line p-4 lg:block lg:w-[23rem] lg:border-l ${view === "cart" ? "" : "hidden"}`}><CartPanel /></aside>
       </div>
-      {dialog === "profile" && <ProfileDialog user={user} onClose={() => setDialog(null)} onSaved={(u) => { setUser(u); refreshCart(); setDialog(null); }} onLogout={() => api("/api/auth/logout", "POST").finally(() => setUser(null))} onConnect={() => setDialog("connect")} />}
-      {dialog === "connect" && <ConnectDialog onClose={() => setDialog(null)} />}
+      <nav aria-label="Main" className="grid grid-cols-4 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {TABS.map((t) => (
+          <button key={t.view} aria-current={view === t.view ? "page" : undefined} onClick={() => setView(t.view)} className="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted aria-[current]:text-leaf">
+            <Icon name={t.icon} />{t.label}
+            {t.view === "cart" && count > 0 && <span className="absolute left-1/2 top-1.5 ml-1.5 min-w-5 rounded-full bg-chilli px-1 text-center text-xs font-bold leading-5 text-paper">{count}</span>}
+          </button>
+        ))}
+      </nav>
+      {dialog === "profile" && <ProfileDialog user={user} onClose={() => setDialog(null)} onSaved={(u) => { setUser(u); setDialog(null); toast("Profile saved"); }} onLogout={() => api("/api/auth/logout", "POST").finally(() => setUser(null))} onConnect={() => setDialog("connect")} />}
+      {dialog === "connect" && <ConnectDialog key="connect" onClose={() => setDialog(null)} />}
     </div>
   );
 }
@@ -64,7 +73,8 @@ function ProfileDialog({ user, onClose, onSaved, onLogout, onConnect }: { user: 
         {error && <ErrorNote>{error}</ErrorNote>}
         <div className="flex flex-wrap justify-between gap-2">
           <button type="button" className="btn-quiet" onClick={onLogout}>Log out</button>
-          <button type="button" className="btn-quiet sm:hidden" onClick={onConnect}>Use in Claude or Cursor</button>
+          <button type="button" className="btn-quiet sm:hidden" onClick={onConnect}>Use in Claude</button>
+          <Link href="/lab" className="btn-quiet lg:hidden">Safety lab</Link>
           <button className="btn-main">Save profile</button>
         </div>
       </form>

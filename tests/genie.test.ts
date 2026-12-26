@@ -51,6 +51,16 @@ describe("backup engine", () => {
     expect(after[0]).toMatchObject({ quantity: 2 });
     expect(after[0].spice_level).toBeLessThan(before.spice_level);
   });
+  it("does not push a cart over the limit in the same message", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("masala dosa please");
+    const before = await c.cart();
+    const limit = before.total + 20;
+    const r = await c.say(`something spicy under ${limit}`);
+    expect((await c.cart()).items).toEqual(before.items);
+    expect(r.text).toContain("I left your cart as it was");
+    expect(r.text).not.toContain("the user");
+  });
   it("asks when it should, with no tool calls", async () => {
     for (const text of ["something nice", "make it two"]) {
       const r = await new Chat(await makeUser(db, { diet: "veg" })).say(text);

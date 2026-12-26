@@ -15,8 +15,12 @@ const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
 const base = (name: string) => name.replace(/ \(.*\)$/, "");
 const NOT_FOOD = /\b(?:no|without|avoid|allergic to|not?\s+any)\s+[a-z ,]+|\b[a-z]+[ -]free\b|\bjain\b|\bspicy\b/gi;
 
+export const OVER_LIMIT = "Your cart is above the limit you gave me. Remove something, or tell me a new limit.";
+
 async function preview(call: CallTool, intro = "") {
   const p = await call("preview_order");
+  // Tool errors are written for a model, so the one a user can run into here gets its own words.
+  if (p.error === "OVER_STATED_LIMIT") return OVER_LIMIT;
   if (p.error) return `${intro} ${p.message}`.trim();
   const cart = p.cart as { items: { name: string; quantity: number }[]; total: number; eta_minutes: number; restaurant: { name: string } };
   return `${intro} ${cart.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")} from ${cart.restaurant.name}: ₹${cart.total}, about ${cart.eta_minutes} min. Shall I place the order? Say yes to confirm.`.trim();
@@ -119,5 +123,11 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
   const top = (results.find((r) => r.restaurant_id === cart.restaurant?.id) ?? results[0]).dishes[0];
   const added = await call("add_to_cart", { dish_id: top.dish_id, quantity });
   if (added.error === "DIFFERENT_RESTAURANT") return `${top.name} is from another restaurant, and one order can only come from one. Say "clear cart" if you want to switch.`;
-  return added.error ? `${added.message}` : note + (await preview(call, "Here is what I found:"));
+  if (added.error) return `${added.message}`;
+  if (inCart.length && said.max_total !== null && Number(added.total) > said.max_total) {
+    // The pick fits the limit alone, but not on top of what was already in the cart. Put the cart back.
+    await call("update_cart_item", { dish_id: top.dish_id, quantity: cart.lines.find((l) => l.dish.id === top.dish_id)?.quantity ?? 0 });
+    return note + (await preview(call, `${top.name} (₹${top.price}) fits, but with the rest of your cart it comes to ₹${added.total}, above ₹${said.max_total}. I left your cart as it was:`));
+  }
+  return note + (await preview(call, "Here is what I found:"));
 }

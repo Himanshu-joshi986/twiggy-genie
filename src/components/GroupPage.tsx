@@ -2,8 +2,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { DIETS, ALLERGENS } from "@/domain/types";
 import type { groupView } from "@/domain/group";
-import { api, messageOf, rupees } from "./api";
-import { ErrorNote, VegMark, Wordmark } from "./ui";
+import { allergenLabel, api, messageOf, rupees } from "./api";
+import { DishArt } from "./DishArt";
+import { ErrorNote, Spice, ThemeButton, VegMark, Wordmark } from "./ui";
 
 type Group = Awaited<ReturnType<typeof groupView>>;
 
@@ -30,7 +31,7 @@ export function GroupPage({ code }: { code: string }) {
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-      <Wordmark />
+      <div className="flex items-center justify-between"><Wordmark /><ThemeButton /></div>
       {!group ? (error ? <ErrorNote>{error}</ErrorNote> : <p className="text-muted">Loading the group order</p>) : (
         <>
           <div>
@@ -41,9 +42,9 @@ export function GroupPage({ code }: { code: string }) {
             <>
               <section className="grid gap-3 rounded-2xl border border-line bg-card p-4 sm:grid-cols-2">
                 <label className="text-sm font-medium">Your name<input value={name} maxLength={24} onChange={(e) => setName(e.target.value)} className="field mt-1" /></label>
-                <label className="text-sm font-medium">Your diet<select value={diet} onChange={(e) => setDiet(e.target.value)} className="field mt-1">{DIETS.map((d) => <option key={d}>{d}</option>)}</select></label>
+                <label className="text-sm font-medium">Your diet<select value={diet} onChange={(e) => setDiet(e.target.value)} className="field mt-1">{DIETS.map((d) => <option key={d} value={d}>{{ veg: "Vegetarian", jain: "Jain", eggetarian: "Eggetarian", nonveg: "Non-vegetarian" }[d]}</option>)}</select></label>
                 <fieldset className="sm:col-span-2"><legend className="text-sm font-medium">Your allergies</legend>
-                  <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">{ALLERGENS.map((a) => <label key={a} className="flex min-h-8 items-center gap-1.5 text-sm"><input type="checkbox" checked={allergens.includes(a)} onChange={() => setAllergens(allergens.includes(a) ? allergens.filter((x) => x !== a) : [...allergens, a])} />{a.replace("_", " ")}</label>)}</div>
+                  <div className="mt-2 flex flex-wrap gap-2">{ALLERGENS.map((a) => <button key={a} type="button" className="chip" aria-pressed={allergens.includes(a)} onClick={() => setAllergens(allergens.includes(a) ? allergens.filter((x) => x !== a) : [...allergens, a])}>{allergenLabel(a)}</button>)}</div>
                 </fieldset>
               </section>
               {error && <ErrorNote>{error}</ErrorNote>}
@@ -54,8 +55,8 @@ export function GroupPage({ code }: { code: string }) {
               <ul className="divide-y divide-line rounded-2xl border border-line bg-card px-4">
                 {group.menu.filter(mine).map((d) => (
                   <li key={d.dish_id} className="flex items-center gap-3 py-3">
-                    <VegMark type={d.veg_type} />
-                    <div className="min-w-0 flex-1"><p className="font-medium">{d.name}</p><p className="text-sm text-muted">{rupees(d.price)}, spice {d.spice_level}/5</p></div>
+                    <DishArt name={d.name} className="size-14" />
+                    <div className="min-w-0 flex-1"><p className="flex items-start gap-1.5 font-medium leading-snug"><span className="pt-1"><VegMark type={d.veg_type} /></span>{d.name}</p><p className="flex items-center gap-3 text-sm text-muted">{rupees(d.price)}<Spice level={d.spice_level} /></p></div>
                     <button className="btn-quiet" disabled={busy} onClick={() => add(d.dish_id)}>Add<span className="sr-only"> {d.name}</span></button>
                   </li>
                 ))}

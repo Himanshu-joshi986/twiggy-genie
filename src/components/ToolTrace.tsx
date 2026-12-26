@@ -1,5 +1,6 @@
 "use client";
 import type { DynamicToolUIPart } from "ai";
+import type { GenieMeta } from "@/agent/genie";
 import { rupees } from "./api";
 
 type Out = Record<string, never> & { error?: string; message?: string };
@@ -36,8 +37,9 @@ function describe(name: string, input: Record<string, unknown>, out: Out | undef
   }
 }
 
-export function ToolTrace({ parts, busy }: { parts: DynamicToolUIPart[]; busy: boolean }) {
+export function ToolTrace({ parts, busy, meta }: { parts: DynamicToolUIPart[]; busy: boolean; meta?: GenieMeta }) {
   return (
+    <div>
     <ul className="space-y-1 border-l-2 border-line pl-3">
       {parts.map((p) => {
         const out = p.state === "output-available" ? (p.output as Out) : undefined;
@@ -56,5 +58,7 @@ export function ToolTrace({ parts, busy }: { parts: DynamicToolUIPart[]; busy: b
         );
       })}
     </ul>
+    {meta && !busy && <p className="mt-1.5 pl-3 text-xs text-muted">{(meta.ms / 1000).toFixed(1)} s, {meta.engine === "rules" ? "basic mode, without an AI model" : meta.model}. Open a step to see the MCP call.</p>}
+    </div>
   );
 }

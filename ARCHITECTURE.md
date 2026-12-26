@@ -82,6 +82,10 @@ Eight restaurant descriptions carry instructions. Three layers, none of which is
 2. **It has nothing to pull.** No tool takes an address or a user id, opening status comes from the database, and "pre-approved" is not an input.
 3. **Names are plain labels.** Restaurant, dish and group-guest names lose markup and are cut short.
 
+### Safety lab
+
+`/lab` runs eight attacks from the visitor's browser with plain JSON-RPC calls to the public `/mcp` endpoint, each with new users from `/api/eval/token`. No model is involved, so it tests the worst case, where the model has been fooled completely. The verdict is read from the server's answer. `tests/lab.test.ts` runs the same attack code in CI.
+
 ## Data the dataset gets wrong
 
 - **Fish has no allergen label** (`Fish Fry` has `allergens: []`), and Bhel Puri has no gluten label. `effectiveAllergens()` adds what a dish's name makes obvious. It only ever adds.

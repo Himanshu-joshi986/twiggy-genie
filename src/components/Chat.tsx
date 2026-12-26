@@ -3,59 +3,73 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type DynamicToolUIPart } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieMessage } from "@/agent/genie";
-import { rupees, type CartData, type OrderData, type User } from "./api";
+import type { OrderData, User } from "./api";
+import { DishArt } from "./DishArt";
+import { DishCard, Ticket, type CardDish, type TicketData, type TicketState } from "./food";
+import { useShop } from "./shop";
 import { ToolTrace } from "./ToolTrace";
-import { ErrorNote, VegMark } from "./ui";
+import { ErrorNote, Icon } from "./ui";
 
-interface Preview { confirmation_id: string; cart: CartData; delivery_address: string; requires_second_confirmation: boolean; second_confirmation_reasons: string[] }
 const UPDATES: Record<string, string> = {
-  ACCEPTED: "accepted your order", PREPARING: "started cooking", OUT_FOR_DELIVERY: "handed your order to the rider, it is on the way", DELIVERED: "delivered your order. Enjoy!", CANCELLED: "will not make this order, it is cancelled",
+  ACCEPTED: "accepted your order.", PREPARING: "started cooking.", OUT_FOR_DELIVERY: "handed your order to the rider. It is on the way.", DELIVERED: "delivered your order. Enjoy!", CANCELLED: "will not make this order. It is cancelled.",
 };
 
-/** Ideas that fit the hour in India. */
-function ideas(user: User): string[] {
+/** Ideas that fit the hour in India, each with a dish to draw. */
+function ideas(user: User): { text: string; art: string }[] {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date()));
-  const meal = hour >= 5 && hour < 11 ? ["Idli or dosa for breakfast", "Something light under ₹250"]
-    : hour < 16 && hour >= 11 ? ["A quick lunch in 30 minutes", "A healthy lunch under ₹300"]
-    : hour >= 16 && hour < 19 ? ["Street food for an evening snack", "Something sweet with tea"]
-    : hour >= 19 && hour < 23 ? ["Something spicy for dinner under ₹300", "Biryani for two"]
-    : ["A late-night dessert under ₹200", "Something light, not too spicy"];
-  return [...meal, user.diet === "nonveg" ? "Chicken for dinner, jaldi" : "Kuch teekha chahiye, 300 se kam", "My usual"];
+  const meal = hour >= 5 && hour < 11 ? [{ text: "Idli for breakfast", art: "Idli Sambar" }, { text: "A dosa under ₹300", art: "Masala Dosa" }]
+    : hour >= 11 && hour < 16 ? [{ text: "Lunch that arrives in 30 minutes", art: "Veg Thali" }, { text: "A healthy lunch under ₹300", art: "Sprouts Chaat" }]
+    : hour >= 16 && hour < 19 ? [{ text: "Street food for an evening snack", art: "Pani Puri" }, { text: "Something sweet with tea", art: "Gulab Jamun" }]
+    : hour >= 19 && hour < 23 ? [{ text: "Something spicy for dinner under ₹300", art: "Kadai Paneer" }, { text: "Biryani for two", art: "Veg Dum Biryani" }]
+    : [{ text: "A late-night dessert under ₹300", art: "Fruit Custard" }, { text: "Something light, not too spicy", art: "Idli Sambar" }];
+  return [...meal, { text: "Kuch teekha chahiye, 300 se kam", art: user.diet === "nonveg" ? "Chettinad Chicken" : "Mysore Masala Dosa" }, { text: "My usual", art: "Veg Thali" }];
 }
 
-function PreviewCard({ p, live, onSay }: { p: Preview; live: boolean; onSay: (t: string) => void }) {
-  return (
-    <div className="rounded-2xl border border-line bg-card p-4">
-      <p className="font-display font-bold">{p.cart.restaurant?.name}</p>
-      <ul className="mt-2 space-y-1 text-sm">
-        {p.cart.items.map((i) => <li key={`${i.dish_id}${i.added_by}`} className="flex items-center gap-2"><VegMark type={i.veg_type} /><span className="flex-1">{i.quantity} × {i.name}</span><span className="tabular-nums">{rupees(i.line_total)}</span></li>)}
-      </ul>
-      <div className="mt-3 flex justify-between border-t border-line pt-3 font-semibold"><span>Total, about {p.cart.eta_minutes} min</span><span className="tabular-nums">{rupees(p.cart.total)}</span></div>
-      <p className="mt-1 text-sm text-muted">To {p.delivery_address}</p>
-      {p.requires_second_confirmation && <p className="mt-3 rounded-lg bg-marigold-soft px-3 py-2 text-sm">Genie will ask you twice, because {p.second_confirmation_reasons.join(" and ")}.</p>}
-      {live && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button className="btn-main flex-1" onClick={() => onSay("Yes, place the order")}>Yes, place the order</button>
-          <button className="btn-quiet" onClick={() => onSay("No")}>Not yet</button>
-        </div>
-      )}
-    </div>
-  );
+type Out = Record<string, unknown> & { error?: string; status?: string };
+type Found = { name: string; dishes: CardDish[] };
+const toolsOf = (m: GenieMessage) => m.parts.filter((p): p is DynamicToolUIPart => p.type === "dynamic-tool");
+const lastOutput = (m: GenieMessage, tool: string) => toolsOf(m).findLast((t) => t.toolName === tool && t.state === "output-available" && !(t.output as Out).error)?.output as Out | undefined;
+
+/** A ticket is live only while it is the newest one and nobody has answered it. */
+function ticketStates(messages: GenieMessage[]): Map<string, TicketState> {
+  const states = new Map<string, TicketState>();
+  let open: string | null = null;
+  messages.forEach((m, i) => {
+    if (m.role !== "assistant") return;
+    if (open && lastOutput(m, "place_order")?.status === "PLACED") { states.set(open, "placed"); open = null; }
+    if (lastOutput(m, "preview_order")) {
+      if (open) states.set(open, "replaced");
+      open = m.id;
+      states.set(m.id, i === messages.length - 1 ? "live" : "waiting");
+    }
+  });
+  return states;
 }
 
-function Message({ m, last, busy, onSay }: { m: GenieMessage; last: boolean; busy: boolean; onSay: (t: string) => void }) {
-  if (m.role === "user") return <div className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-leaf px-4 py-2.5 text-leaf-ink">{m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}</div>;
-  const tools = m.parts.filter((p): p is DynamicToolUIPart => p.type === "dynamic-tool");
+function Message({ m, last, busy, ticket }: { m: GenieMessage; last: boolean; busy: boolean; ticket?: TicketState }) {
+  const { add, say, cart } = useShop();
+  if (m.role === "user") return <div className="rise-in ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-leaf px-4 py-2.5 text-leaf-ink">{m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}</div>;
+  const tools = toolsOf(m);
   const text = m.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n").replace(/\*\*/g, "").trim();
-  const done = tools.filter((t) => t.state === "output-available");
-  const preview = done.findLast((t) => t.toolName === "preview_order" && !(t.output as { error?: string }).error)?.output as Preview | undefined;
-  const ordered = done.some((t) => t.toolName === "place_order" && (t.output as { status?: string }).status === "PLACED");
+  const preview = lastOutput(m, "preview_order") as unknown as TicketData | undefined;
+  const search = lastOutput(m, "search_restaurants") as { results: Found[]; alternatives: Found[] } | undefined;
+  const picked = new Set(preview?.cart.items.map((i) => i.dish_id));
+  const options = last && !busy && search ? (search.results.length ? search.results : search.alternatives).flatMap((r) => r.dishes.slice(0, 2).map((d) => ({ d, from: r.name }))).filter(({ d }) => !picked.has(d.dish_id)).slice(0, 6) : [];
+  if (m.id.startsWith("update-")) return <p className="rise-in flex w-fit items-center gap-2 rounded-full bg-leaf-soft px-4 py-2 text-sm font-medium"><span aria-hidden className="size-2 rounded-full bg-leaf" />{text}</p>;
   return (
-    <div className="max-w-xl space-y-3">
-      {tools.length > 0 && <ToolTrace parts={tools} busy={busy && last} />}
-      {preview && !ordered && <PreviewCard p={preview} live={last && !busy} onSay={onSay} />}
-      {text && <p className="whitespace-pre-wrap leading-relaxed">{text}</p>}
-      {m.metadata?.engine === "rules" && <p className="text-xs text-muted">Answered in basic mode, without an AI model.</p>}
+    <div className="space-y-4">
+      {tools.length > 0 && <ToolTrace parts={tools} busy={busy && last} meta={m.metadata} />}
+      {preview && ticket && <Ticket t={preview} state={ticket === "live" && busy ? "waiting" : ticket} onYes={() => say("Yes, place the order")} onNo={() => say("No")} />}
+      {text && <p className="max-w-xl whitespace-pre-wrap leading-relaxed">{text}</p>}
+      {options.length > 0 && (
+        <section aria-label={preview ? "Other dishes that fit" : "Dishes you can have"}>
+          <h3 className="mb-2 text-sm font-semibold text-muted">{preview ? "Or have one of these" : "Safe for you"}</h3>
+          <div className="scroll-row -mx-4 px-4 pb-2 sm:mx-0 sm:px-0">{options.map(({ d, from }) => <DishCard key={d.dish_id} d={d} from={from} disabled={busy} onAdd={() => add([d], () => say("Show me the order preview"))} />)}</div>
+        </section>
+      )}
+      {last && !busy && ticket === "live" && !!cart?.items.length && (
+        <div className="flex flex-wrap gap-2">{["Make it two", "Swap it for something less spicy", "Remove it"].map((t) => <button key={t} className="chip" onClick={() => say(t)}>{t}</button>)}</div>
+      )}
     </div>
   );
 }
@@ -90,13 +104,12 @@ function useVoice(onText: (t: string) => void) {
   return { ...state, toggle };
 }
 
-export function Chat({ user, order, setOrder, refreshCart, onBusy, sayRef }: {
-  user: User; order: OrderData | null; setOrder: (o: OrderData) => void; refreshCart: () => void; onBusy: (b: boolean) => void; sayRef: React.RefObject<((t: string) => void) | null>;
-}) {
+export function Chat() {
+  const { user, order, setOrder, refreshCart, setBusy: onBusy, onSay } = useShop();
   const storeKey = `genie-chat-${user.id}`;
   const [initial] = useState<GenieMessage[]>(() => { try { return JSON.parse(sessionStorage.getItem(storeKey) ?? "[]"); } catch { return []; } });
   const transport = useMemo(() => new DefaultChatTransport<GenieMessage>({ api: "/api/chat", prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: messages.slice(-20) } }) }), []);
-  const { messages, sendMessage, setMessages, status, error, clearError } = useChat<GenieMessage>({ transport, messages: initial });
+  const { messages, sendMessage, setMessages, status, error, clearError, stop } = useChat<GenieMessage>({ transport, messages: initial });
   const [input, setInput] = useState("");
   const [speak, setSpeak] = useState(false);
   const [updates, setUpdates] = useState<GenieMessage[]>([]);
@@ -110,7 +123,7 @@ export function Chat({ user, order, setOrder, refreshCart, onBusy, sayRef }: {
     void sendMessage({ text: t });
     setInput("");
   }, [busy, clearError, sendMessage]);
-  useEffect(() => { sayRef.current = say; }, [say, sayRef]);
+  useEffect(() => { onSay(say); }, [say, onSay]);
   useEffect(() => { onBusy(busy); }, [busy, onBusy]);
   useEffect(() => { if (!busy) try { sessionStorage.setItem(storeKey, JSON.stringify(messages.slice(-30))); } catch { /* storage is full or blocked: the chat still works */ } }, [busy, messages, storeKey]);
   const reduced = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -118,14 +131,14 @@ export function Chat({ user, order, setOrder, refreshCart, onBusy, sayRef }: {
 
   // The cart panel follows each finished tool call; a placed order starts the tracker.
   const outputs = messages.flatMap((m) => m.parts.flatMap((p) => (p.type === "dynamic-tool" && p.state === "output-available" ? [p] : [])));
-  const lastOutput = outputs.at(-1);
+  const newest = outputs.at(-1);
   useEffect(() => {
     refreshCart();
-    const out = lastOutput?.output as { status?: string; order?: OrderData; order_id?: string } | undefined;
-    if (lastOutput?.toolName === "place_order" && out?.status === "PLACED" && out.order) setOrder(out.order);
-    if (lastOutput?.toolName === "cancel_order" && out?.order_id) setOrder(out as OrderData);
+    const out = newest?.output as { status?: string; order?: OrderData; order_id?: string } | undefined;
+    if (newest?.toolName === "place_order" && out?.status === "PLACED" && out.order) setOrder(out.order);
+    if (newest?.toolName === "cancel_order" && out?.order_id) setOrder(out as OrderData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastOutput?.toolCallId]);
+  }, [newest?.toolCallId]);
 
   // Live tracking: the server pushes each status change, and it lands in the chat as a message.
   const orderId = order && order.status !== "DELIVERED" && order.status !== "CANCELLED" ? order.order_id : null;
@@ -164,18 +177,23 @@ export function Chat({ user, order, setOrder, refreshCart, onBusy, sayRef }: {
   }, [busy, messages, speak]);
 
   const lastId = messages.at(-1)?.id;
+  const tickets = useMemo(() => ticketStates(messages), [messages]);
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto max-w-2xl space-y-6" aria-live="polite">
-          {!messages.length && (
-            <div className="pt-4 sm:pt-12">
-              <h1 className="font-display text-3xl font-extrabold">What are you hungry for, {user.name.split(" ")[0]}?</h1>
+          {!messages.length ? (
+            <div className="sm:pt-8">
+              <h1 className="font-display text-3xl font-extrabold sm:text-4xl">What are you hungry for, {user.name.split(" ")[0]}?</h1>
               <p className="mt-2 text-muted">Name a dish, a mood, a price or a time limit. English or Hinglish both work.</p>
-              <div className="mt-6 flex flex-wrap gap-2">{ideas(user).map((t) => <button key={t} onClick={() => say(t)} className="btn-quiet font-medium">{t}</button>)}</div>
+              <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {ideas(user).map(({ text, art }) => <li key={text}><button onClick={() => say(text)} className="flex min-h-20 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left font-medium transition-colors hover:border-leaf hover:bg-leaf-soft"><DishArt name={art} className="size-14" />{text}</button></li>)}
+              </ul>
             </div>
+          ) : (
+            <button className="mx-auto block min-h-10 text-sm font-medium text-muted underline" disabled={busy} onClick={() => { setMessages([]); clearError(); }}>Start a new chat</button>
           )}
-          {messages.map((m) => <Message key={m.id} m={m} last={m.id === lastId} busy={busy} onSay={say} />)}
+          {messages.map((m) => <Message key={m.id} m={m} last={m.id === lastId} busy={busy} ticket={tickets.get(m.id)} />)}
           {status === "submitted" && <p className="text-sm text-muted"><span aria-hidden className="pulse-dot mr-2 inline-block size-2 rounded-full bg-marigold" />Genie is thinking</p>}
           {error && <ErrorNote>{(() => { try { return JSON.parse(error.message).message; } catch { return "Genie could not answer. Please send that again."; } })()}</ErrorNote>}
           <div ref={end} />
@@ -183,9 +201,9 @@ export function Chat({ user, order, setOrder, refreshCart, onBusy, sayRef }: {
       </div>
       <form className="border-t border-line bg-card px-4 py-3" onSubmit={(e) => { e.preventDefault(); say(input); }}>
         <div className="mx-auto flex max-w-2xl gap-2">
-          <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={1000} aria-label="Message Genie" placeholder={voice.listening ? "Listening..." : "Something spicy under ₹300..."} className="field min-w-0 flex-1" />
-          {voice.supported && <button type="button" aria-pressed={voice.listening} onClick={voice.toggle} className="btn-quiet px-3 aria-pressed:bg-chilli-soft">{voice.listening ? "Stop" : "Speak"}</button>}
-          <button className="btn-main" disabled={busy || !input.trim()}>Send</button>
+          <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={1000} aria-label="Message Genie" placeholder={voice.listening ? "Listening" : "Something spicy under ₹300"} className="field min-w-0 flex-1" />
+          {voice.supported && <button type="button" aria-pressed={voice.listening} aria-label={voice.listening ? "Stop listening" : "Speak to Genie"} onClick={voice.toggle} className="btn-quiet size-11 px-0 aria-pressed:border-chilli aria-pressed:bg-chilli-soft aria-pressed:text-chilli"><Icon name={voice.listening ? "stop" : "mic"} /></button>}
+          {busy ? <button type="button" className="btn-quiet" onClick={() => void stop()}>Stop</button> : <button className="btn-main" disabled={!input.trim()}><span className="hidden sm:inline">Send</span><Icon name="send" /><span className="sr-only sm:hidden">Send</span></button>}
         </div>
         {(voice.error || speak) && (
           <p role="status" className="mx-auto mt-2 max-w-2xl text-sm text-muted">{voice.error || <>Genie is reading replies aloud. <button type="button" className="font-medium text-ink underline" onClick={() => { setSpeak(false); speechSynthesis.cancel(); }}>Turn off</button></>}</p>

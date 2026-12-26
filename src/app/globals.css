@@ -1,33 +1,67 @@
 @import "tailwindcss";
 
+/* Banana leaf, turmeric and chilli on rice-white. The order ticket is paper in both themes. */
 :root {
-  --paper: #f4f6f1; --card: #ffffff; --ink: #14251c; --muted: #5a6b61; --line: #dce3da;
-  --leaf: #17693d; --leaf-ink: #ffffff; --leaf-soft: #e2f0e5; --marigold: #f2a31b; --marigold-soft: #fdf1d8; --chilli: #b3361e; --chilli-soft: #fbe6e1;
+  --paper: #f3f6ee; --card: #ffffff; --ink: #11261b; --muted: #54675b; --line: #d8e1d4;
+  --leaf: #0f5b34; --leaf-ink: #ffffff; --leaf-soft: #ddeedd; --hero: #0f4d2e; --hero-vein: #17593a;
+  --marigold: #eda21a; --marigold-soft: #fcefd0; --chilli: #b0301a; --chilli-soft: #fae3dd;
+  --plate: #e9efe4; --plate-rim: #cfdacb;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1713; --card: #17221c; --ink: #e8efe9; --muted: #9aaba0; --line: #2a3a31;
-    --leaf: #59c386; --leaf-ink: #0c1a12; --leaf-soft: #1d3527; --marigold: #f5b43c; --marigold-soft: #3a2d12; --chilli: #ff8c74; --chilli-soft: #40211b;
-    color-scheme: dark;
-  }
+[data-theme="dark"] {
+  --paper: #0c1510; --card: #152019; --ink: #e9f1ea; --muted: #9cb0a3; --line: #28392f;
+  --leaf: #62cb8d; --leaf-ink: #08170e; --leaf-soft: #1b3425; --hero: #0d2c1c; --hero-vein: #133a25;
+  --marigold: #f7bb48; --marigold-soft: #382b10; --chilli: #ff917a; --chilli-soft: #3f2019;
+  --plate: #223129; --plate-rim: #34483c;
+  color-scheme: dark;
 }
 @theme inline {
   --color-paper: var(--paper); --color-card: var(--card); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
-  --color-leaf: var(--leaf); --color-leaf-ink: var(--leaf-ink); --color-leaf-soft: var(--leaf-soft);
+  --color-leaf: var(--leaf); --color-leaf-ink: var(--leaf-ink); --color-leaf-soft: var(--leaf-soft); --color-hero: var(--hero);
   --color-marigold: var(--marigold); --color-marigold-soft: var(--marigold-soft); --color-chilli: var(--chilli); --color-chilli-soft: var(--chilli-soft);
-  --font-sans: var(--font-body); --font-display: var(--font-display-face);
+  --font-sans: var(--font-body); --font-display: var(--font-display-face); --font-ticket: var(--font-ticket-face);
 }
 body { background: var(--paper); color: var(--ink); font-family: var(--font-body), system-ui, sans-serif; }
+
 @layer base {
-  button:not(:disabled), summary, select { cursor: pointer; }
+  button:not(:disabled), summary, select, [type="checkbox"] { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  input[type="range"] { accent-color: var(--leaf); }
 }
-@utility btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50; }
+
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-[background-color,border-color,opacity,transform] active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
 @utility btn-main { @apply btn bg-leaf text-leaf-ink hover:opacity-90; }
-@utility btn-quiet { @apply btn border border-line bg-card text-ink hover:bg-leaf-soft; }
-@utility field { @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted sm:text-sm; }
-@media (prefers-reduced-motion: no-preference) {
-  .pulse-dot { animation: pulse-dot 1s ease-in-out infinite alternate; }
-  @keyframes pulse-dot { from { opacity: 0.25; } to { opacity: 1; } }
+@utility btn-quiet { @apply btn border border-line bg-card text-ink hover:border-leaf hover:bg-leaf-soft; }
+@utility field { @apply min-h-11 w-full rounded-xl border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted sm:text-sm; }
+@utility chip { @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-card px-3.5 text-sm font-medium transition-colors hover:border-leaf aria-pressed:border-leaf aria-pressed:bg-leaf aria-pressed:text-leaf-ink; }
+
+/* The kitchen ticket: a paper slip with torn edges. Colours are fixed, because paper does not have a dark mode. */
+.ticket {
+  --t: 7px;
+  color: #1c2119; background: #fffcf0; font-family: var(--font-ticket-face), ui-monospace, monospace;
+  padding: calc(var(--t) + 14px) 18px;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--t)) 51% repeat-x,
+        conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / calc(2 * var(--t)) 51% repeat-x;
 }
+.ticket-rule { border-top: 1.5px dashed #b9b8a6; }
+.stamp { border: 3px double currentColor; border-radius: 8px; color: #b0301a; transform: rotate(-9deg); }
+
+.leaf-veins { background-color: var(--hero); background-image: repeating-linear-gradient(68deg, transparent 0 46px, var(--hero-vein) 46px 47.5px); }
+.scroll-row { position: relative; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.scroll-row > * { scroll-snap-align: start; flex: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse-dot { animation: pulse-dot 0.9s ease-in-out infinite alternate; }
+  .stamp-in { animation: stamp-in 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  .print-in { animation: print-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .rise-in { animation: rise-in 0.3s ease-out both; }
+  .steam { animation: steam 1.8s ease-in-out infinite; }
+  .steam:nth-child(2) { animation-delay: 0.5s; }
+  dialog[open] { animation: rise-in 0.2s ease-out; }
+}
+@keyframes pulse-dot { from { opacity: 0.25; } to { opacity: 1; } }
+@keyframes stamp-in { from { opacity: 0; transform: rotate(-22deg) scale(2.6); } }
+@keyframes print-in { from { clip-path: inset(0 0 100% 0); transform: translateY(-10px); } to { clip-path: inset(0 0 0 0); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes steam { 0%, 100% { opacity: 0; transform: translateY(3px); } 50% { opacity: 0.8; transform: translateY(-3px); } }

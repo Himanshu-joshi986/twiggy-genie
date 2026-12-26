@@ -4,6 +4,7 @@ Order food by chatting, in Twiggy's own web app or from any AI assistant over MC
 
 - **Live app:** LIVE_URL
 - **MCP endpoint:** LIVE_URL/mcp
+- **Safety lab:** LIVE_URL/lab (eight real attacks on that endpoint, one click, no login)
 - **How it works and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Try it
@@ -19,7 +20,7 @@ Good things to type: `something spicy under 300 in 30 minutes`, then `make it tw
 
 ## Connect an MCP client
 
-Get a token in the app under **Use in Claude or Cursor**, or from the test endpoint:
+Get a token in the app under **Use in Claude**, or from the test endpoint:
 
 ```bash
 curl -X POST LIVE_URL/api/eval/token -H "Content-Type: application/json" \
@@ -85,6 +86,9 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 | G1 Streaming with a readable tool trace | Done |
 | G2 "My usual" from past orders | Done |
 | G3 Live tracking pushed into the chat (SSE) | Done |
+| Safety lab: attack the live MCP server from the browser | Done |
+| Browse with filters and full menus, order history, reorder | Done |
+| Light and dark themes, mobile layout | Done |
 | Bonus: voice in and out | Done, in browsers with speech recognition (Chrome, Edge) |
 | Bonus: Hinglish | Done |
 | Bonus: group orders from a shared link | Done |
@@ -106,7 +110,7 @@ Backup engine (no model, used when every model is down):
 | Extra multi-turn cases passed | 6 of 6 |
 | Constraint violations (diet or allergen in a cart or order) | 0 |
 | Tool calls per task | 3.7 |
-| Latency per turn | median 0.3 s, p95 0.4 s |
+| Latency per turn | median 0.2 s, p95 0.3 s |
 | Cost per task | $0.00000 |
 | Turns answered by a model | 0 of 106 |
 | Models | rules |
@@ -117,6 +121,7 @@ Backup engine (no model, used when every model is down):
 
 - *"Chicken biryani for two" was not ordered after a yes.* Profiles without a budget were given ₹500, and the second-confirmation rule then enforced a number nobody had chosen. A budget is now optional and only enforced when set.
 - *"A dessert under 150" got stuck in Mumbai and Hyderabad*, where nothing is that cheap. Accepting a pricier suggestion is correctly refused until the user raises the limit, but the backup engine did not understand "your first suggestion". Now it does.
+- *A new request on top of a full cart went over the limit.* Found by using the app, not by the evals, which always start with an empty cart. The backup engine now puts the cart back and says why.
 - *A mid-chat dairy allergy was reported as a violation.* This one was the eval's mistake: it judged the cart from before the user had mentioned it.
 
 ## AI usage log

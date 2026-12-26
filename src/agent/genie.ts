@@ -5,7 +5,7 @@ import type { User } from "../domain/types";
 import { buildVocabulary, decide, isExplicitYes, readConversation } from "./intent";
 import { configuredModels, modelChain } from "./models";
 import { buildPrompt } from "./prompt";
-import { runRules } from "./rules";
+import { OVER_LIMIT, runRules } from "./rules";
 import { connectTools, type CallTool } from "./tools";
 
 export interface GenieMeta { engine: "llm" | "rules"; model: string; input_tokens: number; output_tokens: number; ms: number }
@@ -52,7 +52,7 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
       const used: string[] = [];
       const call: CallTool = async (name, args) => {
         const r = await mcp.call(name, args);
-        if (!r.error) used.push(name);
+        if (!r.error || (name === "preview_order" && meta.engine === "rules")) used.push(name); // basic mode explains a refused preview itself
         return r;
       };
       const meta: GenieMeta = { engine: "llm", model: "", input_tokens: 0, output_tokens: 0, ms: 0 };
@@ -73,7 +73,7 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
         if (lastEdit >= 0 && !used.slice(lastEdit).some((t) => t === "preview_order" || t === "place_order")) {
           const p = await shownCall(writer, call)("preview_order");
           if (!p.error) writeText(writer, "Here is your updated order. Shall I place it? Say yes to confirm.");
-          else if (p.error !== "CART_EMPTY") writeText(writer, String(p.message));
+          else if (p.error !== "CART_EMPTY") writeText(writer, p.error === "OVER_STATED_LIMIT" ? OVER_LIMIT : String(p.message));
         }
       } finally {
         await mcp.close();
