@@ -12,7 +12,8 @@ export interface User {
   allergens: Allergen[];
   /** Allergens the dataset has no labels for (e.g. sesame). We warn, because we cannot verify them. */
   other_allergens: string[];
-  budget: number;
+  /** Usual spend per order. Null means the user never set one, so it is not enforced. */
+  budget: number | null;
   city: string;
   address_line: string;
   lat: number;

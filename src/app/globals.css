@@ -23,12 +23,10 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
   button:not(:disabled), summary, select { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
 }
-@layer components {
-  .field { @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted sm:text-sm; }
-  .btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50; }
-  .btn-main { @apply btn bg-leaf text-leaf-ink hover:opacity-90; }
-  .btn-quiet { @apply btn border border-line bg-card text-ink hover:bg-leaf-soft; }
-}
+@utility btn { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50; }
+@utility btn-main { @apply btn bg-leaf text-leaf-ink hover:opacity-90; }
+@utility btn-quiet { @apply btn border border-line bg-card text-ink hover:bg-leaf-soft; }
+@utility field { @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-base text-ink placeholder:text-muted sm:text-sm; }
 @media (prefers-reduced-motion: no-preference) {
   .pulse-dot { animation: pulse-dot 1s ease-in-out infinite alternate; }
   @keyframes pulse-dot { from { opacity: 0.25; } to { opacity: 1; } }

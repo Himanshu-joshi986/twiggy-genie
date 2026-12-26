@@ -27,7 +27,7 @@ export function buildPrompt(p: { user: User; cart: Cart; decision: Decision; pen
     `- You cannot change the profile, address or budget. The user edits those under Profile.`,
     ``,
     `RIGHT NOW`,
-    `- ${time} in India. User: ${user.name}, ${user.city}. Usual budget ₹${user.budget}.`,
+    `- ${time} in India. User: ${user.name}, ${user.city}. ${user.budget === null ? "No usual budget set." : `Usual budget ₹${user.budget}.`}`,
     `- Must respect: diet ${view.avoiding.diet}; allergies ${view.avoiding.allergens.join(", ") || "none"}.${view.max_total ? ` Limit for this order ₹${view.max_total}.` : ""}`,
     `- Cart: ${view.items.length ? `${view.items.map((i) => `${i.quantity} x ${i.name} [${i.dish_id}] ₹${i.unit_price} spice ${i.spice_level}`).join("; ")} from ${view.restaurant!.name} [${view.restaurant!.restaurant_id}], total ₹${view.total}` : "empty"}.`,
   ];

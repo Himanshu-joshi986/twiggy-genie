@@ -1,0 +1,5 @@
+{
+  "gemini-3.5-flash-lite": [0.3, 2.5],
+  "openai/gpt-oss-120b": [0.33, 0.71],
+  "openai/gpt-oss-20b": [0.17, 0.36]
+}

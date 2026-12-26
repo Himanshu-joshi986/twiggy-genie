@@ -65,7 +65,7 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
           meta.model = "rules";
           const shown = shownCall(writer, call);
           // If a model died after changing something, do not run the request a second time.
-          if (!used.some((t) => MUTATIONS.has(t))) writeText(writer, await runRules({ text: userText, cart, pendingConfirmation: pending, decision, vocabulary: vocab, removed }, shown));
+          if (!used.some((t) => MUTATIONS.has(t))) writeText(writer, await runRules({ text: userText, cart, pendingConfirmation: pending, decision, vocabulary: vocab, removed, offered: offeredDishes(lastReply) }, shown));
           else if (!used.includes("place_order")) writeText(writer, "I lost my train of thought there, but your cart is saved.");
         }
         // The cart must never change without the user seeing the new total, even if the model forgets.
@@ -117,6 +117,12 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
 async function pendingConfirmation(db: Db, user: User) {
   const { rows } = await db.query<{ id: string }>("select id from confirmations where user_id = $1 and used_at is null and expires_at > now() order by created_at desc limit 1", [user.id]);
   return rows[0]?.id ?? null;
+}
+
+/** The alternatives in the last reply, in the order they were read out, so that "the first one" means something. */
+function offeredDishes(m: GenieMessage | undefined): string[] {
+  const search = m?.parts.findLast((p) => p.type === "dynamic-tool" && p.toolName === "search_restaurants" && p.state === "output-available") as { output: { alternatives?: { dishes: { dish_id: string }[] }[] } } | undefined;
+  return search?.output.alternatives?.map((r) => r.dishes[0].dish_id) ?? [];
 }
 
 type Writer = UIMessageStreamWriter<GenieMessage>;

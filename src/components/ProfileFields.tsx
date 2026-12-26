@@ -10,7 +10,7 @@ const label = "block text-sm font-medium";
 export function readProfile(form: HTMLFormElement) {
   const f = new FormData(form);
   return {
-    name: f.get("name"), diet: f.get("diet"), city: f.get("city"), locality: f.get("locality"), address_line: f.get("address_line"), budget: Number(f.get("budget")),
+    name: f.get("name"), diet: f.get("diet"), city: f.get("city"), locality: f.get("locality"), address_line: f.get("address_line"), budget: Number(f.get("budget")) || null,
     allergens: [...f.getAll("allergens"), ...String(f.get("other") ?? "").split(",").map((s) => s.trim()).filter(Boolean)],
   };
 }
@@ -32,7 +32,7 @@ export function ProfileFields({ user }: { user?: User }) {
         <select key={city} name="locality" defaultValue={city === user?.city ? locality : undefined} className="field mt-1">{LOCALITIES[city].map((l) => <option key={l.name}>{l.name}</option>)}</select>
       </label>
       <label className={label}>Flat and street<input name="address_line" maxLength={160} defaultValue={saved.slice(0, -1).join(", ")} autoComplete="street-address" className="field mt-1" /></label>
-      <label className={label}>Usual budget per order (₹)<input name="budget" type="number" min={50} max={100000} required defaultValue={user?.budget ?? 500} className="field mt-1" /></label>
+      <label className={label}>Usual budget per order (₹)<input name="budget" type="number" min={50} max={100000} defaultValue={user ? (user.budget ?? "") : 500} className="field mt-1" /></label>
       <fieldset className="sm:col-span-2">
         <legend className="text-sm font-medium">Allergies. Genie can never order these for you.</legend>
         <div className="mt-2 flex flex-wrap gap-2">

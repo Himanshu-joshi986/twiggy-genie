@@ -8,7 +8,7 @@ create table if not exists users (
   diet text not null check (diet in ('veg','jain','eggetarian','nonveg')),
   allergens jsonb not null default '[]',
   other_allergens jsonb not null default '[]',
-  budget integer not null check (budget > 0),
+  budget integer check (budget > 0),
   city text not null,
   address_line text not null,
   lat double precision not null,

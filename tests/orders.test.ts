@@ -79,6 +79,7 @@ describe("budget", () => {
   it("also asks twice above the profile budget, and refuses above a limit stated in chat", async () => {
     const user = await ready(2, { budget: safe.price });
     expect((await previewOrder(db, user)).requires_second_confirmation).toBe(true);
+    expect((await previewOrder(db, await ready(2, { budget: null }))).requires_second_confirmation).toBe(false);
     expect(await code(previewOrder(db, user, { max_total: safe.price }))).toBe("OVER_STATED_LIMIT");
     expect((await previewOrder(db, user, { max_total: safe.price * 2 })).requires_second_confirmation).toBe(false);
   });

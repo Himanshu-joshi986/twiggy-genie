@@ -9,7 +9,7 @@ import type { CallTool, ToolResult } from "./tools";
  */
 interface Dish { dish_id: string; name: string; price: number; spice_level: number; eta_minutes: number; rating: number }
 interface Found { name: string; restaurant_id: string; dishes: Dish[] }
-export interface RulesContext { text: string; cart: Cart; pendingConfirmation: string | null; decision: Decision; vocabulary: Set<string>; removed: string[] }
+export interface RulesContext { text: string; cart: Cart; pendingConfirmation: string | null; decision: Decision; vocabulary: Set<string>; removed: string[]; offered: string[] }
 
 const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 const base = (name: string) => name.replace(/ \(.*\)$/, "");
@@ -95,6 +95,12 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
       return r.error ? `${r.message}` : preview(call, "Updated.");
     }
     if (/\b(cart|total|preview|checkout)\b/.test(t)) return preview(call);
+  }
+
+  const nth = /\b(?:first|1st|pehla|that one|suggestion)\b/.test(t) ? 0 : /\b(?:second|2nd|doosra|dusra)\b/.test(t) ? 1 : /\b(?:third|3rd|teesra)\b/.test(t) ? 2 : -1;
+  if (ctx.offered[nth]) {
+    const r = await call("add_to_cart", { dish_id: ctx.offered[nth], quantity: Math.min(said.quantity ?? 1, 50) });
+    return r.error ? `${r.message}` : note + (await preview(call, "Good choice:"));
   }
 
   const from = text.match(/\bfrom\s+([^,.!?]+)/i)?.[1];

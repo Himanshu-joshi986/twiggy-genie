@@ -24,7 +24,7 @@ const profileShape = z.object({
   name: z.string().trim().min(1).max(60).default("Guest"),
   diet: z.string().default("nonveg"),
   allergens: z.array(z.string().max(40)).max(20).default([]),
-  budget: z.coerce.number().int().positive().max(100_000).default(500),
+  budget: z.number().positive().max(1_000_000).transform(Math.round).nullish(),
   city: z.string().default("Bengaluru"),
   locality: z.string().optional(),
   address_line: z.string().trim().max(160).optional(),
@@ -41,7 +41,7 @@ function parseProfile(input: unknown) {
   const vegan = /^\s*vegan\s*$/i.test(p.data.diet) ? ["dairy", "egg"] : [];
   const a = normalizeAllergens([...p.data.allergens, ...vegan]);
   return {
-    name: p.data.name, diet, allergens: a.known, other_allergens: a.unknown, budget: p.data.budget, city,
+    name: p.data.name, diet, allergens: a.known, other_allergens: a.unknown, budget: p.data.budget ?? null, city,
     address_line: [p.data.address_line, place.name].filter(Boolean).join(", "), lat: place.lat, lng: place.lng,
   };
 }

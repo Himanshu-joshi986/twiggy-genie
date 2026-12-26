@@ -44,7 +44,7 @@ function PreviewCard({ p, live, onSay }: { p: Preview; live: boolean; onSay: (t:
 }
 
 function Message({ m, last, busy, onSay }: { m: GenieMessage; last: boolean; busy: boolean; onSay: (t: string) => void }) {
-  if (m.role === "user") return <div className="ml-auto max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-leaf px-4 py-2.5 text-leaf-ink">{m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}</div>;
+  if (m.role === "user") return <div className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-leaf px-4 py-2.5 text-leaf-ink">{m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")}</div>;
   const tools = m.parts.filter((p): p is DynamicToolUIPart => p.type === "dynamic-tool");
   const text = m.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n").replace(/\*\*/g, "").trim();
   const done = tools.filter((t) => t.state === "output-available");

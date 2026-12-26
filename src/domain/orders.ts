@@ -35,7 +35,7 @@ function extraConfirmationReasons(cart: Cart, user: User) {
   const reasons: string[] = [];
   if (cart.total > HIGH_VALUE_LIMIT) reasons.push(`the total ₹${cart.total} is above ₹${HIGH_VALUE_LIMIT}`);
   // An explicit limit in this conversation replaces the profile's default budget.
-  if (cart.row.max_total === null && cart.total > user.budget) reasons.push(`the total ₹${cart.total} is above the usual budget of ₹${user.budget}`);
+  if (cart.row.max_total === null && user.budget !== null && cart.total > user.budget) reasons.push(`the total ₹${cart.total} is above the usual budget of ₹${user.budget}`);
   const unverified = constraintsFor(user, cart.row).other_allergens;
   if (unverified.length) reasons.push(`dish data has no labels for ${unverified.join(", ")}, so it cannot be verified`);
   return reasons;
