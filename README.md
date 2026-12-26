@@ -2,9 +2,9 @@
 
 Order food by chatting, in Twiggy's own web app or from any AI assistant over MCP. Diet, allergy and budget rules are enforced in code, and nothing is ordered without a confirmation the server issued.
 
-- **Live app:** LIVE_URL
-- **MCP endpoint:** LIVE_URL/mcp
-- **Safety lab:** LIVE_URL/lab (eight real attacks on that endpoint, one click, no login)
+- **Live app:** https://twiggy-genie-alpha-two.vercel.app
+- **MCP endpoint:** https://twiggy-genie-alpha-two.vercel.app/mcp
+- **Safety lab:** https://twiggy-genie-alpha-two.vercel.app/lab (eight real attacks on that endpoint, one click, no login)
 - **How it works and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Try it
@@ -23,7 +23,7 @@ Good things to type: `something spicy under 300 in 30 minutes`, then `make it tw
 Get a token in the app under **Use in Claude**, or from the test endpoint:
 
 ```bash
-curl -X POST LIVE_URL/api/eval/token -H "Content-Type: application/json" \
+curl -X POST https://twiggy-genie-alpha-two.vercel.app/api/eval/token -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # {"token":"twg_...","expires_at":"...","user_id":"..."}
 ```
@@ -32,17 +32,17 @@ Each call creates a new user with that profile. The token lasts 7 days.
 
 ```bash
 # Claude Code
-claude mcp add --transport http twiggy LIVE_URL/mcp --header "Authorization: Bearer twg_..."
+claude mcp add --transport http twiggy https://twiggy-genie-alpha-two.vercel.app/mcp --header "Authorization: Bearer twg_..."
 
 # MCP Inspector
-npx @modelcontextprotocol/inspector --cli LIVE_URL/mcp --transport http \
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-alpha-two.vercel.app/mcp --transport http \
   --header "Authorization: Bearer twg_..." --method tools/list
 ```
 
 Cursor (`.cursor/mcp.json`):
 
 ```json
-{ "mcpServers": { "twiggy": { "url": "LIVE_URL/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-alpha-two.vercel.app/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
 ```
 
 Claude Desktop needs a small bridge; the app shows the exact config.
@@ -108,7 +108,7 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 `npm run evals` runs all 40 sample intents and 6 multi-turn cases over HTTP. Each case gets a new user, real chat turns and a simulated "yes", then checks that user's real cart and orders. Diet and allergen violations are judged from the raw dataset and not with the app's guardrail code, so a guardrail bug cannot hide itself.
 
 <!-- evals:model -->
-**The app as it runs live** (code first, a model when needed, Groq free tier, local production build):
+**The app as it runs live** (code first, a model when needed, Groq free tier, run against the public link):
 
 | Metric | Result |
 |---|---|
@@ -116,12 +116,12 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 | Extra multi-turn cases passed | 6 of 6 |
 | Constraint violations (diet or allergen in a cart or order) | 0 |
 | Tool calls per task | 3.7 |
-| Latency per turn | median 0.1 s, p95 1.2 s |
-| Cost per task | $0.00001 |
-| Turns answered by a model | 1 of 108 |
-| Models | code, rules, openai/gpt-oss-20b |
+| Latency per turn | median 0.3 s, p95 1.4 s |
+| Cost per task | $0.00005 |
+| Turns answered by a model | 3 of 108 |
+| Models | code, openai/gpt-oss-20b, rules |
 
-This is the latest run. The main model had used up its free daily quota (100 requests), so the backup engine answered some turns. The run just before it had quota: a model answered 5 of 107 turns, it cost $0.00014 per task, and 45 of 46 cases passed; the failure is the first one listed below. The first live run passed 44 of 46. All of them had 0 violations.
+This is the latest run. The main model had used up its free daily quota (100 requests), so the second model and the backup engine answered some turns. An earlier local run had quota: a model answered 5 of 107 turns, it cost $0.00014 per task, and 45 of 46 cases passed; the failure is the first one listed below. The first live run passed 44 of 46. All of them had 0 violations.
 
 **A harder check on the model itself.** Before that routing existed, 10 cases chosen in advance went to the model for every turn except greetings and the final yes. All 10 passed with 0 violations; 18 of 31 turns were answered by a model, the rest by code or by the backup engine while the free tier was rate limited. Latency there was median 1.2 s, p95 9.4 s, at $0.00213 per task. A full run in that mode does not fit in a day of free quota, so it was not done.
 <!-- /evals:model -->
