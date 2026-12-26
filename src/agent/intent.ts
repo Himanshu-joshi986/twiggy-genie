@@ -1,0 +1,114 @@
+import { ALLERGEN_WORDS, normalizeAllergens, stricterDiet } from "../domain/constraints";
+import type { Diet } from "../domain/types";
+
+/**
+ * The parts of understanding that must not depend on a model's mood: limits the user stated, whether they
+ * really said yes, and whether there is enough to act on. Plain rules, unit-tested, shared by both engines.
+ */
+
+/* ---------- limits ---------- */
+
+const WORDS = [...ALLERGEN_WORDS].sort((a, b) => b.length - a.length).map((w) => `${w.replace(" ", "[ -]")}s?`).join("|");
+const LIST = `(?:${WORDS})(?:\\s*(?:,|and|or|&|aur|\\/)\\s*(?:any\\s+|no\\s+)?(?:${WORDS}))*`;
+const AVOID = [
+  new RegExp(`\\b(?:no|without|avoid|avoiding|skip|minus|bina|not?\\s+any|can(?:'|no)?t\\s+(?:eat|have)|don'?t\\s+(?:eat|want|add))\\s+(?:any\\s+)?(${LIST})\\b`, "gi"),
+  new RegExp(`\\ballerg(?:ic|y|ies)\\s*(?:to|:|is|are|hai)?\\s*(?:to\\s+)?(${LIST})\\b`, "gi"),
+  new RegExp(`\\b(${LIST})\\s*(?:se\\s+)?(?:allerg(?:y|ic|ies)|intoleran(?:t|ce))`, "gi"),
+  new RegExp(`\\b(${WORDS})[ -]free\\b`, "gi"),
+  new RegExp(`\\b(${WORDS})\\s+(?:nahi|nahin|mat)\\b`, "gi"),
+];
+
+export interface Stated { avoid: string[]; diet: Diet | null; max_total: number | null; max_eta: number | null; min_spice: number | null; max_spice: number | null; quantity: number | null }
+
+const NUMBER_WORDS: Record<string, number> = { one: 1, ek: 1, two: 2, do: 2, couple: 2, three: 3, teen: 3, four: 4, char: 4, five: 5, paanch: 5, six: 6, eight: 8, ten: 10, dus: 10, dozen: 12 };
+
+export function readStated(text: string): Stated {
+  const t = text.toLowerCase().replace(/[’`]/g, "'").replace(/(\d),(\d{3})/g, "$1$2");
+  const avoid = AVOID.flatMap((re) => [...t.matchAll(re)].flatMap((m) => m[1].split(/\s*(?:,|\band\b|\bor\b|&|\baur\b|\/)\s*/).map((x) => x.replace(/^(?:any|no)\s+/, ""))));
+  const isNegated = /\bnot?\s+(?:a\s+)?(?:veg|vegetarian|jain)\b/.test(t);
+  let diet: Diet | null = null;
+  if (!isNegated) {
+    if (/\bjain\b/.test(t)) diet = "jain";
+    else if (/(?<!non[- ]?)\b(?:pure veg|veg only|only veg|vegetarian|shakahari|vegan)\b/.test(t)) diet = "veg";
+    else if (/\beggetarian\b/.test(t)) diet = "eggetarian";
+  }
+  if (/\bvegan\b/.test(t) && !/\bnot?\s+vegan\b/.test(t)) avoid.push("dairy", "egg");
+
+  const NOT_MONEY = "(?!\\s*(?:min|minute|km|people|plates?|persons?|log)|\\d)";
+  const money =
+    t.match(new RegExp(`(?:under|below|less than|within|max(?:imum)?(?: of)?|up ?to|budget(?: is| of)?|not more than|limit(?: is| of)?)\\s*(?:₹|rs\\.?|inr|rupees)?\\s*(\\d{2,6})${NOT_MONEY}`)) ??
+    t.match(/(?:₹|rs\.?\s*)?(\d{2,6})\s*(?:₹|rs\.?|rupees|rupaye)?\s*(?:se kam|ke andar|ke under|tak|max|or less)/);
+  const perHead = /\b(?:each|per (?:person|head|plate|dish)|apiece)\b/.test(t);
+  const eta = t.match(/(\d{1,3})\s*(?:-\s*)?(?:min|mins|minutes?|minat)\b/);
+  const mild = /\b(?:not (?:too )?spicy|non[- ]spicy|less spicy|milder?|no spice|kam teekha|kam spicy)\b/.test(t);
+  const spicy = !mild && /\b(?:spicy|teekha|tikha|spicier|fiery)\b/.test(t);
+  const q =
+    t.match(/\b(\d{1,2})\s*(?:x|plates?|portions?|pcs|pieces?|servings?)?\s+(?!min|km|₹|rs|rupee|se kam|tak)[a-z]/)?.[1] ??
+    t.match(/\b(?:make (?:it|that)|for|quantity|x)\s+(\d{1,2})\b(?!\s*(?:min|rs|rupee))/)?.[1];
+  const w = t.match(new RegExp(`\\b(?:make (?:it|that)|order|get|for|want|a|bhejo|chahiye)\\s+(${Object.keys(NUMBER_WORDS).join("|")})\\b`))?.[1] ?? t.match(/\b(ek|do|teen|char|paanch|two|three|four|five)\s+(?:plates?\s+)?[a-z]/)?.[1];
+  return {
+    avoid: normalizeAllergens(avoid).known,
+    diet,
+    max_total: money && !perHead ? Number(money[1]) : null,
+    max_eta: eta ? Number(eta[1]) : null,
+    min_spice: spicy ? 3 : null,
+    max_spice: mild ? 1 : null,
+    quantity: q ? Number(q) : w ? NUMBER_WORDS[w] : null,
+  };
+}
+
+/** Safety limits accumulate over the conversation. A spending limit belongs to the latest message that names one. */
+export function readConversation(userTexts: string[]) {
+  const all = userTexts.map(readStated);
+  return {
+    avoid: [...new Set(all.flatMap((s) => s.avoid))],
+    diet: all.reduce<Diet | null>((d, s) => (s.diet ? (d ? stricterDiet(d, s.diet) : s.diet) : d), null),
+    max_total: all.at(-1)?.max_total ?? null,
+  };
+}
+
+/* ---------- consent ---------- */
+
+const YES = /^(?:(?:ok(?:ay)?|sure|great|perfect|cool|please|pls|yes|yeah|yep|yup|ya|haan?|ha+n|ji|theek hai|thik hai|alright)[\s,.!]*)*(?:yes|yeah|yep|yup|ya|y|ok(?:ay)?|sure|confirm(?:ed)?|haan?|ha+n|ji|theek hai|thik hai|done|perfect|go ahead|do it|proceed|(?:place|order|confirm|book)(?: (?:it|the order|this|this order|my order|order))?|(?:order )?kar ?do|mangwa ?do|👍|✅)(?:[\s,.!]*(?:please|pls|now|thanks|thank you|bhai|ji|go ahead|place it|place the order|order it|confirm|confirm it|kar ?do|order kar ?do|do it))*[\s.!👍✅]*$/iu;
+
+/**
+ * True only for a message that is nothing but agreement. "Yes but make it two" is an edit, and "ok, what
+ * about dessert?" is a question; neither one is consent to spend money.
+ */
+export const isExplicitYes = (text: string) => text.trim().length <= 60 && YES.test(text.trim());
+
+/* ---------- ask or act ---------- */
+
+export interface TurnContext { cartItems: number; hasPastTurn: boolean; justAsked: boolean; vocabulary: Set<string> }
+export type Decision = { mode: "act" } | { mode: "ask"; why: string; question: string };
+
+const REFERS_BACK = /^(?:please\s+)?(?:make (?:it|that)|same (?:again|thing|one)|add (?:one|two|another)(?: more)?$|(?:one|two|ek|do) more|another one|double it|ek aur|do kar ?do|swap|remove it|change it)/i;
+const ORDERISH = /\b(?:some|any)thing\b|\bfood\b|\bhungry\b|\bbhook\b|\bkuch\b|\bkhana\b|\border\b|\beat\b|\bsurprise\b|\blunch\b|\bdinner\b|\bbreakfast\b|\bsnacks?\b|\bmeal\b/i;
+const NOT_A_REQUEST = /\b(?:track|where|status|cancel|usual|last time|previous|history|help|who|how|what can|kahan)\b/i;
+
+/**
+ * Ask when acting would mean guessing: the message points at something that is not there, or it asks for food
+ * without one searchable detail. Otherwise act, because a preview is cheap to correct. Never ask twice in a row.
+ */
+export function decide(text: string, ctx: TurnContext): Decision {
+  const t = text.trim();
+  if (ctx.justAsked) return { mode: "act" };
+  if (REFERS_BACK.test(t) && ctx.cartItems === 0 && !ctx.hasPastTurn)
+    return { mode: "ask", why: "refers to an item, but the cart is empty and there is no earlier message", question: "Your cart is empty right now. Which dish would you like, and how many?" };
+  if (NOT_A_REQUEST.test(t) || ctx.cartItems > 0) return { mode: "act" };
+  const s = readStated(t);
+  const specific =
+    s.max_total !== null || s.max_eta !== null || s.min_spice !== null || s.max_spice !== null || s.diet !== null || s.avoid.length > 0 ||
+    t.toLowerCase().split(/[^a-z0-9]+/).some((w) => ctx.vocabulary.has(w) || ctx.vocabulary.has(w.replace(/s$/, "")));
+  if (!specific && ORDERISH.test(t))
+    return { mode: "ask", why: "no cuisine, dish, restaurant, price, time or spice level given", question: "Happy to help! Are you in the mood for something spicy, something light, or a dessert?" };
+  return { mode: "act" };
+}
+
+/** Words that make a request searchable: everything in dish, cuisine and restaurant names, plus a few synonyms. */
+export function buildVocabulary(names: string[]) {
+  const skip = new Set(["the", "special", "regular", "large", "combo", "house", "hub", "point", "corner", "co", "food", "express", "junction"]);
+  const extra = ["dessert", "sweet", "mithai", "light", "healthy", "snack", "chaat", "breakfast", "dosa", "thali", "roll", "chicken", "mutton", "fish", "egg"];
+  const words = names.flatMap((n) => n.toLowerCase().split(/[^a-z0-9]+/)).filter((w) => w.length > 2 && !/^\d+$/.test(w) && !skip.has(w));
+  return new Set([...words, ...words.map((w) => w.replace(/s$/, "")), ...extra]);
+}
