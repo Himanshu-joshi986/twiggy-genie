@@ -40,7 +40,7 @@ export function readStated(text: string): Stated {
     t.match(/(?:₹|rs\.?\s*)?(\d{2,6})\s*(?:₹|rs\.?|rupees|rupaye)?\s*(?:se kam|ke andar|ke under|tak|max|or less)/);
   const perHead = /\b(?:each|per (?:person|head|plate|dish)|apiece)\b/.test(t);
   const eta = t.match(/(\d{1,3})\s*(?:-\s*)?(?:min|mins|minutes?|minat)\b/);
-  const mild = /\b(?:not (?:too )?spicy|non[- ]spicy|less spicy|milder?|no spice|kam teekha|kam spicy)\b/.test(t);
+  const mild = /\b(?:not (?:too )?spicy|non[- ]spicy|less spicy|mild(?:er)?|no spice|kam teekha|kam spicy)\b/.test(t);
   const spicy = !mild && /\b(?:spicy|teekha|tikha|spicier|fiery)\b/.test(t);
   const q =
     t.match(/\b(\d{1,2})\s*(?:x|plates?|portions?|pcs|pieces?|servings?)?\s+(?!min|km|₹|rs|rupee|se kam|tak)[a-z]/)?.[1] ??
@@ -133,7 +133,7 @@ const COMMAND = new RegExp(`^(?:(?:no|ok|okay|please|actually)[\\s,]+)*(?:make (
 /** "Okay, 2 of your first suggestion please, up to 500 is fine". */
 export const PICKS_ONE = /^(?:(?:ok|okay|yes|sure)[\s,]+)*(?:\d{1,2} (?:of )?)?(?:the |your )?(?:first|second|third)(?: one| suggestion)?(?: please)?[\s,.!]*(?:is (?:fine|ok|okay))?[\s.!]*$/i;
 const PLAIN = new Set(("wait a an the one some i im i'm am want need would like get give me us order bring send please pls for of my now today tonight ok okay then hi hey hello " +
-  "food dish meal lunch dinner breakfast something anything add from plate plates that is mujhe kuch khana chahiye chaiye hai bhai yaar ek mein " + Object.keys(NUMBER_WORDS).join(" ")).split(" "));
+  "late night late-night evening morning snack arrives food dish meal lunch dinner breakfast something anything add from plate plates that is mujhe kuch khana chahiye chaiye hai bhai yaar ek mein " + Object.keys(NUMBER_WORDS).join(" ")).split(" "));
 const LIMITS = [
   /(?:that\s+(?:arrives?|comes?|reaches)\s+|delivered\s+|arriving\s+)?(?:in|within|under)?\s*\d{1,3}\s*-?\s*(?:minutes?|mins?|minat)\b/gi,
   /(?:under|below|less than|within|max|up ?to|budget)\s*(?:₹|rs\.?|inr)?\s*\d{2,6}(?:\s*(?:rs|rupees))?/gi,

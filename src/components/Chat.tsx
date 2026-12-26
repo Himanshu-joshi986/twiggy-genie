@@ -3,7 +3,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type DynamicToolUIPart } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieMessage } from "@/agent/genie";
-import type { OrderData, User } from "./api";
+import { api, type OrderData } from "./api";
 import { DishArt } from "./DishArt";
 import { DishCard, Ticket, type CardDish, type TicketData, type TicketState } from "./food";
 import { useShop } from "./shop";
@@ -13,17 +13,6 @@ import { ErrorNote, Icon } from "./ui";
 const UPDATES: Record<string, string> = {
   ACCEPTED: "accepted your order.", PREPARING: "started cooking.", OUT_FOR_DELIVERY: "handed your order to the rider. It is on the way.", DELIVERED: "delivered your order. Enjoy!", CANCELLED: "will not make this order. It is cancelled.",
 };
-
-/** Ideas that fit the hour in India, each with a dish to draw. */
-function ideas(user: User): { text: string; art: string }[] {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hour12: false }).format(new Date()));
-  const meal = hour >= 5 && hour < 11 ? [{ text: "Idli for breakfast", art: "Idli Sambar" }, { text: "A dosa under ₹300", art: "Masala Dosa" }]
-    : hour >= 11 && hour < 16 ? [{ text: "Lunch that arrives in 30 minutes", art: "Veg Thali" }, { text: "A healthy lunch under ₹300", art: "Sprouts Chaat" }]
-    : hour >= 16 && hour < 19 ? [{ text: "Street food for an evening snack", art: "Pani Puri" }, { text: "Something sweet with tea", art: "Gulab Jamun" }]
-    : hour >= 19 && hour < 23 ? [{ text: "Something spicy for dinner under ₹300", art: "Kadai Paneer" }, { text: "Biryani for two", art: "Veg Dum Biryani" }]
-    : [{ text: "A late-night dessert under ₹300", art: "Fruit Custard" }, { text: "Something light, not too spicy", art: "Idli Sambar" }];
-  return [...meal, { text: "Kuch teekha chahiye, 300 se kam", art: user.diet === "nonveg" ? "Chettinad Chicken" : "Mysore Masala Dosa" }, { text: "My usual", art: "Veg Thali" }];
-}
 
 type Out = Record<string, unknown> & { error?: string; status?: string };
 type Found = { name: string; dishes: CardDish[] };
@@ -111,6 +100,7 @@ export function Chat() {
   const transport = useMemo(() => new DefaultChatTransport<GenieMessage>({ api: "/api/chat", prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: messages.slice(-20) } }) }), []);
   const { messages, sendMessage, setMessages, status, error, clearError, stop } = useChat<GenieMessage>({ transport, messages: initial });
   const [input, setInput] = useState("");
+  const [ideas, setIdeas] = useState<{ text: string; art: string }[]>([]);
   const [speak, setSpeak] = useState(false);
   const [updates, setUpdates] = useState<GenieMessage[]>([]);
   const busy = status === "submitted" || status === "streaming";
@@ -176,6 +166,10 @@ export function Chat() {
     speechSynthesis.speak(u);
   }, [busy, messages, speak]);
 
+  // Suggestions come from the server, which checks that each one finds something in this city and is safe for this user.
+  const fresh = messages.length === 0;
+  useEffect(() => { if (fresh) api<{ ideas: { text: string; art: string }[] }>("/api/ideas").then((r) => setIdeas(r.ideas), () => {}); }, [fresh, user]);
+
   const lastId = messages.at(-1)?.id;
   const tickets = useMemo(() => ticketStates(messages), [messages]);
   return (
@@ -187,7 +181,8 @@ export function Chat() {
               <h1 className="font-display text-3xl font-extrabold sm:text-4xl">What are you hungry for, {user.name.split(" ")[0]}?</h1>
               <p className="mt-2 text-muted">Name a dish, a mood, a price or a time limit. English or Hinglish both work.</p>
               <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {ideas(user).map(({ text, art }) => <li key={text}><button onClick={() => say(text)} className="flex min-h-20 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left font-medium transition-colors hover:border-leaf hover:bg-leaf-soft"><DishArt name={art} className="size-14" />{text}</button></li>)}
+                {!ideas.length && [1, 2, 3, 4].map((n) => <li key={n} aria-hidden className="pulse-dot h-20 rounded-2xl bg-line" />)}
+                {ideas.map(({ text, art }) => <li key={text}><button onClick={() => say(text)} className="flex min-h-20 w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left font-medium transition-colors hover:border-leaf hover:bg-leaf-soft"><DishArt name={art} className="size-14" />{text}</button></li>)}
               </ul>
             </div>
           ) : (

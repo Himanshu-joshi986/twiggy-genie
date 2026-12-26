@@ -166,6 +166,16 @@ check("M4", "\"yes\" places it", (await http("/api/orders", a)).body.recent_orde
   if (second) placed = await Promise.all(Array.from({ length: 8 }, () => raw("place_order", { confirmation_id: second.structuredContent.confirmation_id })));
   check("MCP", "a double click places one order, not two", placed.filter((r) => r.structuredContent?.status === "PLACED").length === 1);
 }
+/* Nothing the app offers may lead to an empty page */
+for (const city of ["Bengaluru", "Chennai", "Delhi"]) {
+  const t = await newUser({ diet: "veg", allergens: ["peanut"], city });
+  const start = (await http("/api/restaurants", t)).body;
+  const empty: string[] = [];
+  for (const c of start.cuisines as Json[]) if (!(await http(`/api/restaurants?cuisine=${encodeURIComponent(c.name)}`, t)).body.results.length) empty.push(c.name);
+  const idea = (await http("/api/ideas", t)).body.ideas[0].text as string;
+  const r = await say(t, [], idea);
+  check("Web", `${city}: all ${start.cuisines.length} cuisine buttons have dishes, and "${idea}" finds one`, start.cuisines.length > 1 && !empty.length && r.tools.includes("preview_order"), `${empty.join()} ${r.reply}`);
+}
 const fresh = await newUser(profile);
 const vague = await say(fresh, [], "something nice");
 check("M4", "a vague request gets one question and no action", (vague.reply.match(/\?/g) ?? []).length === 1 && vague.tools.length === 0, vague.reply);

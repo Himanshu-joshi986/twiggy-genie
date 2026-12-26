@@ -22,7 +22,7 @@ export interface SearchInput {
 
 const STOP = new Set(
   ("a an the some something anything any food dish meal order get me i want need would like please for with and of in from to my " +
-    "lunch dinner breakfast tonight today now good nice best tasty comfort comforting warm cozy cosy filling hearty special romantic kuch khana chahiye mujhe").split(" "),
+    "lunch dinner breakfast tonight today now good nice best tasty late night evening morning afternoon noon comfort comforting warm cozy cosy filling hearty special romantic kuch khana chahiye mujhe").split(" "),
 );
 /** Everyday words that name a cuisine in this catalogue. */
 const CUISINE_WORDS: Record<string, string> = {
@@ -42,7 +42,9 @@ export function parseQuery(raw: string | undefined) {
   // "chinese food" is a cuisine filter; "chilli paneer" is a dish. Only lift the word if it is all that was asked for.
   const words = text.trim().split(" ").filter((t) => t && !STOP.has(t));
   const joined = words.join(" ");
-  if (CUISINE_WORDS[joined]) { cuisine = CUISINE_WORDS[joined]; return { tokens: [] as string[], cuisine, minSpice, maxSpice }; }
+  const named = new Set(words.map((w) => CUISINE_WORDS[w])); // "chaat snack" and "sweet dessert" name one cuisine twice
+  const only = CUISINE_WORDS[joined] ?? (named.size === 1 ? [...named][0] : undefined);
+  if (only) { cuisine = only; return { tokens: [] as string[], cuisine, minSpice, maxSpice }; }
   return { tokens: words, cuisine, minSpice, maxSpice };
 }
 
@@ -74,7 +76,7 @@ function oneEditApart(a: string, b: string) {
   const [x, y] = [a.slice(i), b.slice(i)];
   return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
 }
-const REAL_WORDS = new Set("friend price better great water party place there where please spice".split(" "));
+const REAL_WORDS = new Set("friend price better great water party place there where please spice night late right might sight tight fight eight weight whole while white table chair child children world would could should think thing order other mother father brother sister".split(" "));
 /** "chiken" is chicken. Short words and ordinary English words are left alone. */
 export const fixTypo = (t: string, food: Iterable<string>) => (t.length < 5 || REAL_WORDS.has(singular(t)) ? undefined : [...food].find((w) => w.length > 4 && oneEditApart(t, w)));
 
@@ -114,7 +116,8 @@ export function restaurantView(r: Restaurant, user: User) {
   };
 }
 
-async function cityRows(db: Db, city: string) {
+type CityRow = { dish: Dish; restaurant: Restaurant };
+export async function cityRows(db: Db, city: string) {
   const [r, d] = await Promise.all([
     db.query<Restaurant>("select * from restaurants where city = $1", [city]),
     db.query<Dish>("select d.* from dishes d join restaurants r on r.id = d.restaurant_id where r.city = $1", [city]),
@@ -136,7 +139,7 @@ function group(rows: Row[], user: User, c: Constraints, limit: number) {
  * Finds dishes this user can actually eat, grouped by restaurant. When nothing matches exactly, `results` stays
  * empty and close options go in `alternatives` with what was relaxed, so an agent cannot pass one off as a match.
  */
-export async function searchRestaurants(db: Db, user: User, c: Constraints, input: SearchInput) {
+export async function searchRestaurants(db: Db, user: User, c: Constraints, input: SearchInput, rows?: CityRow[]) {
   const known = await loadWords(db);
   const readAs: string[] = [];
   const q = parseQuery(norm(input.query ?? "").map((t) => {
@@ -151,7 +154,7 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
   const maxSpice = input.max_spice ?? q.maxSpice;
   const limit = Math.min(input.limit ?? 5, 20);
 
-  const all: Row[] = (await cityRows(db, user.city)).map(({ dish, restaurant }) => {
+  const all: Row[] = (rows ?? (await cityRows(db, user.city))).map(({ dish, restaurant }) => {
     const travel = travelMinutes(restaurant, user);
     const inDish = new Set(norm(dish.name));
     const around = new Set([...norm(restaurant.name), ...norm(restaurant.cuisine)]);

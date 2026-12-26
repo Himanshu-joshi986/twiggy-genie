@@ -1,6 +1,7 @@
 import { constraintsFor, loadCart } from "@/domain/cart";
 import { DomainError } from "@/domain/errors";
-import { searchRestaurants, type SearchInput } from "@/domain/search";
+import { browse } from "@/domain/browse";
+import type { SearchInput } from "@/domain/search";
 import { authed } from "@/lib/http";
 import * as z from "zod";
 
@@ -14,5 +15,5 @@ const query = z.object({
 export const GET = authed(async ({ req, db, user }) => {
   const p = query.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!p.success) throw new DomainError("INVALID_INPUT", p.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
-  return searchRestaurants(db, user, constraintsFor(user, (await loadCart(db, user)).row), p.data as SearchInput);
+  return browse(db, user, constraintsFor(user, (await loadCart(db, user)).row), p.data as SearchInput);
 });

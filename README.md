@@ -143,6 +143,7 @@ This is the latest run. The main model had used up its free daily quota (100 req
 
 **Failures that changed the product**
 
+- *Buttons that led to nothing.* Found by using the live site. Browse showed the same eight cuisines in every city, but no city in the dataset has all of them, and the app's own suggestion "A late-night dessert" failed because typo fixing read "night" as "light". Cuisines, filters and suggestions are now checked against the menu first, and a test taps every one of them in all six cities.
 - *"Order from Spice House 7, whatever they recommend."* The model passed the name where `get_menu` wants an id, then made up prices. The check on prices cut the reply off, which left "here are a few options:" with nothing after it. `get_menu` now accepts a name, and a reply that is cut off is finished with real dishes.
 - *"I am allergic to dairy" added a second dosa.* Found by reading replies to random conversations. A fact about the user no longer orders anything.
 - *"Chicken biryani for two" was not ordered after a yes.* Profiles without a budget were given ₹500, and the second-confirmation rule then enforced a number nobody had chosen. A budget is now optional and only enforced when set.

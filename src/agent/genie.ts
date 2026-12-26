@@ -1,10 +1,11 @@
 import { convertToModelMessages, createUIMessageStream, dynamicTool, isStepCount, jsonSchema, streamText, toUIMessageStream, type ModelMessage, type ToolSet, type UIMessage, type UIMessageChunk, type UIMessageStreamWriter } from "ai";
 import type { Db } from "../lib/db";
-import { applyStatedLimits, loadCart } from "../domain/cart";
+import { constraintsFor, applyStatedLimits, loadCart } from "../domain/cart";
 import type { User } from "../domain/types";
 import { buildVocabulary, decide, isExplicitYes, onlyStated, readConversation, understoodFully } from "./intent";
 import { configuredModels, modelChain } from "./models";
 import { buildPrompt } from "./prompt";
+import { treatFor } from "../domain/browse";
 import { HINGLISH, OVER_LIMIT, runRules, type Dish, listed, type Found } from "./rules";
 import { compact, connectTools, type CallTool, type ToolResult } from "./tools";
 
@@ -50,6 +51,8 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
       const decision = decide(userText, {
         cartItems: cart.lines.length, hasPastTurn: !!lastReply, justAsked: !!lastReply && textOf(lastReply).includes("?"), vocabulary: vocab,
       });
+
+      if (decision.mode === "ask" && decision.question.includes("a dessert")) decision.question = decision.question.replace("a dessert", (await treatFor(db, user, constraintsFor(user, cart.row))).en);
 
       const mcp = await connectTools(db, user, { userText, startedAt, previewShown });
       const used: string[] = [];

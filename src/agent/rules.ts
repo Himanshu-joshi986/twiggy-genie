@@ -135,7 +135,7 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
     return added.error ? `${added.message}` : preview(call, "Your usual:");
   }
   if (/\b(?:tomorrow|schedule)\b/.test(t)) return "I can only order for right now, not for later. Shall I find something you can have today?";
-  if (ctx.decision.mode === "ask") return note + (hinglish ? "Zaroor! Kuch teekha, kuch kam teekha, ya meetha?" : ctx.decision.question);
+  if (ctx.decision.mode === "ask") return note + (hinglish ? `Zaroor! Kuch teekha, kuch kam teekha, ya ${/dessert/.test(ctx.decision.question) ? "meetha" : /biryani/.test(ctx.decision.question) ? "biryani" : "jaldi wala"}?` : ctx.decision.question);
   if (/^(?:(?:actually|ok|okay|hmm|oh)[\s,]+)*(?:no|nope|nahi|not now|not yet|cancel|wait|hold on|stop)\b/.test(t) && words(t).length <= 3 && !words(t).some((w) => vocabulary.has(w))) return "Okay, nothing has been ordered. What should I change?";
 
   if (/\bchange\b.*\baddress\b/.test(t)) return "You can change your address in your profile. The delivery time updates by itself.";

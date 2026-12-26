@@ -1,16 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
-import { allergenLabel, api, messageOf, rupees, type MenuData, type SearchData } from "./api";
+import { CITIES } from "@/domain/geo";
+import { allergenLabel, api, messageOf, rupees, type CartData, type MenuData, type SearchData, type User } from "./api";
 import { DishArt } from "./DishArt";
 import { useShop } from "./shop";
 import { Dialog, ErrorNote, Icon, Spice, VegMark } from "./ui";
 
-const CUISINES = ["South Indian", "North Indian", "Chinese", "Biryani", "Street Food", "Healthy", "Seafood", "Desserts"];
 const SIGNATURE: Record<string, string> = { "South Indian": "Masala Dosa", "North Indian": "Paneer Butter Masala", Chinese: "Veg Hakka Noodles", Biryani: "Veg Dum Biryani", "Street Food": "Pav Bhaji", Healthy: "Sprouts Chaat", Seafood: "Prawn Curry", Desserts: "Gulab Jamun" };
 type Found = SearchData["results"][number];
 
-export function Browse() {
-  const { cart, add } = useShop();
+export function Browse({ onUser }: { onUser: (u: User) => void }) {
+  const { user, cart, setCart, add, toast } = useShop();
+  const [moveTo, setMoveTo] = useState<{ city: string; cuisine: string } | null>(null);
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
   const [cuisine, setCuisine] = useState("");
@@ -34,22 +35,51 @@ export function Browse() {
     let current = true;
     api<SearchData>(`/api/restaurants?${p}`).then((d) => { if (current) { setData(d); setError(""); } }, (e) => { if (current) setError(messageOf(e)); });
     return () => { current = false; };
-  }, [query, cuisine, price, eta, spicy, sort, limits]);
+  }, [query, cuisine, price, eta, spicy, sort, limits, user.city]);
+
+  const clear = () => { setText(""); setQuery(""); setCuisine(""); setPrice(0); setEta(0); setSpicy(false); };
+  async function move({ city, cuisine: next }: { city: string; cuisine: string }) {
+    setMoveTo(null);
+    try {
+      if (cart?.items.length) setCart(await api<CartData>("/api/cart", "DELETE"));
+      const { diet, name, budget, allergens, other_allergens } = user;
+      const { user: u } = await api<{ user: User }>("/api/me", "PUT", { name, diet, budget, city, allergens: [...allergens, ...other_allergens] });
+      clear();
+      setCuisine(next);
+      setData(null);
+      onUser(u);
+      toast(`Now delivering to ${u.address_line}, ${u.city}`);
+    } catch (e) { toast(messageOf(e), true); }
+  }
+  const change = (city: string, next = "") => (cart?.items.length ? setMoveTo({ city, cuisine: next }) : void move({ city, cuisine: next }));
+  const filtered = !!(query || cuisine || price || eta || spicy);
+  const left = data?.filters;
 
   const list = data ? (data.results.length ? data.results : data.alternatives) : [];
   return (
     <div className="relative h-full overflow-y-auto px-4 py-6">
       <div className="mx-auto max-w-4xl">
-        <h1 className="font-display text-3xl font-extrabold">What&apos;s cooking near you</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-3xl font-extrabold">What&apos;s cooking near you</h1>
+          <label className="flex items-center gap-2 text-sm text-muted">Deliver to<select value={user.city} onChange={(e) => change(e.target.value)} className="field w-auto font-semibold text-ink">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
+        </div>
         <p className="mt-1 text-muted">Only dishes you can eat are listed. Open a menu to see what was left out, and why.</p>
         <div className="relative mt-5"><Icon name="browse" className="pointer-events-none absolute left-3 top-3 size-5 text-muted" /><input type="search" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search dishes and restaurants" placeholder="Search a dish or restaurant" className="field pl-11" /></div>
         <div className="scroll-row mt-3 pb-2" role="group" aria-label="Cuisine">
-          {CUISINES.map((c) => <button key={c} aria-pressed={cuisine === c} onClick={() => setCuisine(cuisine === c ? "" : c)} className="chip py-1 pl-1.5"><DishArt name={SIGNATURE[c]} className="size-9" />{c}</button>)}
+          {!data && [1, 2, 3, 4].map((n) => <span key={n} aria-hidden className="pulse-dot h-11 w-32 rounded-full bg-line" />)}
+          {data?.cuisines.map(({ name: c, now }) => <button key={c} aria-pressed={cuisine === c} disabled={!now && cuisine !== c} onClick={() => setCuisine(cuisine === c ? "" : c)} className="chip py-1 pl-1.5"><DishArt name={SIGNATURE[c]} className="size-9" />{c}</button>)}
         </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <button aria-pressed={price === 250} className="chip" onClick={() => setPrice(price ? 0 : 250)}>Under ₹250</button>
-          <button aria-pressed={eta === 30} className="chip" onClick={() => setEta(eta ? 0 : 30)}>Within 30 min</button>
-          <button aria-pressed={spicy} className="chip" onClick={() => setSpicy(!spicy)}>Spicy</button>
+        {data && data.not_here.length + data.not_safe.length > 0 && (
+          <p className="mt-1 text-sm text-muted">
+            {data.not_here.length > 0 && <>Not cooked in {user.city}: {data.not_here.map((x, i) => <span key={x.cuisine}>{i > 0 && ", "}<button className="py-1 font-medium text-leaf underline underline-offset-2" onClick={() => change(x.cities[0], x.cuisine)}>{x.cuisine} in {x.cities[0]}</button></span>)}. </>}
+            {data.not_safe.length > 0 && <>Nothing safe for you in {data.not_safe.join(" or ")}.</>}
+          </p>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button aria-pressed={price === 250} disabled={!price && left?.cheap === 0} className="chip" onClick={() => setPrice(price ? 0 : 250)}>Under ₹250</button>
+          <button aria-pressed={eta === 30} disabled={!eta && left?.quick === 0} className="chip" onClick={() => setEta(eta ? 0 : 30)}>Within 30 min</button>
+          <button aria-pressed={spicy} disabled={!spicy && left?.spicy === 0} className="chip" onClick={() => setSpicy(!spicy)}>Spicy</button>
+          {filtered && <button className="min-h-10 px-2 text-sm font-semibold text-leaf hover:underline" onClick={clear}>Clear filters</button>}
           <label className="ml-auto flex items-center gap-2 text-sm text-muted">Sort by<select value={sort} onChange={(e) => setSort(e.target.value)} className="field w-auto"><option value="best">Best match</option><option value="eta">Fastest</option><option value="price">Lowest price</option><option value="rating">Rating</option></select></label>
         </div>
 
@@ -60,6 +90,12 @@ export function Browse() {
           {list.map((r) => <li key={r.restaurant_id}><RestaurantCard r={r} onOpen={() => setOpen(r.restaurant_id)} onAdd={(d) => add([d])} /></li>)}
         </ul>
       </div>
+      {moveTo && (
+        <Dialog title={`Deliver to ${moveTo.city}?`} onClose={() => setMoveTo(null)}>
+          <p>{cart?.restaurant?.name} is in {user.city} and cannot deliver there, so your cart will be emptied.</p>
+          <div className="mt-5 flex justify-end gap-2"><button className="btn-quiet" onClick={() => setMoveTo(null)}>Stay in {user.city}</button><button className="btn-main" onClick={() => void move(moveTo)}>Change to {moveTo.city}</button></div>
+        </Dialog>
+      )}
       {open && <Menu id={open} onClose={() => setOpen(null)} />}
     </div>
   );

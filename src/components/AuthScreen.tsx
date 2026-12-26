@@ -9,7 +9,7 @@ import { ErrorNote, Icon, ThemeButton, Wordmark } from "./ui";
 const GUESTS = [
   { title: "Asha", detail: "Vegetarian, peanut allergy", place: "Bengaluru", art: "Mysore Masala Dosa", profile: { name: "Asha", diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 } },
   { title: "Kabir", detail: "Eats anything but shellfish", place: "Chennai", art: "Hyderabadi Chicken Biryani", profile: { name: "Kabir", diet: "nonveg", allergens: ["shellfish"], city: "Chennai", budget: 800 } },
-  { title: "Mehul", detail: "Jain, no gluten", place: "Mumbai", art: "Rasmalai", profile: { name: "Mehul", diet: "jain", allergens: ["gluten"], city: "Mumbai", budget: 600 } },
+  { title: "Mehul", detail: "Jain, no gluten", place: "Mumbai", art: "Idli Sambar", profile: { name: "Mehul", diet: "jain", allergens: ["gluten"], city: "Mumbai", budget: 600 } },
 ];
 
 /** A finished order, shown as it looks in the app. The ticket is the thing Twiggy does differently, so it leads. */

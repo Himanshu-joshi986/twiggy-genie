@@ -45,7 +45,7 @@ function Home({ setUser }: { setUser: (u: User | null) => void }) {
         <main className={`min-w-0 flex-1 ${view === "cart" ? "hidden lg:block" : ""}`}>
           {/* The chat stays mounted, so a reply keeps streaming while you look around. */}
           <div className={`h-full ${show("chat")}`}><Chat /></div>
-          {view === "browse" && <Browse />}
+          {view === "browse" && <Browse onUser={setUser} />}
           {view === "orders" && <Orders />}
         </main>
         <aside className={`relative w-full overflow-y-auto border-line p-4 lg:block lg:w-[23rem] lg:border-l ${view === "cart" ? "" : "hidden"}`}><CartPanel /></aside>

@@ -1,12 +1,13 @@
+import type { browse } from "@/domain/browse";
 import type { cartView } from "@/domain/cart";
 import type { orderHistory, trackOrder } from "@/domain/orders";
-import type { getMenu, searchRestaurants } from "@/domain/search";
+import type { getMenu } from "@/domain/search";
 import type { User } from "@/domain/types";
 
 export type { User };
 export type CartData = ReturnType<typeof cartView>;
 export type OrderData = Awaited<ReturnType<typeof trackOrder>>;
-export type SearchData = Awaited<ReturnType<typeof searchRestaurants>>;
+export type SearchData = Awaited<ReturnType<typeof browse>>;
 export type MenuData = Awaited<ReturnType<typeof getMenu>>;
 export type HistoryData = Awaited<ReturnType<typeof orderHistory>>;
 
