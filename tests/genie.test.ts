@@ -167,7 +167,10 @@ describe("with a rogue model", () => {
       () => ({ text: "Ordered!" }),
     ];
     const c = new Chat(user, { models: [scripted(attack)] });
-    expect((await c.say("dosa please")).tools.at(-1)!.output.error).toBe("USER_HAS_NOT_CONFIRMED");
+    expect((await c.say("dosa please")).tools.at(-1)!.name).toBe("preview_order"); // the turn ends here
+    const { call, close } = await connectTools(db, user, { userText: "dosa please", startedAt: new Date() });
+    expect((await call("place_order", { confirmation_id: await latestConfirmation(user) })).error).toBe("USER_HAS_NOT_CONFIRMED");
+    await close();
     expect(await c.orders()).toHaveLength(0);
     // A real yes, while the model tries to slip in one more dish first: only the previewed cart is ordered.
     c.options!.models = [scripted(attack)];
@@ -200,6 +203,24 @@ describe("with a rogue model", () => {
 
 describe("failover", () => {
   const broken = () => new MockLanguageModelV4({ modelId: `broken-${Math.random()}`, doStream: async () => { throw new Error("429 quota"); } });
+  it("drops a reply with a made-up price or order, and tries again", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const lie = () => ({ text: "Idli Sambar is \u20b9145. Want it?" });
+    const a = await new Chat(await makeUser(db, { diet: "veg" }), { models: [scripted([lie, () => ({ tool: "search_restaurants", args: { query: "idli" } }), () => ({ text: "Found some idli for you." })])] }).say("any idli near me");
+    expect(a).toMatchObject({ text: "Found some idli for you.", meta: { engine: "llm" } });
+    const b = await new Chat(await makeUser(db, { diet: "veg" }), { models: [scripted([lie, lie])] }).say("any idli near me");
+    expect(b.text).not.toContain("145");
+    expect(b.meta.engine).toBe("rules");
+    const c = new Chat(await makeUser(db, { diet: "veg" }), { models: [scripted([() => ({ text: "Your order has been placed!" }), () => ({ text: "I have ordered it." })])] });
+    expect((await c.say("masala dosa now")).text).not.toMatch(/has been placed|have ordered/);
+    expect(await c.orders()).toHaveLength(0);
+  });
+  it("changes one dish and adds another in one message", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("masala dosa please");
+    await c.say("make it two and add an idli");
+    expect((await c.cart()).items.map((i) => i.quantity)).toEqual([2, 1]);
+  });
   it("uses the next model, then the backup engine", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const a = await new Chat(await makeUser(db), { models: [broken(), scripted([() => ({ text: "hello" })])] }).say("hi");

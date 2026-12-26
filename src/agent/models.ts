@@ -25,23 +25,35 @@ export function configuredModels(): ModelV4[] {
 
 const coolingUntil = new Map<string, number>();
 const COOLDOWN_MS = 60_000;
+/** A per-minute limit often clears in seconds. Waiting that long beats dropping to the backup engine. */
+const MAX_WAIT_MS = 12_000;
+function cooldown(e: unknown) {
+  const after = Number((e as { responseHeaders?: Record<string, string> })?.responseHeaders?.["retry-after"]);
+  return after > 0 ? after * 1000 + 250 : COOLDOWN_MS;
+}
 
 /**
  * One model that is really several. Free tiers run out mid-demo, so each step goes to the first provider that
- * answers, and one that failed is left alone for a minute. `onUse` reports which model actually replied.
+ * answers, and one that failed is left alone for as long as it asks. `onUse` reports which model actually replied.
  */
 export function modelChain(models: ModelV4[], onUse: (modelId: string) => void): ModelV4 {
-  async function first<T>(call: (m: ModelV4) => PromiseLike<T>): Promise<T> {
+  async function first<T>(signal: AbortSignal | undefined, call: (m: ModelV4) => PromiseLike<T>): Promise<T> {
     let last: unknown = new Error("No model is configured");
-    const ready = models.filter((m) => (coolingUntil.get(m.modelId) ?? 0) < Date.now());
-    for (const m of ready.length ? ready : models) {
+    const until = (m: ModelV4) => coolingUntil.get(m.modelId) ?? 0;
+    const deadline = Date.now() + MAX_WAIT_MS;
+    for (;;) {
+      // The best model that is free now, or else the one that will be free soonest.
+      const m = models.find((x) => until(x) <= Date.now()) ?? [...models].sort((a, b) => until(a) - until(b))[0];
+      if (until(m) > deadline) break;
+      if (until(m) > Date.now()) await new Promise((r) => setTimeout(r, until(m) - Date.now()));
       try {
         const out = await call(m);
         onUse(m.modelId);
         return out;
       } catch (e) {
+        if (signal?.aborted) throw e; // the user pressed Stop: nothing is wrong with the model
         last = e;
-        coolingUntil.set(m.modelId, Date.now() + COOLDOWN_MS);
+        coolingUntil.set(m.modelId, Date.now() + cooldown(e));
         console.warn(`[genie] ${m.modelId} failed: ${e instanceof Error ? e.message.slice(0, 200) : e}`);
       }
     }
@@ -50,9 +62,11 @@ export function modelChain(models: ModelV4[], onUse: (modelId: string) => void):
   const withTimeout = <O extends { abortSignal?: AbortSignal }>(o: O): O => ({
     ...o, abortSignal: AbortSignal.any([AbortSignal.timeout(30_000), ...(o.abortSignal ? [o.abortSignal] : [])]),
   });
+  // Picking a dish needs little deliberation, and reasoning tokens count against the same limit.
+  const tuned = <O extends object>(m: ModelV4, o: O): O => (m.modelId.startsWith("openai/gpt-oss") ? { ...o, providerOptions: { groq: { reasoningEffort: "low" } } } : o);
   return {
     specificationVersion: "v4", provider: "genie-chain", modelId: "chain", supportedUrls: {},
-    doGenerate: (o) => first((m) => m.doGenerate(withTimeout(o))),
-    doStream: (o) => first((m) => m.doStream(withTimeout(o))),
+    doGenerate: (o) => first(o.abortSignal, (m) => m.doGenerate(tuned(m, withTimeout(o)))),
+    doStream: (o) => first(o.abortSignal, (m) => m.doStream(tuned(m, withTimeout(o)))),
   };
 }

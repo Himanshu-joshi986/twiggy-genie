@@ -104,6 +104,13 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
   if (/^(no|nope|nahi|not now|cancel)\b/.test(t) && words(t).length <= 3) return "Okay, nothing has been ordered. What should I change?";
 
   if (inCart.length) {
+    // "make it two and add an idli": change the first, then carry on with the rest.
+    const both = t.match(/^(.*\b(?:make|only|just)\b.*?)\s*(?:,|\band\b|\baur\b)\s*(add\b.*)$/);
+    const first = both && readStated(both[1]).quantity;
+    if (first) {
+      const r = await call("update_cart_item", { dish_id: (mentioned(both[1]) ?? inCart[inCart.length - 1]).id, quantity: first });
+      return r.error ? `${r.message}` : runRules({ ...ctx, text: both[2] }, call);
+    }
     if (/\b(remove|drop|hata)\b/.test(t)) {
       const d = mentioned(t) ?? (inCart.length === 1 && !words(t).some((w) => vocabulary.has(w)) ? inCart[0] : undefined);
       if (!d && words(t).some((w) => vocabulary.has(w))) return `That isn't in your cart, so nothing changed. You have ${inCart.map((x) => x.name).join(", ")}.`;
