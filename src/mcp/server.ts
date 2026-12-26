@@ -42,7 +42,7 @@ const order = z.object({
   order_id: z.string(), status: z.string(), restaurant_name: z.string(), restaurant_id: z.string(),
   items: z.array(z.object({ dish_id: z.string(), name: z.string(), quantity: z.number(), unit_price: z.number() })),
   total: z.number(), eta_minutes: z.number(), delivery_address: z.string(), placed_at: z.string(),
-  timeline: z.array(z.object({ status: z.string(), at: z.string() })), can_cancel: z.boolean(),
+  timeline: z.array(z.object({ status: z.string(), at: z.string() })), can_cancel: z.boolean(), rating: z.number().nullable().describe("Stars the user gave, 1 to 5"),
 });
 const placeOut = z.object({
   status: z.enum(["PLACED", "NEEDS_SECOND_CONFIRMATION"]), order: order.nullable(),

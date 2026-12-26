@@ -6,6 +6,7 @@ import { AuthScreen } from "./AuthScreen";
 import { Browse } from "./Browse";
 import { CartPanel } from "./CartPanel";
 import { Chat } from "./Chat";
+import { Moments } from "./Moments";
 import { Orders } from "./Orders";
 import { ProfileFields, readProfile } from "./ProfileFields";
 import { ShopProvider, useShop, type View } from "./shop";
@@ -58,6 +59,7 @@ function Home({ setUser }: { setUser: (u: User | null) => void }) {
           </button>
         ))}
       </nav>
+      <Moments />
       {dialog === "profile" && <ProfileDialog user={user} onClose={() => setDialog(null)} onSaved={(u) => { setUser(u); setDialog(null); toast("Profile saved"); }} onLogout={() => api("/api/auth/logout", "POST").finally(() => setUser(null))} onConnect={() => setDialog("connect")} />}
       {dialog === "connect" && <ConnectDialog key="connect" onClose={() => setDialog(null)} />}
     </div>

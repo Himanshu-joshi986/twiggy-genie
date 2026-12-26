@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, messageOf, rupees, type HistoryData } from "./api";
 import { DishArt } from "./DishArt";
 import { useShop } from "./shop";
+import { Stars } from "./Moments";
 import { ErrorNote } from "./ui";
 
 const NAMES: Record<string, string> = { PLACED: "Placed", ACCEPTED: "Accepted", PREPARING: "Cooking", OUT_FOR_DELIVERY: "On the way", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
@@ -43,6 +44,7 @@ export function Orders() {
                 <span className={`rounded-full px-3 py-1 text-sm font-semibold ${o.status === "CANCELLED" ? "bg-chilli-soft text-chilli" : o.status === "DELIVERED" ? "bg-leaf-soft text-leaf" : "bg-marigold-soft"}`}>{NAMES[o.status]}</span>
               </div>
               <ul className="mt-3 space-y-1 text-sm">{o.items.map((i, n) => <li key={n} className="flex items-center gap-2"><DishArt name={i.name} className="size-9" /><span className="flex-1">{i.quantity} × {i.name}</span><span className="tabular-nums">{rupees(i.quantity * i.unit_price)}</span></li>)}</ul>
+              {o.status === "DELIVERED" && <div className="mt-3 rounded-xl bg-leaf-soft p-2"><Stars order={o} /></div>}
               <div className="mt-3 flex items-center justify-between border-t border-line pt-3"><span className="font-semibold tabular-nums">{rupees(o.total)}</span><button className="btn-quiet" onClick={() => add(o.items, preview)}>Order again</button></div>
             </li>
           ))}

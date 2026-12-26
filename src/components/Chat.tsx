@@ -6,6 +6,7 @@ import type { GenieMessage } from "@/agent/genie";
 import { api, type OrderData } from "./api";
 import { DishArt } from "./DishArt";
 import { DishCard, Ticket, type CardDish, type TicketData, type TicketState } from "./food";
+import { STATUS } from "./Moments";
 import { useShop } from "./shop";
 import { ToolTrace } from "./ToolTrace";
 import { ErrorNote, Icon } from "./ui";
@@ -44,7 +45,15 @@ function Message({ m, last, busy, ticket }: { m: GenieMessage; last: boolean; bu
   const search = lastOutput(m, "search_restaurants") as { results: Found[]; alternatives: Found[] } | undefined;
   const picked = new Set(preview?.cart.items.map((i) => i.dish_id));
   const options = last && !busy && search ? (search.results.length ? search.results : search.alternatives).flatMap((r) => r.dishes.slice(0, 2).map((d) => ({ d, from: r.name }))).filter(({ d }) => !picked.has(d.dish_id)).slice(0, 6) : [];
-  if (m.id.startsWith("update-")) return <p className="rise-in flex w-fit items-center gap-2 rounded-full bg-leaf-soft px-4 py-2 text-sm font-medium"><span aria-hidden className="size-2 rounded-full bg-leaf" />{text}</p>;
+  if (m.id.startsWith("update-")) {
+    const status = STATUS[m.id.split("-").at(-1)!];
+    return (
+      <div className="rise-in flex w-fit max-w-full items-center gap-3 rounded-2xl bg-leaf-soft py-2.5 pl-3 pr-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-marigold text-[#2b1d02]"><Icon name={status?.icon ?? "bell"} className="size-6" /></span>
+        <p><span className="block font-semibold leading-tight">{status?.title}</span><span className="text-sm text-muted">{text}</span></p>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       {tools.length > 0 && <ToolTrace parts={tools} busy={busy && last} meta={m.metadata} />}

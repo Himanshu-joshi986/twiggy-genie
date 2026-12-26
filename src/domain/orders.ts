@@ -121,7 +121,7 @@ export type OrderStatus = (typeof FLOW)[number] | "CANCELLED";
 /** Seconds after placement at which each status starts. Compressed so that a demo finishes in 3 minutes. */
 export const SCHEDULE: Record<(typeof FLOW)[number], number> = { PLACED: 0, ACCEPTED: 15, PREPARING: 60, OUT_FOR_DELIVERY: 120, DELIVERED: 180 };
 
-interface OrderRow { id: string; user_id: string; restaurant_id: string; status: OrderStatus; total: number; eta_minutes: number; delivery_address: string; placed_at: Date }
+interface OrderRow { id: string; user_id: string; restaurant_id: string; status: OrderStatus; total: number; eta_minutes: number; delivery_address: string; placed_at: Date; rating: number | null }
 
 /**
  * Status is a function of elapsed time, caught up whenever someone looks. There is no background worker
@@ -155,7 +155,7 @@ async function orderView(q: Queryable, orderId: string) {
     order_id: o.id, status: o.status as string, restaurant_name: plainLabel(o.restaurant_name), restaurant_id: o.restaurant_id, items, total: o.total,
     eta_minutes: o.eta_minutes, delivery_address: o.delivery_address, placed_at: new Date(o.placed_at).toISOString(),
     timeline: events.map((e) => ({ status: e.status, at: new Date(e.at).toISOString() })),
-    can_cancel: o.status === "PLACED" || o.status === "ACCEPTED",
+    can_cancel: o.status === "PLACED" || o.status === "ACCEPTED", rating: o.rating,
   };
 }
 
@@ -182,6 +182,21 @@ export async function cancelOrder(db: Db, user: User, orderId?: string, now = Da
   });
 }
 
+/** One to five stars, once the food has arrived. A dish from an order rated 1 or 2 is no longer offered as a "usual". */
+export async function rateOrder(db: Db, user: User, orderId: string, stars: unknown, now = Date.now()) {
+  if (typeof stars !== "number" || !Number.isInteger(stars) || stars < 1 || stars > 5) throw new DomainError("INVALID_INPUT", "stars must be a whole number from 1 to 5.");
+  return db.tx(async (q) => {
+    const order = await lockOrder(q, user, orderId);
+    await advance(q, order, now);
+    if (order.status !== "DELIVERED") return null;
+    await q.query("update orders set rating = $2 where id = $1", [order.id, stars]);
+    return orderView(q, order.id);
+  }).then((r) => {
+    if (!r) throw new DomainError("INVALID_INPUT", "You can rate an order once it has been delivered.");
+    return r;
+  });
+}
+
 /** Past orders and "usuals", filtered by what the user can eat today. */
 export async function orderHistory(db: Db, user: User, restaurantQuery?: string) {
   const recent = (await db.query<{ id: string }>("select id from orders where user_id = $1 order by placed_at desc limit 5", [user.id])).rows;
@@ -192,7 +207,7 @@ export async function orderHistory(db: Db, user: User, restaurantQuery?: string)
     `select d.*, r.name restaurant_name, r.is_open, sum(i.quantity)::int times
      from order_items i join orders o on o.id = i.order_id join dishes d on d.id = i.dish_id join restaurants r on r.id = d.restaurant_id
      where o.user_id = $1 and o.status <> 'CANCELLED' and r.city = $2 and ($3::text is null or r.name ilike '%' || $3 || '%')
-     group by d.id, r.name, r.is_open order by times desc, max(o.placed_at) desc limit 5`,
+     group by d.id, r.name, r.is_open having coalesce(avg(o.rating), 5) > 2 order by times desc, max(o.placed_at) desc limit 5`,
     [user.id, user.city, restaurantQuery?.trim().replace(/['’]s$/i, "").replace(/[%_\\]/g, "") || null]);
   return {
     recent_orders: orders,

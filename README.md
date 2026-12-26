@@ -94,7 +94,7 @@ With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does i
 | A model is called only when code does not understand every word; four fallbacks after that | Done, see [ARCHITECTURE.md](ARCHITECTURE.md#when-genie-uses-a-model) |
 | G1 Streaming with a readable tool trace | Done |
 | G2 "My usual" from past orders | Done |
-| G3 Live tracking pushed into the chat (SSE) | Done |
+| G3 Live tracking pushed into the chat (SSE), with pop-ups, sound, browser notifications and a rating at the end | Done |
 | Safety lab: attack the live MCP server from the browser | Done |
 | Browse with filters and full menus, order history, reorder | Done |
 | Light and dark themes, mobile layout | Done |

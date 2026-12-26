@@ -208,6 +208,7 @@ if (args.slow) {
   const all = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
   check("M2", `lifecycle reaches DELIVERED, in order (saw ${seen.join(", ")})`, seen.at(-1) === "DELIVERED" && all.slice(all.indexOf(seen[0])).join() === seen.join());
   check("M2", "a delivered order cannot be cancelled", (await http(`/api/orders/${orderId}/cancel`, eater, {})).status >= 400);
+  check("Web", "a delivered order can be rated", (await http(`/api/orders/${orderId}/rate`, eater, { stars: 5 })).body.rating === 5);
 }
 console.log(bad ? `\n${bad} failed` : "\nEverything passed");
 process.exit(bad ? 1 : 0);

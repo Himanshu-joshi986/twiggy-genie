@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "../src/lib/db";
 import { addToCart, setQuantity, viewCart } from "../src/domain/cart";
-import { cancelOrder, orderHistory, placeOrder, previewOrder, SCHEDULE, trackOrder } from "../src/domain/orders";
+import { cancelOrder, orderHistory, placeOrder, previewOrder, rateOrder, SCHEDULE, trackOrder } from "../src/domain/orders";
 import { updateProfile } from "../src/domain/users";
 import type { Dish, User } from "../src/domain/types";
 import { code, findDish, freshDb, makeUser } from "./helpers";
@@ -131,4 +131,18 @@ describe("lifecycle", () => {
     expect(await code(cancelOrder(db, stranger, id))).toBe("NOT_FOUND");
     expect((await orderHistory(db, user)).usuals[0]).toMatchObject({ dish_id: safe.id, times_ordered: 1 });
   });
+});
+
+it("takes a rating only from the owner and only after delivery, and drops a disliked dish from the usuals", async () => {
+  const user = await makeUser(db), other = await makeUser(db);
+  await addToCart(db, user, { dish_id: safe.id });
+  const id = (await placeOrder(db, user, (await previewOrder(db, user)).confirmation_id)).order!.order_id;
+  expect(await code(rateOrder(db, user, id, 5))).toBe("INVALID_INPUT");
+  const later = Date.now() + SCHEDULE.DELIVERED * 1000 + 1000;
+  expect(await code(rateOrder(db, other, id, 5, later))).toBe("NOT_FOUND");
+  for (const bad of [0, 6, 2.5, "5", null]) expect(await code(rateOrder(db, user, id, bad, later))).toBe("INVALID_INPUT");
+  expect(await rateOrder(db, user, id, 5, later)).toMatchObject({ status: "DELIVERED", rating: 5 });
+  expect((await orderHistory(db, user)).usuals).toHaveLength(1);
+  await rateOrder(db, user, id, 1, later);
+  expect((await orderHistory(db, user)).usuals).toHaveLength(0);
 });

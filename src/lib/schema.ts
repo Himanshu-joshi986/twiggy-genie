@@ -89,6 +89,7 @@ create table if not exists orders (
   delivery_address text not null,
   placed_at timestamptz not null
 );
+alter table orders add column if not exists rating integer check (rating between 1 and 5);
 create index if not exists orders_user on orders(user_id, placed_at desc);
 create table if not exists order_items (
   order_id text not null references orders(id) on delete cascade,
