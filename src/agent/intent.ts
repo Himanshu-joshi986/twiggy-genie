@@ -80,11 +80,28 @@ export const isExplicitYes = (text: string) => text.trim().length <= 60 && YES.t
 /* ---------- ask or act ---------- */
 
 export interface TurnContext { cartItems: number; hasPastTurn: boolean; justAsked: boolean; vocabulary: Set<string> }
-export type Decision = { mode: "act" } | { mode: "ask"; why: string; question: string };
+export type Decision = { mode: "act" } | { mode: "chat"; reply: string } | { mode: "ask"; why: string; question: string };
 
 const REFERS_BACK = /^(?:please\s+)?(?:make (?:it|that)|same (?:again|thing|one)|add (?:one|two|another)(?: more)?$|(?:one|two|ek|do) more|another one|double it|ek aur|do kar ?do|swap|remove it|change it)/i;
 const ORDERISH = /\b(?:some|any)thing\b|\bfood\b|\bhungry\b|\bbhook\b|\bkuch\b|\bkhana\b|\border\b|\beat\b|\bsurprise\b|\blunch\b|\bdinner\b|\bbreakfast\b|\bsnacks?\b|\bmeal\b/i;
 const NOT_A_REQUEST = /\b(?:track|where|status|cancel|usual|last time|previous|history|help|who|how|what can|kahan)\b/i;
+
+/** Small talk, matched against the whole message, so "hi, one masala dosa" is still an order. */
+const FILLER = "(?:[\\s,.!?]*(?:genie|twiggy|there|bro|bhai|yaar|dude|man|buddy|friend|ji|today|again|so much|a lot))*";
+const HELLO = "h+i+|he+y+|hello+|helo|hola|yo+|sup|namaste|namaskar|good (?:morning|afternoon|evening)|hey there";
+const HOW = "(?:what(?:'?s| is)|wh?at?s|wass?)\\s*(?:up+|going on|happening|new)|wh?[au]+s+up+|how (?:are|r) (?:you|u)(?: doing)?|how(?:'?s| is) it going|how do you do|kaise? ho|kya ha+l(?: hai| chal)?|kya chal raha(?: hai)?";
+const talk = (s: string) => new RegExp(`^(?:(?:${HELLO})${FILLER}[\\s,.!?]*)*(?:${s})${FILLER}[\\s,.!?🙂😊👋🙏]*$`, "iu");
+const SMALL_TALK: [RegExp, string][] = [
+  [talk(HOW), "All good here, and the kitchens are busy! What are you in the mood for?"],
+  [talk(HELLO), "Hi! What do you feel like eating? You can say something like \"something spicy under ₹300\"."],
+  [talk("(?:who|what) (?:are|r) (?:you|u)|what(?: all)? can (?:you|u) do|how does (?:this|it) work|help(?: me)?"), "I'm Genie. Tell me a dish, a mood, a price or a time limit, and I'll find something that is safe for your diet and allergies. I can also reorder your usual or track an order. Nothing is ordered until you say yes."],
+  [talk("thanks?|thank (?:you|u)|thx|ty|shukriya|dhanyavaa?d"), "Happy to help! Tell me whenever you're hungry."],
+  [talk("bye+|good ?night|see (?:you|ya)|gn|tata"), "Bye! Come back when you're hungry."],
+  [talk("lol+|ha(?:ha)+|he(?:he)+|nice|test(?:ing)?|hmm+"), "I'm here! Tell me a dish or a craving and I'll find it."],
+];
+
+/** Says yes to picking anything at all, as opposed to a message that simply has no food in it. */
+export const wantsAnything = (text: string) => ORDERISH.test(text) || /\b(?:whatever|you (?:choose|pick|decide)|your choice|suggest|recommend|koi bhi|best|popular)\b/i.test(text);
 
 /**
  * Ask when acting would mean guessing: the message points at something that is not there, or it asks for food
@@ -92,6 +109,9 @@ const NOT_A_REQUEST = /\b(?:track|where|status|cancel|usual|last time|previous|h
  */
 export function decide(text: string, ctx: TurnContext): Decision {
   const t = text.trim();
+  // First, so that a greeting can never reach the cart, not even as the answer to a question.
+  const chat = SMALL_TALK.find(([re]) => re.test(t));
+  if (chat) return { mode: "chat", reply: chat[1] };
   if (ctx.justAsked) return { mode: "act" };
   if (REFERS_BACK.test(t) && ctx.cartItems === 0 && !ctx.hasPastTurn)
     return { mode: "ask", why: "refers to an item, but the cart is empty and there is no earlier message", question: "Your cart is empty right now. Which dish would you like, and how many?" };

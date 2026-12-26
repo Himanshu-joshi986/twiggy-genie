@@ -19,6 +19,8 @@ export function buildPrompt(p: { user: User; cart: Cart; decision: Decision; pen
     `5. If place_order returns NEEDS_SECOND_CONFIRMATION, nothing was ordered. Give the reason and ask again.`,
     `6. Edits: "make it two" means update_cart_item with the exact quantity. To swap, add the new dish, then set the old one to 0, staying in the same restaurant (get_menu) if you can. "Less spicy" means a lower spice_level than the dish being replaced. After any edit call preview_order again.`,
     `7. "My usual" or "same as last time" means get_past_orders.`,
+    `8. A question about a dish ("is it spicy?", "any nuts?") is not an order: look it up, answer, and add nothing. The same when they ask to see options or the menu: search, name two or three, and add nothing.`,
+    `9. Two dishes in one order must come from one restaurant. If they want something else instead of what is in the cart, offer it first and change the cart only when they pick.`,
     ``,
     `RULES`,
     `- Say only what tool results say. Never invent a dish, price, time or order status.`,
@@ -34,5 +36,6 @@ export function buildPrompt(p: { user: User; cart: Cart; decision: Decision; pen
   if (p.removed.length) lines.push(`- Just removed from the cart, because of what the user now says they avoid: ${p.removed.join(", ")}. Tell them.`);
   if (p.pendingConfirmation) lines.push(`- A preview is waiting for a yes: confirmation_id ${p.pendingConfirmation}. If the user's message is a yes, call place_order with it.`);
   if (decision.mode === "ask") lines.push(``, `THIS TURN: do not guess. Reason: ${decision.why}. Ask exactly one short question, in the user's language, along these lines: "${decision.question}"`);
+  if (decision.mode === "chat") lines.push(``, `THIS TURN: the user is only chatting, not ordering. Reply warmly in one or two sentences in their language, answer what they said, and invite them to say what they feel like eating. Do not suggest that anything was searched, added or ordered. For example: "${decision.reply}"`);
   return lines.join("\n");
 }

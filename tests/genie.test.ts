@@ -51,6 +51,58 @@ describe("backup engine", () => {
     expect(after[0]).toMatchObject({ quantity: 2 });
     expect(after[0].spice_level).toBeLessThan(before.spice_level);
   });
+  it.each(["hii", "whats up", "asdf qwer", "why is the sky blue", "tell me a joke"])("leaves the cart alone when there is no food in the message: %s", async (text) => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    expect((await c.say(text)).tools).toEqual([]);
+    await c.say("masala dosa please");
+    const before = await c.cart();
+    const r = await c.say(text);
+    expect(r.tools).toEqual([]);
+    expect((await c.cart()).items).toEqual(before.items);
+  });
+  it.each(["is masala dosa spicy?", "what do you have?", "show me the menu", "i want pizza", "show me dosa options"])("answers without touching the cart: %s", async (text) => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    const r = await c.say(text);
+    expect(r.text).toContain("₹");
+    expect((await c.cart()).items).toEqual([]);
+  });
+  it("never removes a dish other than the one named", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("masala dosa please");
+    expect((await c.say("remove the gulab jamun")).text).toContain("isn't in your cart");
+    expect((await c.cart()).items).toHaveLength(1);
+    await c.say("remove it");
+    expect((await c.cart()).items).toHaveLength(0);
+  });
+  it("remembers which dish a follow-up question is about", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("is rava upma spicy?");
+    expect((await c.say("does it have nuts?")).text).toMatch(/^Rava Upma.*tree nut/);
+    expect((await c.say("how much is it?")).text).toMatch(/^Rava Upma.*₹/);
+  });
+  it("orders two dishes from one kitchen, and one more of the last", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("masala dosa and 2 idli sambar");
+    expect((await c.cart()).items.map((i) => [/dosa/i.test(i.name), i.quantity])).toEqual([[true, 1], [false, 2]]);
+    await c.say("ek aur");
+    expect((await c.cart()).items[1].quantity).toBe(3);
+  });
+  it.each(["whats up", "is it spicy?", "something else"])("does not take a yes for an old preview after: %s", async (between) => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("masala dosa please");
+    await c.say(between);
+    const r = await c.say("yes");
+    expect(await c.orders()).toHaveLength(0);
+    expect(r.tools.map((t) => t.name)).toEqual(["preview_order"]);
+    await c.say("yes");
+    expect(await c.orders()).toHaveLength(1);
+  });
+  it("still picks something when the user asks for anything", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg" }));
+    await c.say("I'm hungry");
+    await c.say("anything, you choose");
+    expect((await c.cart()).items).toHaveLength(1);
+  });
   it("does not push a cart over the limit in the same message", async () => {
     const c = new Chat(await makeUser(db, { diet: "veg" }));
     await c.say("masala dosa please");

@@ -1,19 +1,31 @@
 import type { Cart } from "../domain/cart";
+import { fixTypo } from "../domain/search";
 import type { Decision } from "./intent";
-import { isExplicitYes, readStated } from "./intent";
+import { effectiveAllergens } from "../domain/constraints";
+import { isExplicitYes, readStated, wantsAnything } from "./intent";
 import type { CallTool, ToolResult } from "./tools";
 
 /**
  * Backup engine: a small rule-based agent on the same MCP tools. It answers when no model can (every free quota
  * spent, or no key set), so the live link never goes dead. The UI labels its replies "basic mode".
  */
-interface Dish { dish_id: string; name: string; price: number; spice_level: number; eta_minutes: number; rating: number }
+export interface Dish { dish_id: string; name: string; price: number; spice_level: number; eta_minutes: number; rating: number; allergens: string[] }
 interface Found { name: string; restaurant_id: string; dishes: Dish[] }
-export interface RulesContext { text: string; cart: Cart; pendingConfirmation: string | null; decision: Decision; vocabulary: Set<string>; removed: string[]; offered: string[] }
+export interface RulesContext { text: string; cart: Cart; pendingConfirmation: string | null; decision: Decision; vocabulary: Set<string>; removed: string[]; offered: Dish[]; lastSeen?: Dish }
 
 const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 const base = (name: string) => name.replace(/ \(.*\)$/, "");
 const NOT_FOOD = /\b(?:no|without|avoid|allergic to|not?\s+any)\s+[a-z ,]+|\b[a-z]+[ -]free\b|\bjain\b|\bspicy\b/gi;
+
+/** Things people ask for that this catalogue does not sell. Naming them back is kinder than "I didn't get that". */
+const OFF_MENU = /\b(pizza|burger|pasta|sandwich|momos?|sushi|shawarma|fries|taco|cake|ice ?cream|coke|pepsi|cola|cold drink|water|juice|coffee|tea|chai|lassi|milkshake|shake|beer)s?\b/i;
+const OPTIONS = /\b(?:show|list|options?|menu|restaurants?|kya (?:hai|milega|kya)|dikhao|dikha do|what(?:'s| is)? (?:do you have|all|good|available|there)|what (?:do|can) (?:you|i) (?:have|sell|serve|get|eat|order))\b/i;
+const ELSE = /\b(?:something else|anything else|other|another option|different|kuch (?:aur|or)|aur (?:kuch|dikhao)|cheaper|sasta|less expensive|faster|quicker|jaldi)\b/i;
+const QUESTION = /\?\s*$|^(?:is|are|does|do|how|what|whats|which|why|can|kitna|kitne|kya)\b/i;
+const SPICE = ["not spicy", "very mild", "mild", "medium spicy", "spicy", "very spicy"];
+const about = (d: { name: string; price: number; spice_level: number; allergens: string[] }, eta: number) =>
+  `${d.name} is ₹${d.price}, ${SPICE[d.spice_level]}, and takes about ${eta} min. ${d.allergens.length ? `It contains ${d.allergens.join(", ").replace(/_/g, " ")}.` : "It has no listed allergens."}`;
+const listed = (found: Found[]) => found.slice(0, 3).map((r) => `${r.dishes[0].name} from ${r.name} (₹${r.dishes[0].price}, ${r.dishes[0].eta_minutes} min)`).join("; ");
 
 export const OVER_LIMIT = "Your cart is above the limit you gave me. Remove something, or tell me a new limit.";
 
@@ -33,15 +45,38 @@ function offer(r: ToolResult) {
   return alts.length ? `${why} These are safe for you: ${alts.join("; ")}. Would you like one of them?` : `${why} Could you try a different dish or a higher limit?`;
 }
 
+/** "Dosa and idli": finds one restaurant that has every dish, because an order comes from one kitchen. */
+async function addTogether(parts: { query: string; quantity: number }[], inRestaurant: string | undefined, call: CallTool): Promise<string | null> {
+  if (parts.length < 2 || parts.length > 5) return null;
+  const found: Found[][] = [];
+  for (const p of parts) found.push(((await call("search_restaurants", { query: p.query.slice(0, 120), limit: 20 })).results ?? []) as Found[]);
+  if (found.some((f) => !f.length)) return null;
+  const shared = found[0].filter((r) => found.every((f) => f.some((x) => x.restaurant_id === r.restaurant_id)));
+  const place = inRestaurant ? shared.find((r) => r.restaurant_id === inRestaurant) : shared[0];
+  if (!place) return `No single restaurant near you has all of that, and one order comes from one kitchen. Which should I start with: ${parts.map((p) => p.query).join(" or ")}?`;
+  for (const [i, f] of found.entries()) {
+    const r = await call("add_to_cart", { dish_id: f.find((x) => x.restaurant_id === place.restaurant_id)!.dishes[0].dish_id, quantity: Math.min(parts[i].quantity, 50) });
+    if (r.error) return `${r.message}`;
+  }
+  return preview(call, "Both from one kitchen:".replace("Both", parts.length === 2 ? "Both" : "All"));
+}
+
 export async function runRules(ctx: RulesContext, call: CallTool): Promise<string> {
   const { text, cart, vocabulary } = ctx;
   const t = text.toLowerCase();
   const said = readStated(text);
+  // "Is it spicy?" asks about a dish; it does not ask for a spicy one.
+  if (/^(?:is|are|how|kya|does)\b.*\b(?:spicy|teekha|tikha|mild)\b/.test(t)) said.min_spice = said.max_spice = null;
   const inCart = cart.lines.map((l) => l.dish);
   const mentioned = (s: string) => inCart.find((d) => words(base(d.name)).some((w) => w.length > 2 && words(s).includes(w)));
   const note = ctx.removed.length ? `I removed ${ctx.removed.join(", ")} because of what you avoid. ` : "";
 
+  if (ctx.decision.mode === "chat") return note + ctx.decision.reply + (inCart.length ? ` ${inCart.length === 1 ? `${inCart[0].name} is` : "Your dishes are"} still in your cart.` : "");
   if (isExplicitYes(text)) {
+    if (!ctx.pendingConfirmation && !inCart.length && ctx.offered[0]) {
+      const r = await call("add_to_cart", { dish_id: ctx.offered[0].dish_id });
+      return r.error ? `${r.message}` : preview(call, "Good choice:");
+    }
     if (!ctx.pendingConfirmation) return inCart.length ? preview(call, "Here is your cart first:") : "There is nothing to confirm yet. What would you like to eat?";
     const r = await call("place_order", { confirmation_id: ctx.pendingConfirmation });
     if (r.error) return preview(call, `${r.message}`);
@@ -53,9 +88,9 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
     const r = await call("cancel_order");
     return r.error ? `${r.message}` : "Your order is cancelled.";
   }
-  if (/\b(track|where|status|kahan)\b/.test(t)) {
+  if (/\b(track|where|status|kahan)\b/.test(t) || (!inCart.length && /\bhow (?:long|much time)\b|\bkitni der\b/.test(t))) {
     const r = await call("track_order");
-    return r.error ? `${r.message}` : `Your order from ${r.restaurant_name} is ${String(r.status).toLowerCase().replace(/_/g, " ")}.`;
+    return r.error ? `${r.message}` : `Your order from ${r.restaurant_name} is ${String(r.status).toLowerCase().replace(/_/g, " ")}. The ride and cooking take about ${r.eta_minutes} min in all.`;
   }
   if (/\b(clear|empty)\b.*\bcart\b/.test(t)) { await call("clear_cart"); return "Your cart is empty. What would you like instead?"; }
   if (/\b(usual|last time|same as before)\b/.test(t)) {
@@ -67,11 +102,11 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
   }
   if (ctx.decision.mode === "ask") return note + ctx.decision.question;
   if (/^(no|nope|nahi|not now|cancel)\b/.test(t) && words(t).length <= 3) return "Okay, nothing has been ordered. What should I change?";
-  if (/^(hi|hello|hey|namaste)\b/.test(t) && words(t).length <= 3) return "Hi! Tell me what you feel like eating, for example \"something spicy under ₹300\".";
 
   if (inCart.length) {
     if (/\b(remove|drop|hata)\b/.test(t)) {
-      const d = mentioned(t) ?? (inCart.length === 1 ? inCart[0] : undefined);
+      const d = mentioned(t) ?? (inCart.length === 1 && !words(t).some((w) => vocabulary.has(w)) ? inCart[0] : undefined);
+      if (!d && words(t).some((w) => vocabulary.has(w))) return `That isn't in your cart, so nothing changed. You have ${inCart.map((x) => x.name).join(", ")}.`;
       if (!d) return "Which dish should I remove?";
       await call("update_cart_item", { dish_id: d.id, quantity: 0 });
       return inCart.length === 1 ? "Removed. Your cart is empty now. What would you like instead?" : preview(call, `Removed ${d.name}.`);
@@ -98,17 +133,49 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
       const r = await call("update_cart_item", { dish_id: d.id, quantity: said.quantity });
       return r.error ? `${r.message}` : preview(call, "Updated.");
     }
-    if (/\b(cart|total|preview|checkout)\b/.test(t)) return preview(call);
+    if (/^(?:ek aur|(?:one|1) more|another(?: one)?|add (?:one|another)(?: more)?|same again|double it)[\s.!]*$/.test(t) || /^\d{1,2}$/.test(t)) {
+      const line = cart.lines[cart.lines.length - 1];
+      const r = await call("update_cart_item", { dish_id: line.dish.id, quantity: /^\d+$/.test(t) ? Number(t) : /double/.test(t) ? line.quantity * 2 : line.quantity + 1 });
+      return r.error ? `${r.message}` : preview(call, "Updated.");
+    }
+    if (/\b(cart|total|preview|checkout|bill)\b|\bhow (?:long|much time)\b/.test(t)) return preview(call);
+    if (ELSE.test(t)) {
+      const now = inCart[inCart.length - 1];
+      const f = await call("search_restaurants", {
+        ...(/cheap|sasta|less exp/.test(t) && { max_price: Math.max(1, now.price - 1), sort: "best" }), ...(/fast|quick|jaldi/.test(t) && { sort: "eta" }), limit: 8,
+      });
+      const others = ((f.results ?? []) as Found[]).filter((r) => base(r.dishes[0].name) !== base(now.name));
+      return others.length ? `You could have ${listed(others)}. Tap Add on one you like. ${now.name} stays in your cart until you do.` : `I couldn't find anything that fits better than ${now.name}. Want to change the price or time?`;
+    }
   }
 
   const nth = /\b(?:first|1st|pehla|that one|suggestion)\b/.test(t) ? 0 : /\b(?:second|2nd|doosra|dusra)\b/.test(t) ? 1 : /\b(?:third|3rd|teesra)\b/.test(t) ? 2 : -1;
   if (ctx.offered[nth]) {
-    const r = await call("add_to_cart", { dish_id: ctx.offered[nth], quantity: Math.min(said.quantity ?? 1, 50) });
+    const r = await call("add_to_cart", { dish_id: ctx.offered[nth].dish_id, quantity: Math.min(said.quantity ?? 1, 50) });
     return r.error ? `${r.message}` : note + (await preview(call, "Good choice:"));
   }
 
   const from = text.match(/\bfrom\s+([^,.!?]+)/i)?.[1];
-  const query = from ?? words(t.replace(NOT_FOOD, " ")).filter((w) => vocabulary.has(w) || vocabulary.has(w.replace(/s$/, ""))).join(" ");
+  const asQuery = (part: string) => words(part.toLowerCase().replace(NOT_FOOD, " ")).flatMap((w) => {
+    if (vocabulary.has(w) || vocabulary.has(w.replace(/s$/, ""))) return [w];
+    return fixTypo(w, vocabulary) ?? [];
+  }).join(" ");
+  const query = from ?? asQuery(t);
+  const hasLimit = said.max_total !== null || said.max_eta !== null || said.min_spice !== null || said.max_spice !== null || said.diet !== null || said.avoid.length > 0;
+  // An unfiltered search would "find" some dish for any message at all. Only do that when the user wants a pick.
+  const browsing = OPTIONS.test(t);
+  const missing = query ? undefined : /🍕/u.test(text) ? "pizza" : /🍔/u.test(text) ? "burger" : t.match(OFF_MENU)?.[0];
+  if (missing || (browsing && !query && !hasLimit)) {
+    const f = await call("search_restaurants", { limit: 8 });
+    return `${missing ? `There is no ${missing} on Twiggy right now, sorry.` : "Here is some of what's open near you, all safe for you."} You could have ${listed((f.results ?? []) as Found[])}.${inCart.length ? "" : " Tell me which one, or name a dish or cuisine."}`;
+  }
+  const asksAboutDish = QUESTION.test(t) && !hasLimit && !/\b(?:can|could|may) (?:i|we|you) (?:have|get|order|please)|\bget me\b/.test(t);
+  if (asksAboutDish) {
+    const line = cart.lines.find((l) => l.dish.id === mentioned(t)?.id) ?? (query ? undefined : cart.lines[cart.lines.length - 1]);
+    if (line && /\b(?:it|this|that|is|spicy|contain|have|has|nuts?|price|cost|much|kitna|kitne)\b/.test(t)) return about({ ...line.dish, allergens: effectiveAllergens(line.dish) }, cart.eta);
+    if (!line && !query && ctx.lastSeen && /\b(?:it|this|that|spicy|nuts?|price|cost|much|kitna|kitne)\b/.test(t)) return about(ctx.lastSeen, ctx.lastSeen.eta_minutes);
+  }
+  if (!query && !hasLimit && !wantsAnything(text)) return `${note}I'm best with food, and I couldn't spot a dish there. Try a dish name, a cuisine, "spicy under ₹300", or "show me options".`;
   const quantity = Math.min(said.quantity ?? 1, 50);
   const found = await call("search_restaurants", {
     ...(query && { query: query.slice(0, 120) }),
@@ -119,10 +186,16 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
   });
   if (found.error) return `${found.message}`;
   const results = found.results as Found[];
-  if (!results.length) return note + offer(found);
+  if (!results.length) {
+    const pair = await addTogether(text.split(/\s*(?:,|&|\+|\band\b|\baur\b|\bwith\b)\s*/i).map((p) => ({ query: asQuery(p), quantity: readStated(p).quantity ?? 1 })).filter((p) => p.query), cart.restaurant?.id, call);
+    return note + (pair ?? offer(found));
+  }
+  const best = results[0].dishes[0];
+  if (asksAboutDish) return `${about(best, best.eta_minutes)} That's the one from ${results[0].name}. I haven't added it.${inCart.length ? "" : " Want it?"}`;
+  if (browsing) return `You could have ${listed(results)}.${inCart.length ? "" : " Which one?"}`;
   const top = (results.find((r) => r.restaurant_id === cart.restaurant?.id) ?? results[0]).dishes[0];
   const added = await call("add_to_cart", { dish_id: top.dish_id, quantity });
-  if (added.error === "DIFFERENT_RESTAURANT") return `${top.name} is from another restaurant, and one order can only come from one. Say "clear cart" if you want to switch.`;
+  if (added.error === "DIFFERENT_RESTAURANT") return `${top.name} is not on the menu at ${cart.restaurant!.name}, and one order comes from one kitchen. To switch, tap Add on a dish below. Your cart stays as it is until then.`;
   if (added.error) return `${added.message}`;
   if (inCart.length && said.max_total !== null && Number(added.total) > said.max_total) {
     // The pick fits the limit alone, but not on top of what was already in the cart. Put the cart back.

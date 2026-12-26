@@ -7,6 +7,9 @@ import { isExplicitYes } from "./intent";
 export type ToolResult = Record<string, unknown> & { error?: string; message?: string };
 export type CallTool = (name: string, args?: Record<string, unknown>) => Promise<ToolResult>;
 
+/** previewShown: whether the last thing Genie said was a preview, so that a "yes" is an answer to it. */
+interface Turn { userText: string; startedAt: Date; previewShown?: boolean }
+
 const drop = (o: Record<string, unknown>, keys: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)));
 
 /** Search results are read by a model on a small token budget: keep what helps it choose, drop the rest. */
@@ -23,7 +26,7 @@ function slim(name: string, r: ToolResult): ToolResult {
  * transport to save a network hop. It adds one rule that only Twiggy's own chat can enforce, because only
  * here do we see the user's words: no order without a real "yes" to a preview shown in an earlier turn.
  */
-export async function connectTools(db: Db, user: User, turn: { userText: string; startedAt: Date }) {
+export async function connectTools(db: Db, user: User, turn: Turn) {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const server = createTwiggyServer(db, user);
   const client = new Client({ name: "genie", version: "1.0.0" });
@@ -47,9 +50,11 @@ export async function connectTools(db: Db, user: User, turn: { userText: string;
   return { tools, call, close: () => client.close() };
 }
 
-async function refuseWithoutConsent(db: Db, user: User, turn: { userText: string; startedAt: Date }, confirmationId: string): Promise<ToolResult | null> {
+async function refuseWithoutConsent(db: Db, user: User, turn: Turn, confirmationId: string): Promise<ToolResult | null> {
   if (!isExplicitYes(turn.userText))
     return { error: "USER_HAS_NOT_CONFIRMED", message: "Not ordered. The user's last message is not a clear yes. Show the preview and wait for them to say yes." };
+  if (turn.previewShown === false)
+    return { error: "USER_HAS_NOT_CONFIRMED", message: "Not ordered. The user's yes answers something else you said, not the preview. Show the preview and ask again." };
   const { rows } = await db.query("select 1 from confirmations where id = $1 and user_id = $2 and created_at < $3", [confirmationId, user.id, turn.startedAt]);
   if (!rows.length)
     return { error: "USER_HAS_NOT_CONFIRMED", message: "Not ordered. This preview is newer than the user's yes, so they have not agreed to it. Show it and ask again." };

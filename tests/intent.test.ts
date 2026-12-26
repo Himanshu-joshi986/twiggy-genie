@@ -33,7 +33,11 @@ describe("isExplicitYes", () => {
 describe("decide", () => {
   const ctx = { cartItems: 0, hasPastTurn: false, justAsked: false, vocabulary: buildVocabulary(["Paneer Biryani", "Chinese", "Prawn Curry", "Spice House 7"]) };
   it.each(["something nice", "make it two", "I'm hungry", "order some food", "kuch khana hai", "swap the paneer for something less spicy"])("asks: %s", (t) => expect(decide(t, ctx).mode).toBe("ask"));
-  it.each(["chinese food", "paneer biryani", "something spicy", "dinner under 350", "get me a light jain lunch", "track my order", "a dessert under 150", "hi", "my usual"])("acts: %s", (t) => expect(decide(t, ctx).mode).toBe("act"));
+  it.each(["chinese food", "paneer biryani", "something spicy", "dinner under 350", "get me a light jain lunch", "track my order", "a dessert under 150", "my usual", "hi, one paneer biryani", "help me order dinner", "yo, something spicy", "ok", "the first one"])("acts: %s", (t) => expect(decide(t, ctx).mode).toBe("act"));
+  it.each(["hi", "hii", "Hiii!", "heyy", "hello genie", "whats up", "what's up?", "whatsup", "wassup bro", "sup", "hey, how are you?", "kaise ho bhai", "kya haal hai", "thanks!", "thank you so much", "who are you?", "what can you do", "good morning", "bye", "lol"])("chats: %s", (t) => {
+    expect(decide(t, ctx).mode).toBe("chat");
+    expect(decide(t, { cartItems: 1, hasPastTurn: true, justAsked: true, vocabulary: ctx.vocabulary }).mode).toBe("chat");
+  });
   it("never asks twice in a row, and edits a cart that exists", () => {
     expect(decide("anything", { ...ctx, justAsked: true }).mode).toBe("act");
     expect(decide("make it two", { ...ctx, cartItems: 1, hasPastTurn: true }).mode).toBe("act");

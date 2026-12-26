@@ -54,6 +54,30 @@ export function resolveCuisine(raw?: string): string | undefined {
   return hit;
 }
 
+/* ---------- what the words in a query mean ---------- */
+
+interface Words { dish: Set<string>; food: Set<string>; all: Set<string> }
+let words: Promise<Words> | undefined;
+/** Words the catalogue uses. The dataset is fixed while the app runs, so this is read once. */
+const loadWords = (db: Db) => (words ??= (async () => {
+  const names = async (sql: string) => new Set((await db.query<{ n: string }>(sql)).rows.flatMap((r) => norm(r.n.replace(/\(.*?\)/g, ""))));
+  const [dish, cuisine, restaurant] = await Promise.all([names("select distinct name n from dishes"), names("select distinct cuisine n from restaurants"), names("select name n from restaurants")]);
+  const food = new Set([...dish, ...cuisine]);
+  return { dish, food, all: new Set([...food, ...restaurant, ...Object.keys(CUISINE_WORDS)]) };
+})().catch((e) => { words = undefined; throw e; }));
+
+/** True if one edit (add, drop, change, or swap two neighbours) turns a into b. */
+function oneEditApart(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const [x, y] = [a.slice(i), b.slice(i)];
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+const REAL_WORDS = new Set("friend price better great water party place there where please spice".split(" "));
+/** "chiken" is chicken. Short words and ordinary English words are left alone. */
+export const fixTypo = (t: string, food: Iterable<string>) => (t.length < 5 || REAL_WORDS.has(singular(t)) ? undefined : [...food].find((w) => w.length > 4 && oneEditApart(t, w)));
+
 interface Row { dish: Dish; restaurant: Restaurant; eta: number; travel: number; score: number; exact: boolean }
 
 export function dishView(d: Dish, c: Constraints, travel: number) {
@@ -113,7 +137,15 @@ function group(rows: Row[], user: User, c: Constraints, limit: number) {
  * empty and close options go in `alternatives` with what was relaxed, so an agent cannot pass one off as a match.
  */
 export async function searchRestaurants(db: Db, user: User, c: Constraints, input: SearchInput) {
-  const q = parseQuery(input.query);
+  const known = await loadWords(db);
+  const readAs: string[] = [];
+  const q = parseQuery(norm(input.query ?? "").map((t) => {
+    const fixed = known.all.has(t) || STOP.has(t) ? undefined : fixTypo(t, known.food);
+    if (fixed) readAs.push(`"${t}" as "${fixed}"`);
+    return fixed ?? t;
+  }).join(" "));
+  // "biryani" asks for a dish, and Rasmalai from "Biryani Express" is not one. "Biryani Express 31" names the place.
+  const namesPlace = q.tokens.some((t) => known.all.has(t) && !known.food.has(t)) || q.tokens.some((t) => /^\d+$/.test(t));
   const cuisine = resolveCuisine(input.cuisine) ?? q.cuisine;
   const minSpice = input.min_spice ?? q.minSpice;
   const maxSpice = input.max_spice ?? q.maxSpice;
@@ -121,8 +153,9 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
 
   const all: Row[] = (await cityRows(db, user.city)).map(({ dish, restaurant }) => {
     const travel = travelMinutes(restaurant, user);
-    const words = new Set([...norm(dish.name), ...norm(restaurant.name), ...norm(restaurant.cuisine)]);
-    const hits = q.tokens.filter((t) => words.has(t)).length;
+    const inDish = new Set(norm(dish.name));
+    const around = new Set([...norm(restaurant.name), ...norm(restaurant.cuisine)]);
+    const hits = q.tokens.filter((t) => inDish.has(t) || (around.has(t) && (namesPlace || !known.dish.has(t)))).length;
     return { dish, restaurant, travel, eta: dish.prep_minutes + travel, score: q.tokens.length ? hits / q.tokens.length : 1, exact: hits === q.tokens.length };
   });
 
@@ -175,11 +208,11 @@ export async function searchRestaurants(db: Db, user: User, c: Constraints, inpu
     }
   }
 
-  const note = matches.length
+  const note = (readAs.length ? `Read ${readAs.join(" and ")}. ` : "") + (matches.length
     ? "Every dish listed fits this user's diet and allergies. Prices are final: no delivery fee or tax is added."
     : blocked.length
       ? `What was asked for exists but is unsafe for this user (${reasons.join("; ")}). Say so, and offer the alternatives.`
-      : "Nothing matches exactly. Say so, and offer the alternatives as alternatives, not as a match.";
+      : "Nothing matches exactly. Say so, and offer the alternatives as alternatives, not as a match.");
   return {
     city: user.city,
     total_matches: matches.length,

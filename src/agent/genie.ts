@@ -5,7 +5,7 @@ import type { User } from "../domain/types";
 import { buildVocabulary, decide, isExplicitYes, readConversation } from "./intent";
 import { configuredModels, modelChain } from "./models";
 import { buildPrompt } from "./prompt";
-import { OVER_LIMIT, runRules } from "./rules";
+import { OVER_LIMIT, runRules, type Dish } from "./rules";
 import { connectTools, type CallTool } from "./tools";
 
 export interface GenieMeta { engine: "llm" | "rules"; model: string; input_tokens: number; output_tokens: number; ms: number }
@@ -42,13 +42,15 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
       const userText = textOf(messages.at(-1)!);
       const said = readConversation(messages.filter((m) => m.role === "user").map(textOf));
       const { removed } = await applyStatedLimits(db, user, said);
-      const [cart, vocab, pending] = await Promise.all([loadCart(db, user), loadVocabulary(db), pendingConfirmation(db, user)]);
-      const lastReply = messages.findLast((m) => m.role === "assistant");
+      // Status updates ("started cooking") are pushed in between and are not part of the conversation.
+      const lastReply = messages.findLast((m) => m.role === "assistant" && !m.id.startsWith("update-"));
+      const previewShown = showedPreview(lastReply);
+      const [cart, vocab, pending] = await Promise.all([loadCart(db, user), loadVocabulary(db), previewShown ? pendingConfirmation(db, user) : null]);
       const decision = decide(userText, {
         cartItems: cart.lines.length, hasPastTurn: !!lastReply, justAsked: !!lastReply && textOf(lastReply).includes("?"), vocabulary: vocab,
       });
 
-      const mcp = await connectTools(db, user, { userText, startedAt });
+      const mcp = await connectTools(db, user, { userText, startedAt, previewShown });
       const used: string[] = [];
       const call: CallTool = async (name, args) => {
         const r = await mcp.call(name, args);
@@ -65,7 +67,7 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
           meta.model = "rules";
           const shown = shownCall(writer, call);
           // If a model died after changing something, do not run the request a second time.
-          if (!used.some((t) => MUTATIONS.has(t))) writeText(writer, await runRules({ text: userText, cart, pendingConfirmation: pending, decision, vocabulary: vocab, removed, offered: offeredDishes(lastReply) }, shown));
+          if (!used.some((t) => MUTATIONS.has(t))) writeText(writer, await runRules({ text: userText, cart, pendingConfirmation: pending, decision, vocabulary: vocab, removed, offered: offeredDishes(lastReply), lastSeen: messages.slice(-7).map(offeredDishes).findLast((d) => d.length)?.[0] }, shown));
           else if (!used.includes("place_order")) writeText(writer, "I lost my train of thought there, but your cart is saved.");
         }
         // The cart must never change without the user seeing the new total, even if the model forgets.
@@ -119,10 +121,15 @@ async function pendingConfirmation(db: Db, user: User) {
   return rows[0]?.id ?? null;
 }
 
-/** The alternatives in the last reply, in the order they were read out, so that "the first one" means something. */
-function offeredDishes(m: GenieMessage | undefined): string[] {
-  const search = m?.parts.findLast((p) => p.type === "dynamic-tool" && p.toolName === "search_restaurants" && p.state === "output-available") as { output: { alternatives?: { dishes: { dish_id: string }[] }[] } } | undefined;
-  return search?.output.alternatives?.map((r) => r.dishes[0].dish_id) ?? [];
+const outputOf = (m: GenieMessage | undefined, tool: string) =>
+  (m?.parts.findLast((p) => p.type === "dynamic-tool" && p.toolName === tool && p.state === "output-available") as { output: Record<string, unknown> } | undefined)?.output;
+const showedPreview = (m: GenieMessage | undefined) => !!outputOf(m, "preview_order")?.confirmation_id || outputOf(m, "place_order")?.status === "NEEDS_SECOND_CONFIRMATION";
+
+/** The options in the last reply, in the order they were read out, so that "the first one" means something. */
+function offeredDishes(m: GenieMessage | undefined): Dish[] {
+  const search = outputOf(m, "search_restaurants") as { results?: { dishes: Dish[] }[]; alternatives?: { dishes: Dish[] }[] } | undefined;
+  if (outputOf(m, "add_to_cart")?.items) return []; // it already chose one
+  return (search?.results?.length ? search.results : (search?.alternatives ?? [])).map((r) => r.dishes[0]);
 }
 
 type Writer = UIMessageStreamWriter<GenieMessage>;

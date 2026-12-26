@@ -35,6 +35,23 @@ describe("search", () => {
     expect(dishes.length).toBeGreaterThan(0);
     expect(dishes.every((d) => /chicken biryani/i.test(d.name))).toBe(true);
   });
+  it("does not pass off a dish because the restaurant's name matches", async () => {
+    const { out } = await search({ city: "Bengaluru", diet: "veg" }, { query: "biryani", limit: 20 });
+    expect(out.results).toEqual([]);
+    const all = await search({ city: "Hyderabad" }, { query: "biryani", limit: 20 });
+    expect(all.dishes.length).toBeGreaterThan(0);
+    expect(all.dishes.every((d) => /biryani/i.test(d.name))).toBe(true);
+  });
+  it("still finds a restaurant by its name", async () => {
+    const { out } = await search({ city: "Bengaluru" }, { query: "Biryani Express 31" });
+    expect(out.results.map((r) => r.name)).toEqual(["Biryani Express 31"]);
+  });
+  it.each([["chiken biriyani", /chicken biryani/i], ["kadai panner", /kadai paneer/i], ["noodels", /noodles/i]])("reads a typo: %s", async (query, want) => {
+    const { out, dishes } = await search({ city: /kadai/.test(query) ? "Bengaluru" : "Mumbai" }, { query, limit: 20 });
+    expect(dishes.length).toBeGreaterThan(0);
+    expect(dishes.every((d) => want.test(d.name))).toBe(true);
+    expect(out.note).toMatch(/^Read "/);
+  });
   it("says so when a dish is not sold in the city, instead of passing off a substitute", async () => {
     const { out } = await search({ city: "Pune", diet: "veg" }, { query: "paneer biryani" });
     expect(out.results).toEqual([]);

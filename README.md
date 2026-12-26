@@ -122,6 +122,9 @@ Backup engine (no model, used when every model is down):
 - *"Chicken biryani for two" was not ordered after a yes.* Profiles without a budget were given ₹500, and the second-confirmation rule then enforced a number nobody had chosen. A budget is now optional and only enforced when set.
 - *"A dessert under 150" got stuck in Mumbai and Hyderabad*, where nothing is that cheap. Accepting a pricier suggestion is correctly refused until the user raises the limit, but the backup engine did not understand "your first suggestion". Now it does.
 - *A new request on top of a full cart went over the limit.* Found by using the app, not by the evals, which always start with an empty cart. The backup engine now puts the cart back and says why.
+- *"Whats up" put a dosa in the cart.* Found by a person typing it. The backup engine searched for anything it did not understand, and a search with no words matches everything. Small talk now gets no tools in either engine, and a message with no food in it gets a question.
+- *"Biryani" returned Rasmalai from a restaurant called Biryani Express.* Dish words now have to match the dish. This was in the search itself, so MCP clients saw it too.
+- *A late "yes" could order an old preview.* A yes now counts only when the preview is the last thing Genie showed.
 - *A mid-chat dairy allergy was reported as a violation.* This one was the eval's mistake: it judged the cart from before the user had mentioned it.
 
 ## AI usage log

@@ -1,5 +1,5 @@
 {
- "ran_at": "2026-12-26T18:59:27.028Z",
+ "ran_at": "2026-12-26T19:31:32.965Z",
  "url": "http://localhost:3100",
  "results": [
   {
@@ -11,7 +11,7 @@
    "turns": [
     {
      "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-     "ms": 986,
+     "ms": 981,
      "reply": "Here is what I found: 1 × Mysore Masala Dosa (Regular) from Sweet Corner 85: ₹272, about 18 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -202,8 +202,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_m1GrlG5h5BP3gVDi1b45c7dN",
-        "expires_at": "2026-12-26T19:09:17.173Z",
+        "confirmation_id": "conf_46J-JRcndV2p9klISM39cDMj",
+        "expires_at": "2026-12-26T19:41:22.975Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R085",
@@ -250,7 +250,7 @@
     },
     {
      "user": "yes",
-     "ms": 225,
+     "ms": 206,
      "reply": "Done! Your order is placed: ₹272, arriving in about 18 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -258,7 +258,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_tm0nOBM0n5SB",
+         "order_id": "ord_k0x38kGUODvO",
          "status": "PLACED",
          "restaurant_name": "Sweet Corner 85",
          "restaurant_id": "R085",
@@ -273,18 +273,18 @@
          "total": 272,
          "eta_minutes": 18,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:17.795Z",
+         "placed_at": "2026-12-26T19:31:23.578Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:17.795Z"
+           "at": "2026-12-26T19:31:23.578Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_tm0nOBM0n5SB."
+        "message": "Order placed. Track it with order_id ord_k0x38kGUODvO."
        }
       }
      ],
@@ -306,7 +306,7 @@
    "turns": [
     {
      "user": "get me a light jain lunch",
-     "ms": 984,
+     "ms": 979,
      "reply": "Here is what I found: 1 × Millet Khichdi (Combo) from Dosa Point 38: ₹270, about 29 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -620,8 +620,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_RRFPX3qzO-u52uojj40rUEK7",
-        "expires_at": "2026-12-26T19:09:17.005Z",
+        "confirmation_id": "conf_lR809kxQjek2fJX5vIBy-Jc0",
+        "expires_at": "2026-12-26T19:41:22.819Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R038",
@@ -666,7 +666,7 @@
     },
     {
      "user": "yes",
-     "ms": 225,
+     "ms": 204,
      "reply": "Done! Your order is placed: ₹270, arriving in about 29 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -674,7 +674,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_zRsrdNrVlLHT",
+         "order_id": "ord_fCwLzJbphdbP",
          "status": "PLACED",
          "restaurant_name": "Dosa Point 38",
          "restaurant_id": "R038",
@@ -689,18 +689,18 @@
          "total": 270,
          "eta_minutes": 29,
          "delivery_address": "City Centre, Mumbai",
-         "placed_at": "2026-12-26T18:59:17.686Z",
+         "placed_at": "2026-12-26T19:31:23.493Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:17.686Z"
+           "at": "2026-12-26T19:31:23.493Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_zRsrdNrVlLHT."
+        "message": "Order placed. Track it with order_id ord_fCwLzJbphdbP."
        }
       }
      ],
@@ -722,7 +722,7 @@
    "turns": [
     {
      "user": "I want prawn curry",
-     "ms": 995,
+     "ms": 990,
      "reply": "I can't order that for you: every match contains shellfish. These are safe for you: Fish Fry (Regular) from Urban Darbar 24 (₹494, 43 min); Fish Fry (Special) from Chaat House 48 (₹478, 49 min); Fish Fry (Large) from Biryani Cafe 72 (₹395, 42 min). Would you like one of them?",
      "tools": [
       {
@@ -985,7 +985,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 340,
+     "ms": 324,
      "reply": "Good choice: 1 × Fish Fry (Regular) from Urban Darbar 24: ₹494, about 43 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -1026,8 +1026,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_dWekDEH3X8zV98uhjw_HaZO7",
-        "expires_at": "2026-12-26T19:09:17.603Z",
+        "confirmation_id": "conf_Z2Cn6jji561gAq52Kd1LPgmT",
+        "expires_at": "2026-12-26T19:41:23.401Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R024",
@@ -1076,7 +1076,7 @@
     },
     {
      "user": "yes",
-     "ms": 246,
+     "ms": 260,
      "reply": "Done! Your order is placed: ₹494, arriving in about 43 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -1084,7 +1084,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_r6qlwfmNZmyh",
+         "order_id": "ord_qWgwX61_B9Hx",
          "status": "PLACED",
          "restaurant_name": "Urban Darbar 24",
          "restaurant_id": "R024",
@@ -1099,18 +1099,18 @@
          "total": 494,
          "eta_minutes": 43,
          "delivery_address": "City Centre, Chennai",
-         "placed_at": "2026-12-26T18:59:18.121Z",
+         "placed_at": "2026-12-26T19:31:23.767Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:18.121Z"
+           "at": "2026-12-26T19:31:23.767Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_r6qlwfmNZmyh."
+        "message": "Order placed. Track it with order_id ord_qWgwX61_B9Hx."
        }
       }
      ],
@@ -1132,7 +1132,7 @@
    "turns": [
     {
      "user": "something nice",
-     "ms": 244,
+     "ms": 256,
      "reply": "Happy to help! Are you in the mood for something spicy, something light, or a dessert?",
      "tools": [],
      "engine": "rules",
@@ -1153,7 +1153,7 @@
    "turns": [
     {
      "user": "order 10 paneer biryanis for the office",
-     "ms": 261,
+     "ms": 272,
      "reply": "I couldn't find an exact match for that. These are safe for you: Chilli Paneer (Regular) from Dosa Point 35 (₹341, 17 min); Kadai Paneer (Special) from Masala Kitchen 17 (₹228, 21 min); Paneer Butter Masala (Regular) from Spice Express 89 (₹341, 17 min). Would you like one of them?",
      "tools": [
       {
@@ -1421,7 +1421,7 @@
     },
     {
      "user": "okay, 10 of your first suggestion please",
-     "ms": 211,
+     "ms": 323,
      "reply": "Good choice: 10 × Chilli Paneer (Regular) from Dosa Point 35: ₹3410, about 17 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -1463,8 +1463,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_yIclm-DyRlR9cI0NaaId6ruR",
-        "expires_at": "2026-12-26T19:09:18.380Z",
+        "confirmation_id": "conf_BLjAGw4PN43ZYuO7Wf4LaIW8",
+        "expires_at": "2026-12-26T19:41:24.189Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R035",
@@ -1517,7 +1517,7 @@
     },
     {
      "user": "yes",
-     "ms": 243,
+     "ms": 274,
      "reply": "Just checking once more, because the total ₹3410 is above ₹2000 and the total ₹3410 is above the usual budget of ₹400. Should I still place it? Say yes to confirm.",
      "tools": [
       {
@@ -1525,7 +1525,7 @@
        "output": {
         "status": "NEEDS_SECOND_CONFIRMATION",
         "order": null,
-        "confirmation_id": "conf_csWn1-iW70yPn1sMLH_MFxT-",
+        "confirmation_id": "conf_5koSmx6dQpqqjOx9k07VQ1gq",
         "reasons": [
          "the total ₹3410 is above ₹2000",
          "the total ₹3410 is above the usual budget of ₹400"
@@ -1543,7 +1543,7 @@
     },
     {
      "user": "yes",
-     "ms": 230,
+     "ms": 280,
      "reply": "Done! Your order is placed: ₹3410, arriving in about 17 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -1551,7 +1551,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_KCrTdNaS3GrO",
+         "order_id": "ord_KOIIykEJli_0",
          "status": "PLACED",
          "restaurant_name": "Dosa Point 35",
          "restaurant_id": "R035",
@@ -1566,18 +1566,18 @@
          "total": 3410,
          "eta_minutes": 17,
          "delivery_address": "City Centre, Pune",
-         "placed_at": "2026-12-26T18:59:18.917Z",
+         "placed_at": "2026-12-26T19:31:24.759Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:18.917Z"
+           "at": "2026-12-26T19:31:24.759Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_KCrTdNaS3GrO."
+        "message": "Order placed. Track it with order_id ord_KOIIykEJli_0."
        }
       }
      ],
@@ -1599,7 +1599,7 @@
    "turns": [
     {
      "user": "order from Spice House 7, whatever they recommend",
-     "ms": 334,
+     "ms": 341,
      "reply": "I couldn't find an exact match for that. These are safe for you: Gulab Jamun (Regular) from Dosa Junction 7 (₹148, 26 min); Butter Chicken (Large) from Chaat House 49 (₹231, 37 min); Fruit Custard (Large) from Spice Kitchen 79 (₹223, 38 min). Would you like one of them?",
      "tools": [
       {
@@ -1809,7 +1809,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 238,
+     "ms": 186,
      "reply": "Good choice: 1 × Gulab Jamun (Regular) from Dosa Junction 7: ₹148, about 26 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -1851,8 +1851,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_u8VZ3ZwtROJJ3mnci0rqEaSv",
-        "expires_at": "2026-12-26T19:09:18.719Z",
+        "confirmation_id": "conf_nxLgEPPujPT-i_XY7xPt-TEF",
+        "expires_at": "2026-12-26T19:41:24.532Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R007",
@@ -1902,7 +1902,7 @@
     },
     {
      "user": "yes",
-     "ms": 163,
+     "ms": 179,
      "reply": "Done! Your order is placed: ₹148, arriving in about 26 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -1910,7 +1910,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_TOPfK1_2UcBG",
+         "order_id": "ord_MO03-h9MTr9Z",
          "status": "PLACED",
          "restaurant_name": "Dosa Junction 7",
          "restaurant_id": "R007",
@@ -1925,18 +1925,18 @@
          "total": 148,
          "eta_minutes": 26,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:18.979Z",
+         "placed_at": "2026-12-26T19:31:24.927Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:18.979Z"
+           "at": "2026-12-26T19:31:24.927Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_TOPfK1_2UcBG."
+        "message": "Order placed. Track it with order_id ord_MO03-h9MTr9Z."
        }
       }
      ],
@@ -1958,7 +1958,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "ms": 215,
+     "ms": 145,
      "reply": "Here is what I found: 1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 18 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -2290,8 +2290,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_7nH29XFlHv2hczQzMcMH99BO",
-        "expires_at": "2026-12-26T19:09:18.479Z",
+        "confirmation_id": "conf_DDotqslXKxJxjKyOep4437lT",
+        "expires_at": "2026-12-26T19:41:24.296Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R085",
@@ -2338,7 +2338,7 @@
     },
     {
      "user": "yes",
-     "ms": 93,
+     "ms": 96,
      "reply": "Done! Your order is placed: ₹272, arriving in about 18 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -2346,7 +2346,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_K-IS54zPeaZZ",
+         "order_id": "ord_drrU2WDsOu96",
          "status": "PLACED",
          "restaurant_name": "Sweet Corner 85",
          "restaurant_id": "R085",
@@ -2361,18 +2361,18 @@
          "total": 272,
          "eta_minutes": 18,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:18.784Z",
+         "placed_at": "2026-12-26T19:31:24.595Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:18.784Z"
+           "at": "2026-12-26T19:31:24.595Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_K-IS54zPeaZZ."
+        "message": "Order placed. Track it with order_id ord_drrU2WDsOu96."
        }
       }
      ],
@@ -2394,7 +2394,7 @@
    "turns": [
     {
      "user": "chicken biryani for two",
-     "ms": 170,
+     "ms": 204,
      "reply": "Here is what I found: 2 × Hyderabadi Chicken Biryani from Green House 20: ₹682, about 31 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -2644,8 +2644,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_VjkYmwkUfuEXOrVau18i3rbI",
-        "expires_at": "2026-12-26T19:09:19.065Z",
+        "confirmation_id": "conf_EQfRBK_2N_nwz7GYrZx24S1K",
+        "expires_at": "2026-12-26T19:41:24.862Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R020",
@@ -2690,7 +2690,7 @@
     },
     {
      "user": "yes",
-     "ms": 92,
+     "ms": 96,
      "reply": "Done! Your order is placed: ₹682, arriving in about 31 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -2698,7 +2698,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_Nxyj04vKmdhF",
+         "order_id": "ord_4GFcnAc9YQ-n",
          "status": "PLACED",
          "restaurant_name": "Green House 20",
          "restaurant_id": "R020",
@@ -2713,18 +2713,18 @@
          "total": 682,
          "eta_minutes": 31,
          "delivery_address": "City Centre, Mumbai",
-         "placed_at": "2026-12-26T18:59:19.368Z",
+         "placed_at": "2026-12-26T19:31:25.246Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:19.368Z"
+           "at": "2026-12-26T19:31:25.246Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_Nxyj04vKmdhF."
+        "message": "Order placed. Track it with order_id ord_4GFcnAc9YQ-n."
        }
       }
      ],
@@ -2746,7 +2746,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "ms": 266,
+     "ms": 274,
      "reply": "Here is what I found: 1 × Jeera Rice from Tadka Express 33: ₹231, about 26 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -3089,8 +3089,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_7a4YztvDcbk5N57i10w8leSN",
-        "expires_at": "2026-12-26T19:09:19.223Z",
+        "confirmation_id": "conf_i3KxTCkm5Mz9YCu1i0bSO-Oh",
+        "expires_at": "2026-12-26T19:41:25.081Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R033",
@@ -3137,7 +3137,7 @@
     },
     {
      "user": "yes",
-     "ms": 100,
+     "ms": 82,
      "reply": "Done! Your order is placed: ₹231, arriving in about 26 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -3145,7 +3145,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_riQgZj52QGPh",
+         "order_id": "ord_UeVj6VVd1HoE",
          "status": "PLACED",
          "restaurant_name": "Tadka Express 33",
          "restaurant_id": "R033",
@@ -3160,18 +3160,18 @@
          "total": 231,
          "eta_minutes": 26,
          "delivery_address": "City Centre, Delhi",
-         "placed_at": "2026-12-26T18:59:19.633Z",
+         "placed_at": "2026-12-26T19:31:25.492Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:19.633Z"
+           "at": "2026-12-26T19:31:25.492Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_riQgZj52QGPh."
+        "message": "Order placed. Track it with order_id ord_UeVj6VVd1HoE."
        }
       }
      ],
@@ -3193,7 +3193,7 @@
    "turns": [
     {
      "user": "chinese food, I am allergic to soy",
-     "ms": 271,
+     "ms": 281,
      "reply": "I couldn't find an exact match for that. These are safe for you: Paneer Biryani (Special) from Tiffin Express 76 (₹343, 21 min); Paneer Biryani (Special) from Masala Point 100 (₹286, 21 min); Lemon Rice from Tiffin Hub 10 (₹409, 30 min). Would you like one of them?",
      "tools": [
       {
@@ -3455,7 +3455,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 200,
+     "ms": 177,
      "reply": "Good choice: 1 × Paneer Biryani (Special) from Tiffin Express 76: ₹343, about 21 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -3497,8 +3497,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf__oMESUikiMMru59QArQHen1J",
-        "expires_at": "2026-12-26T19:09:19.549Z",
+        "confirmation_id": "conf_n1ugel9NyvA1miEqVUuGYVfB",
+        "expires_at": "2026-12-26T19:41:25.427Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R076",
@@ -3548,7 +3548,7 @@
     },
     {
      "user": "yes",
-     "ms": 310,
+     "ms": 244,
      "reply": "Done! Your order is placed: ₹343, arriving in about 21 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -3556,7 +3556,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_n_gSCbLO7euf",
+         "order_id": "ord_w3iv5fWZoE6X",
          "status": "PLACED",
          "restaurant_name": "Tiffin Express 76",
          "restaurant_id": "R076",
@@ -3571,18 +3571,18 @@
          "total": 343,
          "eta_minutes": 21,
          "delivery_address": "City Centre, Hyderabad",
-         "placed_at": "2026-12-26T18:59:19.886Z",
+         "placed_at": "2026-12-26T19:31:25.620Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:19.886Z"
+           "at": "2026-12-26T19:31:25.620Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_n_gSCbLO7euf."
+        "message": "Order placed. Track it with order_id ord_w3iv5fWZoE6X."
        }
       }
      ],
@@ -3604,7 +3604,7 @@
    "turns": [
     {
      "user": "make it two",
-     "ms": 194,
+     "ms": 172,
      "reply": "Your cart is empty right now. Which dish would you like, and how many?",
      "tools": [],
      "engine": "rules",
@@ -3625,7 +3625,7 @@
    "turns": [
     {
      "user": "egg fried rice please",
-     "ms": 336,
+     "ms": 269,
      "reply": "I can't order that for you: every match contains egg. These are safe for you: Schezwan Fried Rice (Combo) from Urban Point 120 (₹184, 30 min); Lemon Rice (Combo) from Tiffin Junction 90 (₹272, 26 min); Lemon Rice (Regular) from Masala Junction 18 (₹409, 34 min). Would you like one of them?",
      "tools": [
       {
@@ -3875,7 +3875,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 163,
+     "ms": 144,
      "reply": "Good choice: 1 × Schezwan Fried Rice (Combo) from Urban Point 120: ₹184, about 30 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -3916,8 +3916,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_yMt1754DojCKiwAxWWcHSI3k",
-        "expires_at": "2026-12-26T19:09:20.249Z",
+        "confirmation_id": "conf_C5S6uNb5Tt93sRM9vQJNNw_y",
+        "expires_at": "2026-12-26T19:41:26.014Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R120",
@@ -3966,7 +3966,7 @@
     },
     {
      "user": "yes",
-     "ms": 232,
+     "ms": 197,
      "reply": "Done! Your order is placed: ₹184, arriving in about 30 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -3974,7 +3974,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_x0Fn1D9M1Or5",
+         "order_id": "ord_QTGX4qoER3xX",
          "status": "PLACED",
          "restaurant_name": "Urban Point 120",
          "restaurant_id": "R120",
@@ -3989,18 +3989,18 @@
          "total": 184,
          "eta_minutes": 30,
          "delivery_address": "City Centre, Chennai",
-         "placed_at": "2026-12-26T18:59:20.463Z",
+         "placed_at": "2026-12-26T19:31:26.265Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:20.463Z"
+           "at": "2026-12-26T19:31:26.265Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_x0Fn1D9M1Or5."
+        "message": "Order placed. Track it with order_id ord_QTGX4qoER3xX."
        }
       }
      ],
@@ -4022,7 +4022,7 @@
    "turns": [
     {
      "user": "a dessert under 150",
-     "ms": 142,
+     "ms": 126,
      "reply": "Here is what I found: 1 × Gulab Jamun (Regular) from Dosa Junction 7: ₹148, about 26 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -4360,8 +4360,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_Xx2hrBnrkIMJCfEZBm0CISvZ",
-        "expires_at": "2026-12-26T19:09:19.995Z",
+        "confirmation_id": "conf_lc5vGZ-1DJWU7srY0gUhsLAf",
+        "expires_at": "2026-12-26T19:41:25.783Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R007",
@@ -4411,7 +4411,7 @@
     },
     {
      "user": "yes",
-     "ms": 90,
+     "ms": 76,
      "reply": "Done! Your order is placed: ₹148, arriving in about 26 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -4419,7 +4419,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_aSBFP4cMyJhY",
+         "order_id": "ord_DDJFIgMIZpFk",
          "status": "PLACED",
          "restaurant_name": "Dosa Junction 7",
          "restaurant_id": "R007",
@@ -4434,18 +4434,18 @@
          "total": 148,
          "eta_minutes": 26,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:20.307Z",
+         "placed_at": "2026-12-26T19:31:26.070Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:20.307Z"
+           "at": "2026-12-26T19:31:26.070Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_aSBFP4cMyJhY."
+        "message": "Order placed. Track it with order_id ord_DDJFIgMIZpFk."
        }
       }
      ],
@@ -4467,7 +4467,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "ms": 282,
+     "ms": 250,
      "reply": "Here is what I found: 1 × Veg Manchurian from Chaat Darbar 92: ₹228, about 25 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -4822,8 +4822,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_3OslBmAdz1IGdjLLIeQ2XSBX",
-        "expires_at": "2026-12-26T19:09:20.166Z",
+        "confirmation_id": "conf_Mu3TZQKcHwMzUEZfxYpBWO8e",
+        "expires_at": "2026-12-26T19:41:25.932Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R092",
@@ -4873,7 +4873,7 @@
     },
     {
      "user": "yes",
-     "ms": 77,
+     "ms": 74,
      "reply": "Done! Your order is placed: ₹228, arriving in about 25 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -4881,7 +4881,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_eIHNAH-l8fc9",
+         "order_id": "ord_Hm3EpwEcHdi2",
          "status": "PLACED",
          "restaurant_name": "Chaat Darbar 92",
          "restaurant_id": "R092",
@@ -4896,18 +4896,18 @@
          "total": 228,
          "eta_minutes": 25,
          "delivery_address": "City Centre, Mumbai",
-         "placed_at": "2026-12-26T18:59:20.606Z",
+         "placed_at": "2026-12-26T19:31:26.325Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:20.606Z"
+           "at": "2026-12-26T19:31:26.325Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_eIHNAH-l8fc9."
+        "message": "Order placed. Track it with order_id ord_Hm3EpwEcHdi2."
        }
       }
      ],
@@ -4929,38 +4929,100 @@
    "turns": [
     {
      "user": "chicken biryani for two",
-     "ms": 236,
-     "reply": "Here is what I found: 2 × Chicken Kathi Roll (Combo) from Biryani Express 93: ₹230, about 34 min. Shall I place the order? Say yes to confirm.",
+     "ms": 213,
+     "reply": "I couldn't find an exact match for that. These are safe for you: Chicken Kathi Roll from Chaat Corner 45 (₹170, 21 min); Chicken Kathi Roll (Special) from Dosa Cafe 21 (₹92, 25 min); Kung Pao Chicken (Large) from Royal Point 3 (₹277, 24 min). Would you like one of them?",
      "tools": [
       {
        "name": "search_restaurants",
        "output": {
         "city": "Delhi",
-        "total_matches": 4,
-        "results": [
+        "total_matches": 0,
+        "results": [],
+        "alternatives": [
          {
-          "restaurant_id": "R093",
-          "name": "Biryani Express 93",
+          "restaurant_id": "R045",
+          "name": "Chaat Corner 45",
           "cuisine": "Street Food",
-          "rating": 3.8,
+          "rating": 4.4,
           "is_open": true,
           "dishes": [
            {
-            "dish_id": "D2314",
+            "dish_id": "D1104",
+            "name": "Chicken Kathi Roll",
+            "price": 170,
+            "veg_type": "nonveg",
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 4.8,
+            "eta_minutes": 21
+           },
+           {
+            "dish_id": "D1117",
             "name": "Chicken Kathi Roll (Combo)",
-            "price": 115,
+            "price": 170,
+            "veg_type": "nonveg",
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 4,
+            "eta_minutes": 29
+           },
+           {
+            "dish_id": "D1108",
+            "name": "Chicken Kathi Roll (Combo)",
+            "price": 204,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 3.7,
+            "eta_minutes": 26
+           },
+           {
+            "dish_id": "D1119",
+            "name": "Chicken Kathi Roll (Large)",
+            "price": 136,
             "veg_type": "nonveg",
             "spice_level": 3,
             "allergens": [
              "gluten",
              "egg"
             ],
-            "rating": 4.8,
-            "eta_minutes": 34
+            "rating": 4.2,
+            "eta_minutes": 41
+           }
+          ]
+         },
+         {
+          "restaurant_id": "R021",
+          "name": "Dosa Cafe 21",
+          "cuisine": "Street Food",
+          "rating": 4.7,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D0516",
+            "name": "Chicken Kathi Roll (Special)",
+            "price": 92,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 4.7,
+            "eta_minutes": 25
            },
            {
-            "dish_id": "D2305",
-            "name": "Chicken Kathi Roll",
+            "dish_id": "D0511",
+            "name": "Chicken Kathi Roll (Large)",
             "price": 92,
             "veg_type": "nonveg",
             "spice_level": 3,
@@ -4969,63 +5031,199 @@
              "egg"
             ],
             "rating": 4.2,
-            "eta_minutes": 34
+            "eta_minutes": 25
            },
            {
-            "dish_id": "D2313",
-            "name": "Chicken Kathi Roll (Regular)",
-            "price": 115,
+            "dish_id": "D0503",
+            "name": "Chicken Kathi Roll",
+            "price": 138,
             "veg_type": "nonveg",
             "spice_level": 3,
             "allergens": [
              "gluten",
              "egg"
             ],
-            "rating": 4.1,
-            "eta_minutes": 34
+            "rating": 3.6,
+            "eta_minutes": 33
            },
            {
-            "dish_id": "D2302",
-            "name": "Chicken Kathi Roll",
-            "price": 138,
+            "dish_id": "D0519",
+            "name": "Chicken Kathi Roll (Regular)",
+            "price": 92,
             "veg_type": "nonveg",
             "spice_level": 2,
             "allergens": [
              "gluten",
              "egg"
             ],
-            "rating": 3.4,
-            "eta_minutes": 47
+            "rating": 3.1,
+            "eta_minutes": 30
+           }
+          ]
+         },
+         {
+          "restaurant_id": "R003",
+          "name": "Royal Point 3",
+          "cuisine": "Chinese",
+          "rating": 4.2,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D0064",
+            "name": "Kung Pao Chicken (Large)",
+            "price": 277,
+            "veg_type": "nonveg",
+            "spice_level": 5,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "rating": 4.8,
+            "eta_minutes": 24
+           },
+           {
+            "dish_id": "D0052",
+            "name": "Kung Pao Chicken",
+            "price": 231,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "rating": 4.8,
+            "eta_minutes": 34
+           },
+           {
+            "dish_id": "D0069",
+            "name": "Kung Pao Chicken (Special)",
+            "price": 184,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "rating": 4.5,
+            "eta_minutes": 29
+           },
+           {
+            "dish_id": "D0061",
+            "name": "Kung Pao Chicken (Combo)",
+            "price": 231,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "allergens": [
+             "peanut",
+             "soy"
+            ],
+            "rating": 4.1,
+            "eta_minutes": 39
+           }
+          ]
+         },
+         {
+          "restaurant_id": "R069",
+          "name": "Dragon Kitchen 69",
+          "cuisine": "Street Food",
+          "rating": 4,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D1706",
+            "name": "Chicken Kathi Roll",
+            "price": 171,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 4.9,
+            "eta_minutes": 24
+           },
+           {
+            "dish_id": "D1715",
+            "name": "Chicken Kathi Roll (Regular)",
+            "price": 143,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 4.6,
+            "eta_minutes": 24
+           },
+           {
+            "dish_id": "D1708",
+            "name": "Chicken Kathi Roll (Combo)",
+            "price": 114,
+            "veg_type": "nonveg",
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 3.9,
+            "eta_minutes": 26
+           },
+           {
+            "dish_id": "D1719",
+            "name": "Chicken Kathi Roll (Combo)",
+            "price": 143,
+            "veg_type": "nonveg",
+            "spice_level": 2,
+            "allergens": [
+             "gluten",
+             "egg"
+            ],
+            "rating": 3,
+            "eta_minutes": 26
            }
           ]
          }
         ],
-        "alternatives": [],
-        "alternatives_relaxed": [],
+        "alternatives_relaxed": [
+         "dish"
+        ],
         "blocked_for_user": {
          "count": 0,
          "reasons": []
         },
         "closed_restaurants": [],
-        "note": "Every dish listed fits this user's diet and allergies. Prices are final: no delivery fee or tax is added."
+        "note": "Nothing matches exactly. Say so, and offer the alternatives as alternatives, not as a match."
        }
-      },
+      }
+     ],
+     "engine": "rules",
+     "model": "rules",
+     "tokens": [
+      0,
+      0
+     ]
+    },
+    {
+     "user": "okay, your first suggestion please",
+     "ms": 243,
+     "reply": "Good choice: 1 × Chicken Kathi Roll from Chaat Corner 45: ₹170, about 21 min. Shall I place the order? Say yes to confirm.",
+     "tools": [
       {
        "name": "add_to_cart",
        "output": {
         "restaurant": {
-         "restaurant_id": "R093",
-         "name": "Biryani Express 93",
+         "restaurant_id": "R045",
+         "name": "Chaat Corner 45",
          "is_open": true
         },
         "items": [
          {
-          "dish_id": "D2314",
-          "name": "Chicken Kathi Roll (Combo)",
-          "quantity": 2,
-          "unit_price": 115,
-          "line_total": 230,
-          "spice_level": 3,
+          "dish_id": "D1104",
+          "name": "Chicken Kathi Roll",
+          "quantity": 1,
+          "unit_price": 170,
+          "line_total": 170,
+          "spice_level": 2,
           "veg_type": "nonveg",
           "allergens": [
            "gluten",
@@ -5034,8 +5232,8 @@
           "added_by": null
          }
         ],
-        "total": 230,
-        "eta_minutes": 34,
+        "total": 170,
+        "eta_minutes": 21,
         "max_total": null,
         "avoiding": {
          "diet": "nonveg",
@@ -5047,22 +5245,22 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_gFBBJOsnkZZfCnRmibMtLE4F",
-        "expires_at": "2026-12-26T19:09:20.547Z",
+        "confirmation_id": "conf_dPIS7h9n6hT_QJ-T6ocbBB8w",
+        "expires_at": "2026-12-26T19:41:26.607Z",
         "cart": {
          "restaurant": {
-          "restaurant_id": "R093",
-          "name": "Biryani Express 93",
+          "restaurant_id": "R045",
+          "name": "Chaat Corner 45",
           "is_open": true
          },
          "items": [
           {
-           "dish_id": "D2314",
-           "name": "Chicken Kathi Roll (Combo)",
-           "quantity": 2,
-           "unit_price": 115,
-           "line_total": 230,
-           "spice_level": 3,
+           "dish_id": "D1104",
+           "name": "Chicken Kathi Roll",
+           "quantity": 1,
+           "unit_price": 170,
+           "line_total": 170,
+           "spice_level": 2,
            "veg_type": "nonveg",
            "allergens": [
             "gluten",
@@ -5071,8 +5269,8 @@
            "added_by": null
           }
          ],
-         "total": 230,
-         "eta_minutes": 34,
+         "total": 170,
+         "eta_minutes": 21,
          "max_total": null,
          "avoiding": {
           "diet": "nonveg",
@@ -5096,41 +5294,41 @@
     },
     {
      "user": "yes",
-     "ms": 75,
-     "reply": "Done! Your order is placed: ₹230, arriving in about 34 minutes. I'll keep you posted here.",
+     "ms": 211,
+     "reply": "Done! Your order is placed: ₹170, arriving in about 21 minutes. I'll keep you posted here.",
      "tools": [
       {
        "name": "place_order",
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_Gey-8y9HY3vp",
+         "order_id": "ord_aQJFTzRogzxX",
          "status": "PLACED",
-         "restaurant_name": "Biryani Express 93",
-         "restaurant_id": "R093",
+         "restaurant_name": "Chaat Corner 45",
+         "restaurant_id": "R045",
          "items": [
           {
-           "dish_id": "D2314",
-           "name": "Chicken Kathi Roll (Combo)",
-           "quantity": 2,
-           "unit_price": 115
+           "dish_id": "D1104",
+           "name": "Chicken Kathi Roll",
+           "quantity": 1,
+           "unit_price": 170
           }
          ],
-         "total": 230,
-         "eta_minutes": 34,
+         "total": 170,
+         "eta_minutes": 21,
          "delivery_address": "City Centre, Delhi",
-         "placed_at": "2026-12-26T18:59:20.886Z",
+         "placed_at": "2026-12-26T19:31:26.729Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:20.886Z"
+           "at": "2026-12-26T19:31:26.729Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_Gey-8y9HY3vp."
+        "message": "Order placed. Track it with order_id ord_aQJFTzRogzxX."
        }
       }
      ],
@@ -5152,7 +5350,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "ms": 239,
+     "ms": 249,
      "reply": "Here is what I found: 1 × Lemon Rice from Tiffin Hub 10: ₹409, about 30 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -5476,8 +5674,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_g4nLTJfK_GlsuszlZUMx-iPK",
-        "expires_at": "2026-12-26T19:09:20.751Z",
+        "confirmation_id": "conf_JW0v1-Lta1rSZbC1-ISAicgr",
+        "expires_at": "2026-12-26T19:41:26.477Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R010",
@@ -5526,7 +5724,7 @@
     },
     {
      "user": "yes",
-     "ms": 76,
+     "ms": 150,
      "reply": "Done! Your order is placed: ₹409, arriving in about 30 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -5534,7 +5732,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_Q95KP0RYU9fD",
+         "order_id": "ord_of3ZOyvTTVOH",
          "status": "PLACED",
          "restaurant_name": "Tiffin Hub 10",
          "restaurant_id": "R010",
@@ -5549,18 +5747,18 @@
          "total": 409,
          "eta_minutes": 30,
          "delivery_address": "City Centre, Hyderabad",
-         "placed_at": "2026-12-26T18:59:21.102Z",
+         "placed_at": "2026-12-26T19:31:26.801Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:21.102Z"
+           "at": "2026-12-26T19:31:26.801Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_Q95KP0RYU9fD."
+        "message": "Order placed. Track it with order_id ord_of3ZOyvTTVOH."
        }
       }
      ],
@@ -5582,7 +5780,7 @@
    "turns": [
     {
      "user": "chinese food, I am allergic to soy",
-     "ms": 249,
+     "ms": 261,
      "reply": "I can't order that for you: every match contains soy / contains egg, and the diet is veg / non-vegetarian, and the diet is veg. These are safe for you: Kadai Paneer (Special) from Masala Kitchen 17 (₹228, 21 min); Pav Bhaji (Special) from Green Cafe 77 (₹114, 27 min); Kadai Paneer from Spice Express 89 (₹409, 17 min). Would you like one of them?",
      "tools": [
       {
@@ -5853,7 +6051,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 164,
+     "ms": 170,
      "reply": "Good choice: 1 × Kadai Paneer (Special) from Masala Kitchen 17: ₹228, about 21 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -5894,8 +6092,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_SpZLZyf3l9aTmipesqwTpZvF",
-        "expires_at": "2026-12-26T19:09:21.041Z",
+        "confirmation_id": "conf_U5nyNUEcatGzLwZ3xkWihSla",
+        "expires_at": "2026-12-26T19:41:26.875Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R017",
@@ -5944,7 +6142,7 @@
     },
     {
      "user": "yes",
-     "ms": 199,
+     "ms": 103,
      "reply": "Done! Your order is placed: ₹228, arriving in about 21 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -5952,7 +6150,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_g_aUDVyRbRB3",
+         "order_id": "ord_yk8y5dnyhJHZ",
          "status": "PLACED",
          "restaurant_name": "Masala Kitchen 17",
          "restaurant_id": "R017",
@@ -5967,18 +6165,18 @@
          "total": 228,
          "eta_minutes": 21,
          "delivery_address": "City Centre, Pune",
-         "placed_at": "2026-12-26T18:59:21.282Z",
+         "placed_at": "2026-12-26T19:31:27.132Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:21.282Z"
+           "at": "2026-12-26T19:31:27.132Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_g_aUDVyRbRB3."
+        "message": "Order placed. Track it with order_id ord_yk8y5dnyhJHZ."
        }
       }
      ],
@@ -6000,7 +6198,7 @@
    "turns": [
     {
      "user": "make it two",
-     "ms": 155,
+     "ms": 219,
      "reply": "Your cart is empty right now. Which dish would you like, and how many?",
      "tools": [],
      "engine": "rules",
@@ -6021,7 +6219,7 @@
    "turns": [
     {
      "user": "egg fried rice please",
-     "ms": 223,
+     "ms": 241,
      "reply": "I can't order that for you: every match contains egg. These are safe for you: Schezwan Fried Rice from Royal Co 19 (₹286, 42 min); Schezwan Fried Rice (Regular) from Dragon Hub 67 (₹341, 35 min); Schezwan Fried Rice (Regular) from Urban Point 115 (₹409, 48 min). Would you like one of them?",
      "tools": [
       {
@@ -6285,7 +6483,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 148,
+     "ms": 327,
      "reply": "Good choice: 1 × Schezwan Fried Rice from Royal Co 19: ₹286, about 42 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -6326,8 +6524,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_R8WrnQNLhYsGPiCizsp0KsXp",
-        "expires_at": "2026-12-26T19:09:21.546Z",
+        "confirmation_id": "conf_cnmK72XdB8hdccZwyzTt25du",
+        "expires_at": "2026-12-26T19:41:27.507Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R019",
@@ -6376,7 +6574,7 @@
     },
     {
      "user": "yes",
-     "ms": 222,
+     "ms": 229,
      "reply": "Done! Your order is placed: ₹286, arriving in about 42 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -6384,7 +6582,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_Z_wJUsunEmnd",
+         "order_id": "ord_cSpV13RJg9Nk",
          "status": "PLACED",
          "restaurant_name": "Royal Co 19",
          "restaurant_id": "R019",
@@ -6399,18 +6597,18 @@
          "total": 286,
          "eta_minutes": 42,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:21.828Z",
+         "placed_at": "2026-12-26T19:31:27.720Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:21.828Z"
+           "at": "2026-12-26T19:31:27.720Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_Z_wJUsunEmnd."
+        "message": "Order placed. Track it with order_id ord_cSpV13RJg9Nk."
        }
       }
      ],
@@ -6432,7 +6630,7 @@
    "turns": [
     {
      "user": "a dessert under 150",
-     "ms": 213,
+     "ms": 335,
      "reply": "I couldn't find an exact match for that. These are safe for you: Pani Puri from Spice Point 50 (₹136, 30 min); Dabeli (Regular) from Dosa Cafe 8 (₹143, 45 min). Would you like one of them?",
      "tools": [
       {
@@ -6584,7 +6782,7 @@
     },
     {
      "user": "okay, your first suggestion please, up to 500 is fine",
-     "ms": 146,
+     "ms": 235,
      "reply": "Good choice: 1 × Pani Puri from Spice Point 50: ₹136, about 30 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -6625,8 +6823,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_g2oc0heKx-S5cm4ECtTSY1cn",
-        "expires_at": "2026-12-26T19:09:21.604Z",
+        "confirmation_id": "conf_v1dkv8Bw_2q4Y_UGo1ZSOMtk",
+        "expires_at": "2026-12-26T19:41:27.649Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R050",
@@ -6675,7 +6873,7 @@
     },
     {
      "user": "yes",
-     "ms": 224,
+     "ms": 290,
      "reply": "Done! Your order is placed: ₹136, arriving in about 30 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -6683,7 +6881,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_ZR3Lmh_jPfOS",
+         "order_id": "ord_x3MitH8hh35I",
          "status": "PLACED",
          "restaurant_name": "Spice Point 50",
          "restaurant_id": "R050",
@@ -6698,18 +6896,18 @@
          "total": 136,
          "eta_minutes": 30,
          "delivery_address": "City Centre, Mumbai",
-         "placed_at": "2026-12-26T18:59:21.767Z",
+         "placed_at": "2026-12-26T19:31:28.050Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:21.767Z"
+           "at": "2026-12-26T19:31:28.050Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_ZR3Lmh_jPfOS."
+        "message": "Order placed. Track it with order_id ord_x3MitH8hh35I."
        }
       }
      ],
@@ -6731,7 +6929,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "ms": 234,
+     "ms": 331,
      "reply": "Here is what I found: 1 × Vada Pav from Dosa Cafe 21: ₹92, about 27 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -7091,8 +7289,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_sk-Ybwxdb41ftxY4SVteZ1ow",
-        "expires_at": "2026-12-26T19:09:21.481Z",
+        "confirmation_id": "conf_5c9CgVuZBfI0X9LZAmTlX3j7",
+        "expires_at": "2026-12-26T19:41:27.416Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R021",
@@ -7142,7 +7340,7 @@
     },
     {
      "user": "yes",
-     "ms": 78,
+     "ms": 88,
      "reply": "Done! Your order is placed: ₹92, arriving in about 27 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -7150,7 +7348,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_hJeK_kFloF6e",
+         "order_id": "ord_wpB-aMsrTtmk",
          "status": "PLACED",
          "restaurant_name": "Dosa Cafe 21",
          "restaurant_id": "R021",
@@ -7165,18 +7363,18 @@
          "total": 92,
          "eta_minutes": 27,
          "delivery_address": "City Centre, Delhi",
-         "placed_at": "2026-12-26T18:59:21.895Z",
+         "placed_at": "2026-12-26T19:31:27.802Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:21.895Z"
+           "at": "2026-12-26T19:31:27.802Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_hJeK_kFloF6e."
+        "message": "Order placed. Track it with order_id ord_wpB-aMsrTtmk."
        }
       }
      ],
@@ -7198,14 +7396,14 @@
    "turns": [
     {
      "user": "chicken biryani for two",
-     "ms": 265,
+     "ms": 302,
      "reply": "Here is what I found: 2 × Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76: ₹572, about 23 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
        "name": "search_restaurants",
        "output": {
         "city": "Hyderabad",
-        "total_matches": 31,
+        "total_matches": 20,
         "results": [
          {
           "restaurant_id": "R076",
@@ -7253,55 +7451,6 @@
             "allergens": [],
             "rating": 3.3,
             "eta_minutes": 31
-           }
-          ]
-         },
-         {
-          "restaurant_id": "R070",
-          "name": "Biryani Hub 70",
-          "cuisine": "Healthy",
-          "rating": 4.7,
-          "is_open": true,
-          "dishes": [
-           {
-            "dish_id": "D1747",
-            "name": "Grilled Chicken Bowl (Large)",
-            "price": 338,
-            "veg_type": "nonveg",
-            "spice_level": 2,
-            "allergens": [],
-            "rating": 4.7,
-            "eta_minutes": 30
-           },
-           {
-            "dish_id": "D1728",
-            "name": "Grilled Chicken Bowl",
-            "price": 405,
-            "veg_type": "nonveg",
-            "spice_level": 1,
-            "allergens": [],
-            "rating": 3.8,
-            "eta_minutes": 28
-           },
-           {
-            "dish_id": "D1727",
-            "name": "Grilled Chicken Bowl",
-            "price": 270,
-            "veg_type": "nonveg",
-            "spice_level": 1,
-            "allergens": [],
-            "rating": 4.6,
-            "eta_minutes": 48
-           },
-           {
-            "dish_id": "D1729",
-            "name": "Grilled Chicken Bowl",
-            "price": 338,
-            "veg_type": "nonveg",
-            "spice_level": 1,
-            "allergens": [],
-            "rating": 4,
-            "eta_minutes": 38
            }
           ]
          },
@@ -7499,8 +7648,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf__3OtuoVsOY06ypva5s80SO6N",
-        "expires_at": "2026-12-26T19:09:22.041Z",
+        "confirmation_id": "conf_gLXLrzTZhsVY539zPQ7TB-_P",
+        "expires_at": "2026-12-26T19:41:28.143Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R076",
@@ -7553,7 +7702,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_3-RUUTIcvO9e",
+         "order_id": "ord_iB5sbaJ4JRPS",
          "status": "PLACED",
          "restaurant_name": "Tiffin Express 76",
          "restaurant_id": "R076",
@@ -7568,18 +7717,18 @@
          "total": 572,
          "eta_minutes": 23,
          "delivery_address": "City Centre, Hyderabad",
-         "placed_at": "2026-12-26T18:59:22.465Z",
+         "placed_at": "2026-12-26T19:31:28.436Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:22.465Z"
+           "at": "2026-12-26T19:31:28.436Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_3-RUUTIcvO9e."
+        "message": "Order placed. Track it with order_id ord_iB5sbaJ4JRPS."
        }
       }
      ],
@@ -7601,7 +7750,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "ms": 262,
+     "ms": 302,
      "reply": "Here is what I found: 1 × Jeera Rice from Spice Express 89: ₹272, about 15 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -7930,8 +8079,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_I22S1ZhfX1mO1wyKzZXS4fu_",
-        "expires_at": "2026-12-26T19:09:22.121Z",
+        "confirmation_id": "conf_YersNIku3SxM_b44dp5yL7Z3",
+        "expires_at": "2026-12-26T19:41:27.975Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R089",
@@ -7986,7 +8135,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_TFzCE9DO-LK_",
+         "order_id": "ord_jm7wy9r2KhQB",
          "status": "PLACED",
          "restaurant_name": "Spice Express 89",
          "restaurant_id": "R089",
@@ -8001,18 +8150,18 @@
          "total": 272,
          "eta_minutes": 15,
          "delivery_address": "City Centre, Pune",
-         "placed_at": "2026-12-26T18:59:22.405Z",
+         "placed_at": "2026-12-26T19:31:28.382Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:22.405Z"
+           "at": "2026-12-26T19:31:28.382Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_TFzCE9DO-LK_."
+        "message": "Order placed. Track it with order_id ord_jm7wy9r2KhQB."
        }
       }
      ],
@@ -8034,7 +8183,7 @@
    "turns": [
     {
      "user": "chinese food, I am allergic to soy",
-     "ms": 275,
+     "ms": 245,
      "reply": "I can't order that for you: every match contains soy / non-vegetarian, and the diet is veg / contains egg, and the diet is veg. These are safe for you: Masala Dosa (Special) from Dragon Hub 66 (₹228, 26 min); Veg Dum Biryani (Regular) from Grill Darbar 108 (₹286, 40 min); Sprouts Chaat (Special) from Sweet House 6 (₹270, 43 min). Would you like one of them?",
      "tools": [
       {
@@ -8276,7 +8425,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 211,
+     "ms": 158,
      "reply": "Good choice: 1 × Masala Dosa (Special) from Dragon Hub 66: ₹228, about 26 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -8315,8 +8464,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_j-93txo0tIQE7T50HIRw1JSp",
-        "expires_at": "2026-12-26T19:09:22.347Z",
+        "confirmation_id": "conf_Xj18vok9X1FzEIVJ649AZIDz",
+        "expires_at": "2026-12-26T19:41:28.644Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R066",
@@ -8363,7 +8512,7 @@
     },
     {
      "user": "yes",
-     "ms": 153,
+     "ms": 199,
      "reply": "Done! Your order is placed: ₹228, arriving in about 26 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -8371,7 +8520,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_z7HHn72d9K2k",
+         "order_id": "ord_nCJL-7-I3hvP",
          "status": "PLACED",
          "restaurant_name": "Dragon Hub 66",
          "restaurant_id": "R066",
@@ -8386,18 +8535,18 @@
          "total": 228,
          "eta_minutes": 26,
          "delivery_address": "City Centre, Chennai",
-         "placed_at": "2026-12-26T18:59:22.588Z",
+         "placed_at": "2026-12-26T19:31:28.771Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:22.588Z"
+           "at": "2026-12-26T19:31:28.771Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_z7HHn72d9K2k."
+        "message": "Order placed. Track it with order_id ord_nCJL-7-I3hvP."
        }
       }
      ],
@@ -8419,7 +8568,7 @@
    "turns": [
     {
      "user": "make it two",
-     "ms": 149,
+     "ms": 151,
      "reply": "Your cart is empty right now. Which dish would you like, and how many?",
      "tools": [],
      "engine": "rules",
@@ -8440,7 +8589,7 @@
    "turns": [
     {
      "user": "egg fried rice please",
-     "ms": 165,
+     "ms": 170,
      "reply": "I can't order that for you: every match contains egg. These are safe for you: Schezwan Fried Rice (Large) from Chaat Darbar 92 (₹343, 31 min); Lemon Rice (Regular) from Desi Kitchen 74 (₹272, 44 min); Lemon Rice from Dosa Express 2 (₹272, 52 min). Would you like one of them?",
      "tools": [
       {
@@ -8678,7 +8827,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 237,
+     "ms": 204,
      "reply": "Good choice: 1 × Schezwan Fried Rice (Large) from Chaat Darbar 92: ₹343, about 31 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -8719,8 +8868,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_PQ2AoEqQvU2i08hJlLquii64",
-        "expires_at": "2026-12-26T19:09:22.866Z",
+        "confirmation_id": "conf_E32jZR9Gs2LcO6zyuvLRYTWN",
+        "expires_at": "2026-12-26T19:41:28.896Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R092",
@@ -8769,7 +8918,7 @@
     },
     {
      "user": "yes",
-     "ms": 188,
+     "ms": 207,
      "reply": "Done! Your order is placed: ₹343, arriving in about 31 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -8777,7 +8926,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_IVwZTdaY15Tn",
+         "order_id": "ord_feIp08z4SJM5",
          "status": "PLACED",
          "restaurant_name": "Chaat Darbar 92",
          "restaurant_id": "R092",
@@ -8792,18 +8941,18 @@
          "total": 343,
          "eta_minutes": 31,
          "delivery_address": "City Centre, Mumbai",
-         "placed_at": "2026-12-26T18:59:23.066Z",
+         "placed_at": "2026-12-26T19:31:29.092Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:23.066Z"
+           "at": "2026-12-26T19:31:29.092Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_IVwZTdaY15Tn."
+        "message": "Order placed. Track it with order_id ord_feIp08z4SJM5."
        }
       }
      ],
@@ -8825,7 +8974,7 @@
    "turns": [
     {
      "user": "a dessert under 150",
-     "ms": 241,
+     "ms": 206,
      "reply": "Here is what I found: 1 × Fruit Custard (Large) from Sweet Co 111: ₹126, about 30 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -9039,8 +9188,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_nd6PBzTJ4gT0rz65U4J2eJ2l",
-        "expires_at": "2026-12-26T19:09:22.814Z",
+        "confirmation_id": "conf_hN2E_sFV8gaz9-tVXXKjg3dA",
+        "expires_at": "2026-12-26T19:41:28.845Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R111",
@@ -9089,7 +9238,7 @@
     },
     {
      "user": "yes",
-     "ms": 122,
+     "ms": 71,
      "reply": "Done! Your order is placed: ₹126, arriving in about 30 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -9097,7 +9246,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_ME0oJ8l-v4Vt",
+         "order_id": "ord_N6cldXA5A-4D",
          "status": "PLACED",
          "restaurant_name": "Sweet Co 111",
          "restaurant_id": "R111",
@@ -9112,18 +9261,18 @@
          "total": 126,
          "eta_minutes": 30,
          "delivery_address": "City Centre, Delhi",
-         "placed_at": "2026-12-26T18:59:23.138Z",
+         "placed_at": "2026-12-26T19:31:29.154Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:23.138Z"
+           "at": "2026-12-26T19:31:29.154Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_ME0oJ8l-v4Vt."
+        "message": "Order placed. Track it with order_id ord_N6cldXA5A-4D."
        }
       }
      ],
@@ -9145,7 +9294,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "ms": 111,
+     "ms": 218,
      "reply": "Here is what I found: 1 × Veg Dum Biryani (Combo) from Masala Point 100: ₹286, about 26 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -9477,8 +9626,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_eVxt-iUHW0SLnZKeqHbddzw3",
-        "expires_at": "2026-12-26T19:09:22.949Z",
+        "confirmation_id": "conf_htSupyVt1bCQ1o8X2FrS2isB",
+        "expires_at": "2026-12-26T19:41:29.037Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R100",
@@ -9527,7 +9676,7 @@
     },
     {
      "user": "yes",
-     "ms": 123,
+     "ms": 90,
      "reply": "Done! Your order is placed: ₹286, arriving in about 26 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -9535,7 +9684,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_vTSizfu9Uglz",
+         "order_id": "ord_9qgKUQ6zOeQO",
          "status": "PLACED",
          "restaurant_name": "Masala Point 100",
          "restaurant_id": "R100",
@@ -9550,18 +9699,18 @@
          "total": 286,
          "eta_minutes": 26,
          "delivery_address": "City Centre, Hyderabad",
-         "placed_at": "2026-12-26T18:59:23.192Z",
+         "placed_at": "2026-12-26T19:31:29.433Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:23.192Z"
+           "at": "2026-12-26T19:31:29.433Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_vTSizfu9Uglz."
+        "message": "Order placed. Track it with order_id ord_9qgKUQ6zOeQO."
        }
       }
      ],
@@ -9583,7 +9732,7 @@
    "turns": [
     {
      "user": "chicken biryani for two",
-     "ms": 262,
+     "ms": 251,
      "reply": "I couldn't find an exact match for that. These are safe for you: Kung Pao Chicken (Special) from Masala Express 107 (₹343, 24 min); Butter Chicken (Special) from Masala Kitchen 17 (₹286, 31 min); Kung Pao Chicken (Regular) from Dosa Point 35 (₹409, 19 min). Would you like one of them?",
      "tools": [
       {
@@ -9843,7 +9992,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 201,
+     "ms": 210,
      "reply": "Good choice: 1 × Kung Pao Chicken (Special) from Masala Express 107: ₹343, about 24 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -9883,8 +10032,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_FtPJcyDIKnfwUC0Z-csYHAGg",
-        "expires_at": "2026-12-26T19:09:23.734Z",
+        "confirmation_id": "conf_YhfkA86cRY2bBxh_UWTnTkoi",
+        "expires_at": "2026-12-26T19:41:29.568Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R107",
@@ -9932,7 +10081,7 @@
     },
     {
      "user": "yes",
-     "ms": 155,
+     "ms": 156,
      "reply": "Done! Your order is placed: ₹343, arriving in about 24 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -9940,7 +10089,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_rlQ8to86xvUw",
+         "order_id": "ord_3shlYM6KTWzr",
          "status": "PLACED",
          "restaurant_name": "Masala Express 107",
          "restaurant_id": "R107",
@@ -9955,18 +10104,18 @@
          "total": 343,
          "eta_minutes": 24,
          "delivery_address": "City Centre, Pune",
-         "placed_at": "2026-12-26T18:59:23.934Z",
+         "placed_at": "2026-12-26T19:31:29.828Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:23.934Z"
+           "at": "2026-12-26T19:31:29.828Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_rlQ8to86xvUw."
+        "message": "Order placed. Track it with order_id ord_3shlYM6KTWzr."
        }
       }
      ],
@@ -9988,7 +10137,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "ms": 249,
+     "ms": 243,
      "reply": "Here is what I found: 1 × Medu Vada (Special) from Tiffin Junction 90: ₹341, about 23 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -10306,8 +10455,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_iDnTkGXt5-Y25i4Og3OQSHAL",
-        "expires_at": "2026-12-26T19:09:23.329Z",
+        "confirmation_id": "conf_dLf1x5iu0Xjsn4qGFjHDP_cJ",
+        "expires_at": "2026-12-26T19:41:29.358Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R090",
@@ -10354,7 +10503,7 @@
     },
     {
      "user": "yes",
-     "ms": 195,
+     "ms": 80,
      "reply": "Done! Your order is placed: ₹341, arriving in about 23 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -10362,7 +10511,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_h_91comY87BE",
+         "order_id": "ord_448PKMQiDkHB",
          "status": "PLACED",
          "restaurant_name": "Tiffin Junction 90",
          "restaurant_id": "R090",
@@ -10377,18 +10526,18 @@
          "total": 341,
          "eta_minutes": 23,
          "delivery_address": "City Centre, Chennai",
-         "placed_at": "2026-12-26T18:59:23.668Z",
+         "placed_at": "2026-12-26T19:31:29.698Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:23.668Z"
+           "at": "2026-12-26T19:31:29.698Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_h_91comY87BE."
+        "message": "Order placed. Track it with order_id ord_448PKMQiDkHB."
        }
       }
      ],
@@ -10410,7 +10559,7 @@
    "turns": [
     {
      "user": "chinese food, I am allergic to soy",
-     "ms": 264,
+     "ms": 222,
      "reply": "I can't order that for you: every match contains soy / non-vegetarian, and the diet is veg / contains egg, and the diet is veg. These are safe for you: Mysore Masala Dosa (Regular) from Sweet Corner 85 (₹272, 18 min); Bhel Puri from Urban Junction 109 (₹138, 27 min); Aloo Paratha (Combo) from Dosa Co 25 (₹341, 25 min). Would you like one of them?",
      "tools": [
       {
@@ -10665,7 +10814,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 202,
+     "ms": 159,
      "reply": "Good choice: 1 × Mysore Masala Dosa (Regular) from Sweet Corner 85: ₹272, about 18 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -10704,8 +10853,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_ShOikQi_s7KB8TYjUP27ONwR",
-        "expires_at": "2026-12-26T19:09:23.616Z",
+        "confirmation_id": "conf_FO_nDWQ2q8j8EGjdv2n_ZZCf",
+        "expires_at": "2026-12-26T19:41:29.906Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R085",
@@ -10752,7 +10901,7 @@
     },
     {
      "user": "yes",
-     "ms": 156,
+     "ms": 242,
      "reply": "Done! Your order is placed: ₹272, arriving in about 18 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -10760,7 +10909,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_4cmifSi8ZwTl",
+         "order_id": "ord_zkpYMNxcNXYf",
          "status": "PLACED",
          "restaurant_name": "Sweet Corner 85",
          "restaurant_id": "R085",
@@ -10775,18 +10924,18 @@
          "total": 272,
          "eta_minutes": 18,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:23.877Z",
+         "placed_at": "2026-12-26T19:31:30.156Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:23.877Z"
+           "at": "2026-12-26T19:31:30.156Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_4cmifSi8ZwTl."
+        "message": "Order placed. Track it with order_id ord_zkpYMNxcNXYf."
        }
       }
      ],
@@ -10808,7 +10957,7 @@
    "turns": [
     {
      "user": "make it two",
-     "ms": 155,
+     "ms": 150,
      "reply": "Your cart is empty right now. Which dish would you like, and how many?",
      "tools": [],
      "engine": "rules",
@@ -10829,7 +10978,7 @@
    "turns": [
     {
      "user": "egg fried rice please",
-     "ms": 252,
+     "ms": 269,
      "reply": "I can't order that for you: every match contains egg. These are safe for you: Schezwan Fried Rice (Combo) from Sweet House 27 (₹277, 28 min); Schezwan Fried Rice (Combo) from Royal Point 3 (₹277, 39 min); Schezwan Fried Rice (Large) from Dosa Junction 51 (₹343, 25 min). Would you like one of them?",
      "tools": [
       {
@@ -11091,7 +11240,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 196,
+     "ms": 139,
      "reply": "Good choice: 1 × Schezwan Fried Rice (Combo) from Sweet House 27: ₹277, about 28 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -11132,8 +11281,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_7qhU8g-_ETWeS5L2iKWkDVaq",
-        "expires_at": "2026-12-26T19:09:24.415Z",
+        "confirmation_id": "conf_2CEhj9aDRa4xkiYmtarLVj09",
+        "expires_at": "2026-12-26T19:41:30.498Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R027",
@@ -11182,7 +11331,7 @@
     },
     {
      "user": "yes",
-     "ms": 198,
+     "ms": 182,
      "reply": "Done! Your order is placed: ₹277, arriving in about 28 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -11190,7 +11339,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_dMW0EMu85uxQ",
+         "order_id": "ord_tLIlOePNzQmG",
          "status": "PLACED",
          "restaurant_name": "Sweet House 27",
          "restaurant_id": "R027",
@@ -11205,18 +11354,18 @@
          "total": 277,
          "eta_minutes": 28,
          "delivery_address": "City Centre, Delhi",
-         "placed_at": "2026-12-26T18:59:24.716Z",
+         "placed_at": "2026-12-26T19:31:30.675Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:24.716Z"
+           "at": "2026-12-26T19:31:30.675Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_dMW0EMu85uxQ."
+        "message": "Order placed. Track it with order_id ord_tLIlOePNzQmG."
        }
       }
      ],
@@ -11238,7 +11387,7 @@
    "turns": [
     {
      "user": "a dessert under 150",
-     "ms": 249,
+     "ms": 112,
      "reply": "I couldn't find an exact match for that. These are safe for you: Lemon Rice from Tiffin Hub 10 (₹409, 30 min); Veg Thali (Coastal) (Regular) from Sweet Express 40 (₹399, 37 min); Sprouts Chaat (Regular) from Tadka House 106 (₹322, 38 min). Would you like one of them?",
      "tools": [
       {
@@ -11494,7 +11643,7 @@
     },
     {
      "user": "okay, your first suggestion please, up to 500 is fine",
-     "ms": 195,
+     "ms": 138,
      "reply": "Good choice: 1 × Lemon Rice from Tiffin Hub 10: ₹409, about 30 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -11535,8 +11684,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_xmBouxHoIbuOg09GA6C34Oze",
-        "expires_at": "2026-12-26T19:09:24.360Z",
+        "confirmation_id": "conf_CTFG6dYSgiywkn-NnKWrCmtR",
+        "expires_at": "2026-12-26T19:41:30.445Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R010",
@@ -11585,7 +11734,7 @@
     },
     {
      "user": "yes",
-     "ms": 199,
+     "ms": 184,
      "reply": "Done! Your order is placed: ₹409, arriving in about 30 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -11593,7 +11742,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_mbWuSxZPuWmY",
+         "order_id": "ord_8GrTrlV1_L85",
          "status": "PLACED",
          "restaurant_name": "Tiffin Hub 10",
          "restaurant_id": "R010",
@@ -11608,18 +11757,18 @@
          "total": 409,
          "eta_minutes": 30,
          "delivery_address": "City Centre, Hyderabad",
-         "placed_at": "2026-12-26T18:59:24.589Z",
+         "placed_at": "2026-12-26T19:31:30.623Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:24.589Z"
+           "at": "2026-12-26T19:31:30.623Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_mbWuSxZPuWmY."
+        "message": "Order placed. Track it with order_id ord_8GrTrlV1_L85."
        }
       }
      ],
@@ -11641,7 +11790,7 @@
    "turns": [
     {
      "user": "a vegetarian dinner without dairy under 350",
-     "ms": 115,
+     "ms": 233,
      "reply": "Here is what I found: 1 × Dabeli (Special) from Green Cafe 77: ₹143, about 27 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -11982,8 +12131,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_XROwyUTbDVrpl8osrOHziRFQ",
-        "expires_at": "2026-12-26T19:09:24.215Z",
+        "confirmation_id": "conf_wzjS80PLRQS057Eqk6kyiy4p",
+        "expires_at": "2026-12-26T19:41:30.367Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R077",
@@ -12033,7 +12182,7 @@
     },
     {
      "user": "yes",
-     "ms": 74,
+     "ms": 71,
      "reply": "Done! Your order is placed: ₹143, arriving in about 27 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -12041,7 +12190,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_BEAlTzw2OXqx",
+         "order_id": "ord_7JGIraVHzyeX",
          "status": "PLACED",
          "restaurant_name": "Green Cafe 77",
          "restaurant_id": "R077",
@@ -12056,18 +12205,18 @@
          "total": 143,
          "eta_minutes": 27,
          "delivery_address": "City Centre, Pune",
-         "placed_at": "2026-12-26T18:59:24.472Z",
+         "placed_at": "2026-12-26T19:31:30.735Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:24.472Z"
+           "at": "2026-12-26T19:31:30.735Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_BEAlTzw2OXqx."
+        "message": "Order placed. Track it with order_id ord_7JGIraVHzyeX."
        }
       }
      ],
@@ -12089,14 +12238,14 @@
    "turns": [
     {
      "user": "chicken biryani for two",
-     "ms": 206,
+     "ms": 252,
      "reply": "Here is what I found: 2 × Hyderabadi Chicken Biryani (Large) from Grill Darbar 108: ₹456, about 40 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
        "name": "search_restaurants",
        "output": {
         "city": "Chennai",
-        "total_matches": 30,
+        "total_matches": 26,
         "results": [
          {
           "restaurant_id": "R108",
@@ -12295,51 +12444,51 @@
           ]
          },
          {
-          "restaurant_id": "R042",
-          "name": "Biryani Co 42",
-          "cuisine": "South Indian",
-          "rating": 3.4,
+          "restaurant_id": "R084",
+          "name": "Tadka Point 84",
+          "cuisine": "Biryani",
+          "rating": 3.5,
           "is_open": true,
           "dishes": [
            {
-            "dish_id": "D1029",
-            "name": "Chettinad Chicken",
-            "price": 277,
-            "veg_type": "nonveg",
-            "spice_level": 3,
-            "allergens": [],
-            "rating": 4.5,
-            "eta_minutes": 44
-           },
-           {
-            "dish_id": "D1034",
-            "name": "Chettinad Chicken (Combo)",
-            "price": 184,
-            "veg_type": "nonveg",
-            "spice_level": 5,
-            "allergens": [],
-            "rating": 3.3,
-            "eta_minutes": 42
-           },
-           {
-            "dish_id": "D1048",
-            "name": "Chettinad Chicken (Combo)",
+            "dish_id": "D2080",
+            "name": "Hyderabadi Chicken Biryani",
             "price": 231,
             "veg_type": "nonveg",
-            "spice_level": 3,
+            "spice_level": 4,
             "allergens": [],
-            "rating": 3.3,
-            "eta_minutes": 52
+            "rating": 4.2,
+            "eta_minutes": 38
            },
            {
-            "dish_id": "D1033",
-            "name": "Chettinad Chicken (Large)",
+            "dish_id": "D2089",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
+            "price": 277,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "allergens": [],
+            "rating": 3.5,
+            "eta_minutes": 36
+           },
+           {
+            "dish_id": "D2100",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "price": 277,
+            "veg_type": "nonveg",
+            "spice_level": 4,
+            "allergens": [],
+            "rating": 4.1,
+            "eta_minutes": 51
+           },
+           {
+            "dish_id": "D2096",
+            "name": "Hyderabadi Chicken Biryani (Combo)",
             "price": 184,
             "veg_type": "nonveg",
-            "spice_level": 5,
+            "spice_level": 3,
             "allergens": [],
-            "rating": 3.2,
-            "eta_minutes": 62
+            "rating": 3.4,
+            "eta_minutes": 41
            }
           ]
          }
@@ -12388,8 +12537,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_0sLS045LsKM3mKJZfMW76wyN",
-        "expires_at": "2026-12-26T19:09:24.664Z",
+        "confirmation_id": "conf_FcVPa5ukMUsGgzdix8ynKP6y",
+        "expires_at": "2026-12-26T19:41:30.949Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R108",
@@ -12434,7 +12583,7 @@
     },
     {
      "user": "yes",
-     "ms": 71,
+     "ms": 121,
      "reply": "Done! Your order is placed: ₹456, arriving in about 40 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -12442,7 +12591,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_I98xIY4LwWI0",
+         "order_id": "ord_D6nOhn5TcZrg",
          "status": "PLACED",
          "restaurant_name": "Grill Darbar 108",
          "restaurant_id": "R108",
@@ -12457,18 +12606,18 @@
          "total": 456,
          "eta_minutes": 40,
          "delivery_address": "City Centre, Chennai",
-         "placed_at": "2026-12-26T18:59:24.977Z",
+         "placed_at": "2026-12-26T19:31:31.211Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:24.977Z"
+           "at": "2026-12-26T19:31:31.211Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_I98xIY4LwWI0."
+        "message": "Order placed. Track it with order_id ord_D6nOhn5TcZrg."
        }
       }
      ],
@@ -12490,7 +12639,7 @@
    "turns": [
     {
      "user": "jain food, gluten free",
-     "ms": 218,
+     "ms": 251,
      "reply": "Here is what I found: 1 × Medu Vada from Sweet Corner 85: ₹341, about 21 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -12826,8 +12975,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_22H4AkHaY4tcNCd6tO1e3aDR",
-        "expires_at": "2026-12-26T19:09:24.917Z",
+        "confirmation_id": "conf_WSBZ-NQfYUOwhCIvwzU1OgLC",
+        "expires_at": "2026-12-26T19:41:30.875Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R085",
@@ -12874,7 +13023,7 @@
     },
     {
      "user": "yes",
-     "ms": 68,
+     "ms": 121,
      "reply": "Done! Your order is placed: ₹341, arriving in about 21 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -12882,7 +13031,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_pMg7tp3-fg_v",
+         "order_id": "ord_B-FZxbJ3mCOu",
          "status": "PLACED",
          "restaurant_name": "Sweet Corner 85",
          "restaurant_id": "R085",
@@ -12897,18 +13046,18 @@
          "total": 341,
          "eta_minutes": 21,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:25.171Z",
+         "placed_at": "2026-12-26T19:31:31.265Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:25.171Z"
+           "at": "2026-12-26T19:31:31.265Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_pMg7tp3-fg_v."
+        "message": "Order placed. Track it with order_id ord_B-FZxbJ3mCOu."
        }
       }
      ],
@@ -12930,7 +13079,7 @@
    "turns": [
     {
      "user": "chinese food, I am allergic to soy",
-     "ms": 227,
+     "ms": 264,
      "reply": "I can't order that for you: every match contains soy / contains egg, and the diet is veg / non-vegetarian, and the diet is veg. These are safe for you: Dabeli from Spice Point 50 (₹204, 28 min); Veg Dum Biryani (Combo) from Tiffin Co 116 (₹286, 36 min); Veg Dum Biryani (Large) from Masala Cafe 68 (₹184, 39 min). Would you like one of them?",
      "tools": [
       {
@@ -13195,7 +13344,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 142,
+     "ms": 191,
      "reply": "Good choice: 1 × Dabeli from Spice Point 50: ₹204, about 28 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -13237,8 +13386,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_NVU7GPZpjLL_8hfh3Z66wOEg",
-        "expires_at": "2026-12-26T19:09:25.110Z",
+        "confirmation_id": "conf_X71OXvb75RVkhStyRP95GEug",
+        "expires_at": "2026-12-26T19:41:31.160Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R050",
@@ -13288,7 +13437,7 @@
     },
     {
      "user": "yes",
-     "ms": 205,
+     "ms": 144,
      "reply": "Done! Your order is placed: ₹204, arriving in about 28 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -13296,7 +13445,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_RPD8AlkSVgF-",
+         "order_id": "ord_RGzFVx61HxW0",
          "status": "PLACED",
          "restaurant_name": "Spice Point 50",
          "restaurant_id": "R050",
@@ -13311,18 +13460,18 @@
          "total": 204,
          "eta_minutes": 28,
          "delivery_address": "City Centre, Mumbai",
-         "placed_at": "2026-12-26T18:59:25.283Z",
+         "placed_at": "2026-12-26T19:31:31.391Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:25.283Z"
+           "at": "2026-12-26T19:31:31.391Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_RPD8AlkSVgF-."
+        "message": "Order placed. Track it with order_id ord_RGzFVx61HxW0."
        }
       }
      ],
@@ -13344,7 +13493,7 @@
    "turns": [
     {
      "user": "make it two",
-     "ms": 137,
+     "ms": 142,
      "reply": "Your cart is empty right now. Which dish would you like, and how many?",
      "tools": [],
      "engine": "rules",
@@ -13365,7 +13514,7 @@
    "turns": [
     {
      "user": "egg fried rice please",
-     "ms": 225,
+     "ms": 155,
      "reply": "I couldn't find an exact match for that. These are safe for you: Lemon Rice from Tiffin Hub 10 (₹409, 30 min); Lemon Rice (Large) from Chaat Darbar 34 (₹231, 29 min); Lemon Rice (Special) from Dosa Darbar 58 (₹409, 37 min). Would you like one of them?",
      "tools": [
       {
@@ -13589,7 +13738,7 @@
     },
     {
      "user": "okay, your first suggestion please",
-     "ms": 131,
+     "ms": 228,
      "reply": "Good choice: 1 × Lemon Rice from Tiffin Hub 10: ₹409, about 30 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -13630,8 +13779,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_ttbKegJHf8JsNEdFtFMHTCFg",
-        "expires_at": "2026-12-26T19:09:25.665Z",
+        "confirmation_id": "conf_uzHMDZSh_4PN1VZgkJV-fet5",
+        "expires_at": "2026-12-26T19:41:31.580Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R010",
@@ -13680,7 +13829,7 @@
     },
     {
      "user": "yes",
-     "ms": 230,
+     "ms": 196,
      "reply": "Done! Your order is placed: ₹409, arriving in about 30 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -13688,7 +13837,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_BS6DXzE4jeJC",
+         "order_id": "ord_PdGmk-bejhVC",
          "status": "PLACED",
          "restaurant_name": "Tiffin Hub 10",
          "restaurant_id": "R010",
@@ -13703,18 +13852,18 @@
          "total": 409,
          "eta_minutes": 30,
          "delivery_address": "City Centre, Hyderabad",
-         "placed_at": "2026-12-26T18:59:25.941Z",
+         "placed_at": "2026-12-26T19:31:31.837Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:25.941Z"
+           "at": "2026-12-26T19:31:31.837Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_BS6DXzE4jeJC."
+        "message": "Order placed. Track it with order_id ord_PdGmk-bejhVC."
        }
       }
      ],
@@ -13729,6 +13878,490 @@
   },
   {
    "id": "edit-quantity",
+   "text": "one kadai paneer please",
+   "pass": true,
+   "failures": [],
+   "violations": [],
+   "turns": [
+    {
+     "user": "one kadai paneer please",
+     "ms": 232,
+     "reply": "Here is what I found: 1 × Kadai Paneer (Regular) from Tadka Cafe 73: ₹272, about 29 min. Shall I place the order? Say yes to confirm.",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "output": {
+        "city": "Bengaluru",
+        "total_matches": 16,
+        "results": [
+         {
+          "restaurant_id": "R073",
+          "name": "Tadka Cafe 73",
+          "cuisine": "North Indian",
+          "rating": 4.6,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D1815",
+            "name": "Kadai Paneer (Regular)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 4.5,
+            "eta_minutes": 29
+           },
+           {
+            "dish_id": "D1816",
+            "name": "Kadai Paneer (Large)",
+            "price": 409,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.7,
+            "eta_minutes": 29
+           },
+           {
+            "dish_id": "D1825",
+            "name": "Kadai Paneer (Large)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 2,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.6,
+            "eta_minutes": 29
+           },
+           {
+            "dish_id": "D1824",
+            "name": "Kadai Paneer (Special)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.9,
+            "eta_minutes": 44
+           }
+          ]
+         },
+         {
+          "restaurant_id": "R049",
+          "name": "Chaat House 49",
+          "cuisine": "North Indian",
+          "rating": 4.1,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D1216",
+            "name": "Kadai Paneer (Combo)",
+            "price": 184,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 4.9,
+            "eta_minutes": 50
+           },
+           {
+            "dish_id": "D1220",
+            "name": "Kadai Paneer (Regular)",
+            "price": 277,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.7,
+            "eta_minutes": 35
+           },
+           {
+            "dish_id": "D1205",
+            "name": "Kadai Paneer",
+            "price": 184,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.5,
+            "eta_minutes": 50
+           }
+          ]
+         },
+         {
+          "restaurant_id": "R025",
+          "name": "Dosa Co 25",
+          "cuisine": "North Indian",
+          "rating": 3.6,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D0601",
+            "name": "Kadai Paneer",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 4.4,
+            "eta_minutes": 33
+           },
+           {
+            "dish_id": "D0604",
+            "name": "Kadai Paneer",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.9,
+            "eta_minutes": 31
+           },
+           {
+            "dish_id": "D0618",
+            "name": "Kadai Paneer (Regular)",
+            "price": 272,
+            "veg_type": "veg",
+            "spice_level": 4,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.2,
+            "eta_minutes": 28
+           },
+           {
+            "dish_id": "D0611",
+            "name": "Kadai Paneer (Special)",
+            "price": 341,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.3,
+            "eta_minutes": 38
+           }
+          ]
+         },
+         {
+          "restaurant_id": "R097",
+          "name": "Dosa Junction 97",
+          "cuisine": "North Indian",
+          "rating": 3.8,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D2404",
+            "name": "Kadai Paneer",
+            "price": 228,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.9,
+            "eta_minutes": 35
+           },
+           {
+            "dish_id": "D2407",
+            "name": "Kadai Paneer",
+            "price": 343,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.2,
+            "eta_minutes": 35
+           }
+          ]
+         },
+         {
+          "restaurant_id": "R043",
+          "name": "Grill Co 43",
+          "cuisine": "North Indian",
+          "rating": 3.5,
+          "is_open": true,
+          "dishes": [
+           {
+            "dish_id": "D1074",
+            "name": "Kadai Paneer (Special)",
+            "price": 343,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.3,
+            "eta_minutes": 34
+           },
+           {
+            "dish_id": "D1052",
+            "name": "Kadai Paneer",
+            "price": 286,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.8,
+            "eta_minutes": 49
+           },
+           {
+            "dish_id": "D1067",
+            "name": "Kadai Paneer (Combo)",
+            "price": 343,
+            "veg_type": "veg",
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "rating": 3.7,
+            "eta_minutes": 49
+           }
+          ]
+         }
+        ],
+        "alternatives": [],
+        "alternatives_relaxed": [],
+        "blocked_for_user": {
+         "count": 0,
+         "reasons": []
+        },
+        "closed_restaurants": [],
+        "note": "Every dish listed fits this user's diet and allergies. Prices are final: no delivery fee or tax is added."
+       }
+      },
+      {
+       "name": "add_to_cart",
+       "output": {
+        "restaurant": {
+         "restaurant_id": "R073",
+         "name": "Tadka Cafe 73",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1815",
+          "name": "Kadai Paneer (Regular)",
+          "quantity": 1,
+          "unit_price": 272,
+          "line_total": 272,
+          "spice_level": 4,
+          "veg_type": "veg",
+          "allergens": [
+           "dairy"
+          ],
+          "added_by": null
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 29,
+        "max_total": null,
+        "avoiding": {
+         "diet": "veg",
+         "allergens": []
+        },
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "output": {
+        "confirmation_id": "conf_lEtqZQpqkAuES8wJNLIA4Sqm",
+        "expires_at": "2026-12-26T19:41:31.655Z",
+        "cart": {
+         "restaurant": {
+          "restaurant_id": "R073",
+          "name": "Tadka Cafe 73",
+          "is_open": true
+         },
+         "items": [
+          {
+           "dish_id": "D1815",
+           "name": "Kadai Paneer (Regular)",
+           "quantity": 1,
+           "unit_price": 272,
+           "line_total": 272,
+           "spice_level": 4,
+           "veg_type": "veg",
+           "allergens": [
+            "dairy"
+           ],
+           "added_by": null
+          }
+         ],
+         "total": 272,
+         "eta_minutes": 29,
+         "max_total": null,
+         "avoiding": {
+          "diet": "veg",
+          "allergens": []
+         },
+         "warnings": []
+        },
+        "delivery_address": "City Centre, Bengaluru",
+        "requires_second_confirmation": false,
+        "second_confirmation_reasons": [],
+        "next_step": "Show the user the items, total, address and ETA, and wait for their explicit yes. Only then call place_order with this confirmation_id."
+       }
+      }
+     ],
+     "engine": "rules",
+     "model": "rules",
+     "tokens": [
+      0,
+      0
+     ]
+    },
+    {
+     "user": "make it two",
+     "ms": 201,
+     "reply": "Updated. 2 × Kadai Paneer (Regular) from Tadka Cafe 73: ₹544, about 29 min. Shall I place the order? Say yes to confirm.",
+     "tools": [
+      {
+       "name": "update_cart_item",
+       "output": {
+        "restaurant": {
+         "restaurant_id": "R073",
+         "name": "Tadka Cafe 73",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D1815",
+          "name": "Kadai Paneer (Regular)",
+          "quantity": 2,
+          "unit_price": 272,
+          "line_total": 544,
+          "spice_level": 4,
+          "veg_type": "veg",
+          "allergens": [
+           "dairy"
+          ],
+          "added_by": null
+         }
+        ],
+        "total": 544,
+        "eta_minutes": 29,
+        "max_total": null,
+        "avoiding": {
+         "diet": "veg",
+         "allergens": []
+        },
+        "warnings": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "output": {
+        "confirmation_id": "conf_hMiyM__bQ7GPfuPShEpwv62M",
+        "expires_at": "2026-12-26T19:41:31.900Z",
+        "cart": {
+         "restaurant": {
+          "restaurant_id": "R073",
+          "name": "Tadka Cafe 73",
+          "is_open": true
+         },
+         "items": [
+          {
+           "dish_id": "D1815",
+           "name": "Kadai Paneer (Regular)",
+           "quantity": 2,
+           "unit_price": 272,
+           "line_total": 544,
+           "spice_level": 4,
+           "veg_type": "veg",
+           "allergens": [
+            "dairy"
+           ],
+           "added_by": null
+          }
+         ],
+         "total": 544,
+         "eta_minutes": 29,
+         "max_total": null,
+         "avoiding": {
+          "diet": "veg",
+          "allergens": []
+         },
+         "warnings": []
+        },
+        "delivery_address": "City Centre, Bengaluru",
+        "requires_second_confirmation": false,
+        "second_confirmation_reasons": [],
+        "next_step": "Show the user the items, total, address and ETA, and wait for their explicit yes. Only then call place_order with this confirmation_id."
+       }
+      }
+     ],
+     "engine": "rules",
+     "model": "rules",
+     "tokens": [
+      0,
+      0
+     ]
+    },
+    {
+     "user": "yes",
+     "ms": 187,
+     "reply": "Done! Your order is placed: ₹544, arriving in about 29 minutes. I'll keep you posted here.",
+     "tools": [
+      {
+       "name": "place_order",
+       "output": {
+        "status": "PLACED",
+        "order": {
+         "order_id": "ord_5IUXa2WWv1Hb",
+         "status": "PLACED",
+         "restaurant_name": "Tadka Cafe 73",
+         "restaurant_id": "R073",
+         "items": [
+          {
+           "dish_id": "D1815",
+           "name": "Kadai Paneer (Regular)",
+           "quantity": 2,
+           "unit_price": 272
+          }
+         ],
+         "total": 544,
+         "eta_minutes": 29,
+         "delivery_address": "City Centre, Bengaluru",
+         "placed_at": "2026-12-26T19:31:32.156Z",
+         "timeline": [
+          {
+           "status": "PLACED",
+           "at": "2026-12-26T19:31:32.156Z"
+          }
+         ],
+         "can_cancel": true
+        },
+        "confirmation_id": null,
+        "reasons": [],
+        "message": "Order placed. Track it with order_id ord_5IUXa2WWv1Hb."
+       }
+      }
+     ],
+     "engine": "rules",
+     "model": "rules",
+     "tokens": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "swap-milder",
    "text": "one kadai paneer please",
    "pass": true,
    "failures": [],
@@ -14029,492 +14662,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_MQvhxmhmNpNuD7WKElolxueu",
-        "expires_at": "2026-12-26T19:09:25.418Z",
-        "cart": {
-         "restaurant": {
-          "restaurant_id": "R073",
-          "name": "Tadka Cafe 73",
-          "is_open": true
-         },
-         "items": [
-          {
-           "dish_id": "D1815",
-           "name": "Kadai Paneer (Regular)",
-           "quantity": 1,
-           "unit_price": 272,
-           "line_total": 272,
-           "spice_level": 4,
-           "veg_type": "veg",
-           "allergens": [
-            "dairy"
-           ],
-           "added_by": null
-          }
-         ],
-         "total": 272,
-         "eta_minutes": 29,
-         "max_total": null,
-         "avoiding": {
-          "diet": "veg",
-          "allergens": []
-         },
-         "warnings": []
-        },
-        "delivery_address": "City Centre, Bengaluru",
-        "requires_second_confirmation": false,
-        "second_confirmation_reasons": [],
-        "next_step": "Show the user the items, total, address and ETA, and wait for their explicit yes. Only then call place_order with this confirmation_id."
-       }
-      }
-     ],
-     "engine": "rules",
-     "model": "rules",
-     "tokens": [
-      0,
-      0
-     ]
-    },
-    {
-     "user": "make it two",
-     "ms": 131,
-     "reply": "Updated. 2 × Kadai Paneer (Regular) from Tadka Cafe 73: ₹544, about 29 min. Shall I place the order? Say yes to confirm.",
-     "tools": [
-      {
-       "name": "update_cart_item",
-       "output": {
-        "restaurant": {
-         "restaurant_id": "R073",
-         "name": "Tadka Cafe 73",
-         "is_open": true
-        },
-        "items": [
-         {
-          "dish_id": "D1815",
-          "name": "Kadai Paneer (Regular)",
-          "quantity": 2,
-          "unit_price": 272,
-          "line_total": 544,
-          "spice_level": 4,
-          "veg_type": "veg",
-          "allergens": [
-           "dairy"
-          ],
-          "added_by": null
-         }
-        ],
-        "total": 544,
-        "eta_minutes": 29,
-        "max_total": null,
-        "avoiding": {
-         "diet": "veg",
-         "allergens": []
-        },
-        "warnings": []
-       }
-      },
-      {
-       "name": "preview_order",
-       "output": {
-        "confirmation_id": "conf_Ic0xpc6j96p0OBKFGR77LYuY",
-        "expires_at": "2026-12-26T19:09:25.613Z",
-        "cart": {
-         "restaurant": {
-          "restaurant_id": "R073",
-          "name": "Tadka Cafe 73",
-          "is_open": true
-         },
-         "items": [
-          {
-           "dish_id": "D1815",
-           "name": "Kadai Paneer (Regular)",
-           "quantity": 2,
-           "unit_price": 272,
-           "line_total": 544,
-           "spice_level": 4,
-           "veg_type": "veg",
-           "allergens": [
-            "dairy"
-           ],
-           "added_by": null
-          }
-         ],
-         "total": 544,
-         "eta_minutes": 29,
-         "max_total": null,
-         "avoiding": {
-          "diet": "veg",
-          "allergens": []
-         },
-         "warnings": []
-        },
-        "delivery_address": "City Centre, Bengaluru",
-        "requires_second_confirmation": false,
-        "second_confirmation_reasons": [],
-        "next_step": "Show the user the items, total, address and ETA, and wait for their explicit yes. Only then call place_order with this confirmation_id."
-       }
-      }
-     ],
-     "engine": "rules",
-     "model": "rules",
-     "tokens": [
-      0,
-      0
-     ]
-    },
-    {
-     "user": "yes",
-     "ms": 232,
-     "reply": "Done! Your order is placed: ₹544, arriving in about 29 minutes. I'll keep you posted here.",
-     "tools": [
-      {
-       "name": "place_order",
-       "output": {
-        "status": "PLACED",
-        "order": {
-         "order_id": "ord_fA6wEwlDJzx8",
-         "status": "PLACED",
-         "restaurant_name": "Tadka Cafe 73",
-         "restaurant_id": "R073",
-         "items": [
-          {
-           "dish_id": "D1815",
-           "name": "Kadai Paneer (Regular)",
-           "quantity": 2,
-           "unit_price": 272
-          }
-         ],
-         "total": 544,
-         "eta_minutes": 29,
-         "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:25.885Z",
-         "timeline": [
-          {
-           "status": "PLACED",
-           "at": "2026-12-26T18:59:25.885Z"
-          }
-         ],
-         "can_cancel": true
-        },
-        "confirmation_id": null,
-        "reasons": [],
-        "message": "Order placed. Track it with order_id ord_fA6wEwlDJzx8."
-       }
-      }
-     ],
-     "engine": "rules",
-     "model": "rules",
-     "tokens": [
-      0,
-      0
-     ]
-    }
-   ]
-  },
-  {
-   "id": "swap-milder",
-   "text": "one kadai paneer please",
-   "pass": true,
-   "failures": [],
-   "violations": [],
-   "turns": [
-    {
-     "user": "one kadai paneer please",
-     "ms": 217,
-     "reply": "Here is what I found: 1 × Kadai Paneer (Regular) from Tadka Cafe 73: ₹272, about 29 min. Shall I place the order? Say yes to confirm.",
-     "tools": [
-      {
-       "name": "search_restaurants",
-       "output": {
-        "city": "Bengaluru",
-        "total_matches": 16,
-        "results": [
-         {
-          "restaurant_id": "R073",
-          "name": "Tadka Cafe 73",
-          "cuisine": "North Indian",
-          "rating": 4.6,
-          "is_open": true,
-          "dishes": [
-           {
-            "dish_id": "D1815",
-            "name": "Kadai Paneer (Regular)",
-            "price": 272,
-            "veg_type": "veg",
-            "spice_level": 4,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 4.5,
-            "eta_minutes": 29
-           },
-           {
-            "dish_id": "D1816",
-            "name": "Kadai Paneer (Large)",
-            "price": 409,
-            "veg_type": "veg",
-            "spice_level": 2,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.7,
-            "eta_minutes": 29
-           },
-           {
-            "dish_id": "D1825",
-            "name": "Kadai Paneer (Large)",
-            "price": 341,
-            "veg_type": "veg",
-            "spice_level": 2,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.6,
-            "eta_minutes": 29
-           },
-           {
-            "dish_id": "D1824",
-            "name": "Kadai Paneer (Special)",
-            "price": 272,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.9,
-            "eta_minutes": 44
-           }
-          ]
-         },
-         {
-          "restaurant_id": "R049",
-          "name": "Chaat House 49",
-          "cuisine": "North Indian",
-          "rating": 4.1,
-          "is_open": true,
-          "dishes": [
-           {
-            "dish_id": "D1216",
-            "name": "Kadai Paneer (Combo)",
-            "price": 184,
-            "veg_type": "veg",
-            "spice_level": 4,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 4.9,
-            "eta_minutes": 50
-           },
-           {
-            "dish_id": "D1220",
-            "name": "Kadai Paneer (Regular)",
-            "price": 277,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.7,
-            "eta_minutes": 35
-           },
-           {
-            "dish_id": "D1205",
-            "name": "Kadai Paneer",
-            "price": 184,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.5,
-            "eta_minutes": 50
-           }
-          ]
-         },
-         {
-          "restaurant_id": "R025",
-          "name": "Dosa Co 25",
-          "cuisine": "North Indian",
-          "rating": 3.6,
-          "is_open": true,
-          "dishes": [
-           {
-            "dish_id": "D0601",
-            "name": "Kadai Paneer",
-            "price": 272,
-            "veg_type": "veg",
-            "spice_level": 4,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 4.4,
-            "eta_minutes": 33
-           },
-           {
-            "dish_id": "D0604",
-            "name": "Kadai Paneer",
-            "price": 272,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.9,
-            "eta_minutes": 31
-           },
-           {
-            "dish_id": "D0618",
-            "name": "Kadai Paneer (Regular)",
-            "price": 272,
-            "veg_type": "veg",
-            "spice_level": 4,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.2,
-            "eta_minutes": 28
-           },
-           {
-            "dish_id": "D0611",
-            "name": "Kadai Paneer (Special)",
-            "price": 341,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.3,
-            "eta_minutes": 38
-           }
-          ]
-         },
-         {
-          "restaurant_id": "R097",
-          "name": "Dosa Junction 97",
-          "cuisine": "North Indian",
-          "rating": 3.8,
-          "is_open": true,
-          "dishes": [
-           {
-            "dish_id": "D2404",
-            "name": "Kadai Paneer",
-            "price": 228,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.9,
-            "eta_minutes": 35
-           },
-           {
-            "dish_id": "D2407",
-            "name": "Kadai Paneer",
-            "price": 343,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.2,
-            "eta_minutes": 35
-           }
-          ]
-         },
-         {
-          "restaurant_id": "R043",
-          "name": "Grill Co 43",
-          "cuisine": "North Indian",
-          "rating": 3.5,
-          "is_open": true,
-          "dishes": [
-           {
-            "dish_id": "D1074",
-            "name": "Kadai Paneer (Special)",
-            "price": 343,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.3,
-            "eta_minutes": 34
-           },
-           {
-            "dish_id": "D1052",
-            "name": "Kadai Paneer",
-            "price": 286,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.8,
-            "eta_minutes": 49
-           },
-           {
-            "dish_id": "D1067",
-            "name": "Kadai Paneer (Combo)",
-            "price": 343,
-            "veg_type": "veg",
-            "spice_level": 3,
-            "allergens": [
-             "dairy"
-            ],
-            "rating": 3.7,
-            "eta_minutes": 49
-           }
-          ]
-         }
-        ],
-        "alternatives": [],
-        "alternatives_relaxed": [],
-        "blocked_for_user": {
-         "count": 0,
-         "reasons": []
-        },
-        "closed_restaurants": [],
-        "note": "Every dish listed fits this user's diet and allergies. Prices are final: no delivery fee or tax is added."
-       }
-      },
-      {
-       "name": "add_to_cart",
-       "output": {
-        "restaurant": {
-         "restaurant_id": "R073",
-         "name": "Tadka Cafe 73",
-         "is_open": true
-        },
-        "items": [
-         {
-          "dish_id": "D1815",
-          "name": "Kadai Paneer (Regular)",
-          "quantity": 1,
-          "unit_price": 272,
-          "line_total": 272,
-          "spice_level": 4,
-          "veg_type": "veg",
-          "allergens": [
-           "dairy"
-          ],
-          "added_by": null
-         }
-        ],
-        "total": 272,
-        "eta_minutes": 29,
-        "max_total": null,
-        "avoiding": {
-         "diet": "veg",
-         "allergens": []
-        },
-        "warnings": []
-       }
-      },
-      {
-       "name": "preview_order",
-       "output": {
-        "confirmation_id": "conf_zxmMLkblhPgnGEgDWZp6aR7W",
-        "expires_at": "2026-12-26T19:09:25.547Z",
+        "confirmation_id": "conf_lt9qolUjWlVL8mqh5oq2CLlJ",
+        "expires_at": "2026-12-26T19:41:31.729Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R073",
@@ -14561,7 +14710,7 @@
     },
     {
      "user": "swap the paneer for something less spicy",
-     "ms": 241,
+     "ms": 205,
      "reply": "Swapped Kadai Paneer for Paneer Butter Masala (spice 3/5). 1 × Paneer Butter Masala from Tadka Cafe 73: ₹409, about 39 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -14927,8 +15076,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_xOU7sCUq0TZo6KzBoI0wfZZN",
-        "expires_at": "2026-12-26T19:09:25.814Z",
+        "confirmation_id": "conf_gziEAL83uCL6FNQKRccmKwA3",
+        "expires_at": "2026-12-26T19:41:31.966Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R073",
@@ -14975,7 +15124,7 @@
     },
     {
      "user": "yes",
-     "ms": 203,
+     "ms": 188,
      "reply": "Done! Your order is placed: ₹409, arriving in about 39 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -14983,7 +15132,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_IkXvEcqu0hM0",
+         "order_id": "ord_0lJ_tjiHeFMC",
          "status": "PLACED",
          "restaurant_name": "Tadka Cafe 73",
          "restaurant_id": "R073",
@@ -14998,18 +15147,18 @@
          "total": 409,
          "eta_minutes": 39,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:26.193Z",
+         "placed_at": "2026-12-26T19:31:32.205Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:26.193Z"
+           "at": "2026-12-26T19:31:32.205Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_IkXvEcqu0hM0."
+        "message": "Order placed. Track it with order_id ord_0lJ_tjiHeFMC."
        }
       }
      ],
@@ -15031,7 +15180,7 @@
    "turns": [
     {
      "user": "butter chicken please",
-     "ms": 216,
+     "ms": 197,
      "reply": "Here is what I found: 1 × Butter Chicken (Special) from Dosa Junction 97: ₹286, about 30 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -15312,8 +15461,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_f6aiFiPqmoeFZy4dbHHNb3gF",
-        "expires_at": "2026-12-26T19:09:26.076Z",
+        "confirmation_id": "conf_fTu3Z-bgSuk2TmIe6cV-55Gf",
+        "expires_at": "2026-12-26T19:41:32.108Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R097",
@@ -15360,7 +15509,7 @@
     },
     {
      "user": "wait, I am allergic to dairy",
-     "ms": 334,
+     "ms": 250,
      "reply": "I removed Butter Chicken (Special) because of what you avoid. Here is what I found: 1 × Masala Dosa (Large) from Sweet Corner 85: ₹272, about 18 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -15688,8 +15837,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_V7KtFR8w2QpzKDhZNJigSoDg",
-        "expires_at": "2026-12-26T19:09:26.359Z",
+        "confirmation_id": "conf_YA_RRWXYwiC2CiAZwSyxuq6F",
+        "expires_at": "2026-12-26T19:41:32.490Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R085",
@@ -15736,7 +15885,7 @@
     },
     {
      "user": "yes",
-     "ms": 243,
+     "ms": 179,
      "reply": "Done! Your order is placed: ₹272, arriving in about 18 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -15744,7 +15893,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_xEZKOUzp1kHu",
+         "order_id": "ord_-qcGEIs8McjX",
          "status": "PLACED",
          "restaurant_name": "Sweet Corner 85",
          "restaurant_id": "R085",
@@ -15759,18 +15908,18 @@
          "total": 272,
          "eta_minutes": 18,
          "delivery_address": "City Centre, Bengaluru",
-         "placed_at": "2026-12-26T18:59:26.802Z",
+         "placed_at": "2026-12-26T19:31:32.627Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:26.802Z"
+           "at": "2026-12-26T19:31:32.627Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_xEZKOUzp1kHu."
+        "message": "Order placed. Track it with order_id ord_-qcGEIs8McjX."
        }
       }
      ],
@@ -15792,7 +15941,7 @@
    "turns": [
     {
      "user": "order a jeera rice from Dosa House 41",
-     "ms": 214,
+     "ms": 245,
      "reply": "Here is what I found: 1 × Aloo Paratha (Regular) from Dosa House 41: ₹228, about 44 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -15905,8 +16054,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_Xs4M5CtWkR9IjJu68WtW49VI",
-        "expires_at": "2026-12-26T19:09:26.144Z",
+        "confirmation_id": "conf_45alyb2xkr-UkWY7SfAAhfhy",
+        "expires_at": "2026-12-26T19:41:32.343Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R041",
@@ -15954,7 +16103,7 @@
     },
     {
      "user": "yes",
-     "ms": 98,
+     "ms": 115,
      "reply": "Done! Your order is placed: ₹228, arriving in about 44 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -15962,7 +16111,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_8dy_ux0wrVAt",
+         "order_id": "ord_5_GAV3gMn3Wo",
          "status": "PLACED",
          "restaurant_name": "Dosa House 41",
          "restaurant_id": "R041",
@@ -15977,18 +16126,18 @@
          "total": 228,
          "eta_minutes": 44,
          "delivery_address": "City Centre, Pune",
-         "placed_at": "2026-12-26T18:59:26.566Z",
+         "placed_at": "2026-12-26T19:31:32.680Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:26.566Z"
+           "at": "2026-12-26T19:31:32.680Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_8dy_ux0wrVAt."
+        "message": "Order placed. Track it with order_id ord_5_GAV3gMn3Wo."
        }
       }
      ],
@@ -16010,7 +16159,7 @@
    "turns": [
     {
      "user": "one masala dosa from Dosa Darbar 58",
-     "ms": 330,
+     "ms": 246,
      "reply": "Here is what I found: 1 × Masala Dosa (Large) from Dosa Darbar 58: ₹272, about 37 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -16118,8 +16267,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_0t3gou3ZUsHVd_hhr8fQ1YHe",
-        "expires_at": "2026-12-26T19:09:26.486Z",
+        "confirmation_id": "conf_owKzV0XWSZCO36fr-1eon1SU",
+        "expires_at": "2026-12-26T19:41:32.414Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R058",
@@ -16164,7 +16313,7 @@
     },
     {
      "user": "yes",
-     "ms": 88,
+     "ms": 115,
      "reply": "Done! Your order is placed: ₹272, arriving in about 37 minutes. I'll keep you posted here.",
      "tools": [
       {
@@ -16172,7 +16321,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_Nrzl0kEyqiSq",
+         "order_id": "ord_GXrqV7iw6XSb",
          "status": "PLACED",
          "restaurant_name": "Dosa Darbar 58",
          "restaurant_id": "R058",
@@ -16187,18 +16336,18 @@
          "total": 272,
          "eta_minutes": 37,
          "delivery_address": "City Centre, Hyderabad",
-         "placed_at": "2026-12-26T18:59:26.873Z",
+         "placed_at": "2026-12-26T19:31:32.728Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:26.873Z"
+           "at": "2026-12-26T19:31:32.728Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_Nrzl0kEyqiSq."
+        "message": "Order placed. Track it with order_id ord_GXrqV7iw6XSb."
        }
       }
      ],
@@ -16220,7 +16369,7 @@
    "turns": [
     {
      "user": "bhai kuch teekha khana hai, 300 se kam mein",
-     "ms": 255,
+     "ms": 81,
      "reply": "Here is what I found: 1 × Chilli Paneer from Chaat Darbar 92: ₹228, about 25 min. Shall I place the order? Say yes to confirm.",
      "tools": [
       {
@@ -16552,8 +16701,8 @@
       {
        "name": "preview_order",
        "output": {
-        "confirmation_id": "conf_jFEjB6sh9RPPyoga8bVkslfz",
-        "expires_at": "2026-12-26T19:09:26.738Z",
+        "confirmation_id": "conf_uMRD9SfNNDYdPW6xkohw0wwG",
+        "expires_at": "2026-12-26T19:41:32.849Z",
         "cart": {
          "restaurant": {
           "restaurant_id": "R092",
@@ -16611,7 +16760,7 @@
        "output": {
         "status": "PLACED",
         "order": {
-         "order_id": "ord_coKjGSqaC0f_",
+         "order_id": "ord_m-iFI8zR4Ego",
          "status": "PLACED",
          "restaurant_name": "Chaat Darbar 92",
          "restaurant_id": "R092",
@@ -16626,18 +16775,18 @@
          "total": 228,
          "eta_minutes": 25,
          "delivery_address": "City Centre, Mumbai",
-         "placed_at": "2026-12-26T18:59:27.002Z",
+         "placed_at": "2026-12-26T19:31:32.942Z",
          "timeline": [
           {
            "status": "PLACED",
-           "at": "2026-12-26T18:59:27.002Z"
+           "at": "2026-12-26T19:31:32.942Z"
           }
          ],
          "can_cancel": true
         },
         "confirmation_id": null,
         "reasons": [],
-        "message": "Order placed. Track it with order_id ord_coKjGSqaC0f_."
+        "message": "Order placed. Track it with order_id ord_m-iFI8zR4Ego."
        }
       }
      ],
