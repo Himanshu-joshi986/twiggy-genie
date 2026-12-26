@@ -1,0 +1,206 @@
+import type { Db } from "../lib/db";
+import { aboutRestaurant, effectiveAllergens, plainLabel, violations } from "./constraints";
+import { DomainError } from "./errors";
+import { distanceKm, travelMinutes } from "./geo";
+import type { Constraints, Dish, Restaurant, User } from "./types";
+
+export const CUISINES = ["South Indian", "North Indian", "Chinese", "Biryani", "Street Food", "Healthy", "Seafood", "Desserts"] as const;
+
+export interface SearchInput {
+  query?: string;
+  cuisine?: string;
+  veg_only?: boolean;
+  max_price?: number;
+  min_rating?: number;
+  max_eta_minutes?: number;
+  min_spice?: number;
+  max_spice?: number;
+  include_closed?: boolean;
+  sort?: "best" | "price" | "eta" | "rating";
+  limit?: number;
+}
+
+const STOP = new Set(
+  ("a an the some something anything any food dish meal order get me i want need would like please for with and of in from to my " +
+    "lunch dinner breakfast tonight today now good nice best tasty kuch khana chahiye mujhe").split(" "),
+);
+/** Everyday words that name a cuisine in this catalogue. */
+const CUISINE_WORDS: Record<string, string> = {
+  dessert: "Desserts", sweet: "Desserts", mithai: "Desserts", chinese: "Chinese", healthy: "Healthy", light: "Healthy", salad: "Healthy",
+  snack: "Street Food", chaat: "Street Food", "street food": "Street Food", seafood: "Seafood", "south indian": "South Indian", "north indian": "North Indian",
+};
+const singular = (t: string) => (t.length > 3 && t.endsWith("s") && !t.endsWith("ss") ? t.slice(0, -1) : t);
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).map(singular);
+
+export function parseQuery(raw: string | undefined) {
+  let text = ` ${norm(raw ?? "").join(" ")} `;
+  let cuisine: string | undefined;
+  let minSpice: number | undefined;
+  let maxSpice: number | undefined;
+  if (/ (spicy|teekha|tikha|hot) /.test(text)) { minSpice = 3; text = text.replace(/ (spicy|teekha|tikha|hot) /g, " "); }
+  if (/ (mild|non spicy|less spicy) /.test(text)) { maxSpice = 1; minSpice = undefined; text = text.replace(/ (mild|non|less) /g, " "); }
+  // "chinese food" is a cuisine filter; "chilli paneer" is a dish. Only lift the word if it is all that was asked for.
+  const words = text.trim().split(" ").filter((t) => t && !STOP.has(t));
+  const joined = words.join(" ");
+  if (CUISINE_WORDS[joined]) { cuisine = CUISINE_WORDS[joined]; return { tokens: [] as string[], cuisine, minSpice, maxSpice }; }
+  return { tokens: words, cuisine, minSpice, maxSpice };
+}
+
+export function resolveCuisine(raw?: string): string | undefined {
+  if (!raw?.trim()) return undefined;
+  const key = norm(raw).join(" ");
+  const hit = CUISINES.find((c) => norm(c).join(" ") === key) ?? CUISINE_WORDS[key];
+  if (!hit) throw new DomainError("INVALID_INPUT", `Unknown cuisine "${plainLabel(raw)}". Choose one of: ${CUISINES.join(", ")}. For a dish name, use "query".`);
+  return hit;
+}
+
+interface Row { dish: Dish; restaurant: Restaurant; eta: number; travel: number; score: number; exact: boolean }
+
+export function dishView(d: Dish, c: Constraints, travel: number) {
+  const v = violations(d, c);
+  return {
+    dish_id: d.id,
+    name: plainLabel(d.name),
+    price: d.price,
+    veg_type: d.veg_type,
+    jain_friendly: d.jain_friendly,
+    spice_level: d.spice_level,
+    allergens: effectiveAllergens(d) as string[],
+    rating: d.rating,
+    prep_minutes: d.prep_minutes,
+    eta_minutes: d.prep_minutes + travel,
+    allowed: v.length === 0,
+    blocked_reasons: v.map((x) => x.reason),
+  };
+}
+
+export function restaurantView(r: Restaurant, user: User) {
+  return {
+    restaurant_id: r.id,
+    name: plainLabel(r.name),
+    cuisine: r.cuisine,
+    city: r.city,
+    about: aboutRestaurant(r),
+    rating: r.rating,
+    price_band: r.price_band,
+    is_open: r.is_open,
+    open_hours: r.open_hours,
+    distance_km: Math.round(distanceKm(user, r) * 10) / 10,
+    travel_minutes: travelMinutes(r, user),
+  };
+}
+
+async function cityRows(db: Db, city: string) {
+  const [r, d] = await Promise.all([
+    db.query<Restaurant>("select * from restaurants where city = $1", [city]),
+    db.query<Dish>("select d.* from dishes d join restaurants r on r.id = d.restaurant_id where r.city = $1", [city]),
+  ]);
+  const byId = new Map(r.rows.map((x) => [x.id, x]));
+  return d.rows.map((dish) => ({ dish, restaurant: byId.get(dish.restaurant_id)! }));
+}
+
+function group(rows: Row[], user: User, c: Constraints, limit: number) {
+  const byR = new Map<string, Row[]>();
+  for (const x of rows) byR.set(x.restaurant.id, [...(byR.get(x.restaurant.id) ?? []), x]);
+  return [...byR.values()].slice(0, limit).map((list) => ({
+    ...restaurantView(list[0].restaurant, user),
+    dishes: list.slice(0, 4).map((x) => dishView(x.dish, c, x.travel)),
+  }));
+}
+
+/**
+ * Finds dishes this user can actually eat, grouped by restaurant. When nothing matches exactly, `results` stays
+ * empty and close options go in `alternatives` with what was relaxed, so an agent cannot pass one off as a match.
+ */
+export async function searchRestaurants(db: Db, user: User, c: Constraints, input: SearchInput) {
+  const q = parseQuery(input.query);
+  const cuisine = resolveCuisine(input.cuisine) ?? q.cuisine;
+  const minSpice = input.min_spice ?? q.minSpice;
+  const maxSpice = input.max_spice ?? q.maxSpice;
+  const limit = Math.min(input.limit ?? 5, 20);
+
+  const all: Row[] = (await cityRows(db, user.city)).map(({ dish, restaurant }) => {
+    const travel = travelMinutes(restaurant, user);
+    const words = new Set([...norm(dish.name), ...norm(restaurant.name), ...norm(restaurant.cuisine)]);
+    const hits = q.tokens.filter((t) => words.has(t)).length;
+    return { dish, restaurant, travel, eta: dish.prep_minutes + travel, score: q.tokens.length ? hits / q.tokens.length : 1, exact: hits === q.tokens.length };
+  });
+
+  const spiceOk = (x: Row) => (minSpice === undefined || x.dish.spice_level >= minSpice) && (maxSpice === undefined || x.dish.spice_level <= maxSpice);
+  const priceOk = (x: Row) => input.max_price === undefined || x.dish.price <= input.max_price;
+  const etaOk = (x: Row) => input.max_eta_minutes === undefined || x.eta <= input.max_eta_minutes;
+  const kindOk = (x: Row) =>
+    (!cuisine || x.restaurant.cuisine === cuisine) && (!input.veg_only || x.dish.veg_type === "veg") && (!input.min_rating || x.restaurant.rating >= input.min_rating);
+  const safe = (x: Row) => violations(x.dish, c).length === 0;
+  const open = (x: Row) => x.restaurant.is_open || !!input.include_closed;
+
+  const order = (rows: Row[], like?: { cuisines: Set<string>; spice: number }) => {
+    const closeness = (x: Row) => x.score * 3 + (like?.cuisines.has(x.restaurant.cuisine) ? 1 : 0) - (like ? Math.abs(x.dish.spice_level - like.spice) * 0.2 : 0);
+    const best = (x: Row) => closeness(x) + x.dish.rating / 5 + x.restaurant.rating / 10 - x.eta / 120;
+    return [...rows].sort((a, b) =>
+      input.sort === "price" ? a.dish.price - b.dish.price || best(b) - best(a)
+      : input.sort === "eta" ? a.eta - b.eta || best(b) - best(a)
+      : input.sort === "rating" ? b.dish.rating - a.dish.rating || best(b) - best(a)
+      : best(b) - best(a));
+  };
+
+  const asked = all.filter((x) => x.exact && kindOk(x) && spiceOk(x));
+  const matches = asked.filter((x) => safe(x) && open(x) && priceOk(x) && etaOk(x));
+  const blocked = asked.filter((x) => !safe(x) && priceOk(x) && etaOk(x));
+  const reasons = [...new Set(blocked.flatMap((x) => violations(x.dish, c).map((v) => v.reason)))];
+  const closed = [...new Set(asked.filter((x) => !x.restaurant.is_open).map((x) => plainLabel(x.restaurant.name)))];
+
+  let alternatives: ReturnType<typeof group> = [];
+  let relaxed: string[] = [];
+  if (!matches.length) {
+    const pool = all.filter((x) => safe(x) && x.restaurant.is_open);
+    // Similar means: same cuisine as what they asked for, and a similar spice level.
+    const like = asked.length
+      ? { cuisines: new Set(asked.map((x) => x.restaurant.cuisine)), spice: asked.reduce((s, x) => s + x.dish.spice_level, 0) / asked.length }
+      : undefined;
+    const attempts: [string[], (x: Row) => boolean][] = [
+      [["delivery time"], (x) => x.exact && kindOk(x) && spiceOk(x) && priceOk(x)],
+      [["dish"], (x) => x.score > 0 && spiceOk(x) && priceOk(x) && etaOk(x)],
+      [["price"], (x) => x.exact && kindOk(x) && spiceOk(x)],
+      [["dish", "cuisine"], (x) => spiceOk(x) && priceOk(x) && etaOk(x)],
+      [["dish", "cuisine", "delivery time"], (x) => spiceOk(x) && priceOk(x)],
+      [["dish", "cuisine", "delivery time", "spice", "price"], () => true],
+    ];
+    for (const [what, test] of attempts) {
+      const rows = pool.filter(test);
+      if (!rows.length) continue;
+      alternatives = group(order(rows, like), user, c, Math.min(limit, 4));
+      relaxed = what;
+      break;
+    }
+  }
+
+  const note = matches.length
+    ? "Every dish listed fits this user's diet and allergies. Prices are final: no delivery fee or tax is added."
+    : blocked.length
+      ? `What was asked for exists but is unsafe for this user (${reasons.join("; ")}). Say so, and offer the alternatives.`
+      : "Nothing matches exactly. Say so, and offer the alternatives as alternatives, not as a match.";
+  return {
+    city: user.city,
+    total_matches: matches.length,
+    results: group(order(matches), user, c, limit),
+    alternatives,
+    alternatives_relaxed: relaxed,
+    blocked_for_user: { count: blocked.length, reasons },
+    closed_restaurants: closed.slice(0, 5),
+    note,
+  };
+}
+
+export async function getMenu(db: Db, user: User, c: Constraints, restaurantId: string, onlyAllowed = false) {
+  const { rows } = await db.query<Restaurant>("select * from restaurants where id = $1", [restaurantId]);
+  if (!rows[0]) throw new DomainError("NOT_FOUND", `There is no restaurant with id ${plainLabel(restaurantId)}.`);
+  const dishes = await db.query<Dish>("select * from dishes where restaurant_id = $1 order by id", [restaurantId]);
+  const travel = travelMinutes(rows[0], user);
+  const views = dishes.rows.map((d) => dishView(d, c, travel));
+  return {
+    restaurant: restaurantView(rows[0], user),
+    dishes: onlyAllowed ? views.filter((d) => d.allowed) : views,
+    blocked_count: views.filter((d) => !d.allowed).length,
+  };
+}
