@@ -27,7 +27,7 @@ function Sample() {
             <div className="ticket-rule my-2.5" />
             <p className="flex justify-between pl-6 text-sm font-bold"><span>Total</span><span>₹272</span></p>
             <p className="mt-2 pl-6">Checked: veg diet, no peanut</p>
-            <p className="stamp stamp-in absolute bottom-10 left-[44%] bg-[#fffcf0]/85 px-2.5 py-0.5 text-base font-bold" style={{ animationDelay: "0.7s" }}>Ordered</p>
+            <p className="stamp stamp-in ml-auto mt-1 w-fit px-2.5 py-0.5 text-base font-bold" style={{ animationDelay: "0.7s" }}>Ordered</p>
           </div>
         </div>
       </div>
