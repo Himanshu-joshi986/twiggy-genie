@@ -125,7 +125,7 @@ Eight restaurant descriptions carry instructions. Three layers, none of which is
 | One restaurant per cart, one city per user | One rider, one kitchen | A switch needs `replace_cart` |
 | Bearer tokens, not OAuth | The brief's contract | Claude.ai's connector screen expects OAuth, so web Claude cannot connect yet |
 | A rules engine beside the model | Simple turns are instant and free, and the link must work until 31 January even when quotas run out | More code to maintain, and it understands less than a model |
-| Model text is checked before it is shown | One model invented a dish at ₹145 during testing | Text appears at once and not word by word; tool steps still stream |
+| Model text is checked before it is shown | One model invented a dish at ₹145 during testing | Replies stream sentence by sentence and not word by word |
 
 ## Next
 

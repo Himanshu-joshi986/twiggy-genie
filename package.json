@@ -10,7 +10,8 @@
     "db:setup": "tsx scripts/setup-db.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "evals": "tsx evals/run.ts"
+    "evals": "tsx evals/run.ts",
+    "check:live": "tsx scripts/check-live.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.149",

@@ -88,6 +88,32 @@ describe("backup engine", () => {
     const has = (await db.query("select 1 from dishes where restaurant_id = 'R041' and name ilike 'jeera rice%'")).rows.length > 0;
     expect(item ? /jeera rice/i.test(item.name) : !has).toBe(true);
   });
+  it("can finish the brief's own example: under 300, make it two, yes", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg", budget: 1000 }));
+    await c.say("something spicy under 300");
+    const one = (await c.cart()).total;
+    expect((await c.say("make it two")).text).toContain("\u20b9300 limit as per portion");
+    await c.say("yes");
+    expect(await c.orders()).toEqual([{ total: one * 2 }]);
+  });
+  it("keeps a swap inside the stated limit", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg", allergens: ["peanut"], budget: 5000 }));
+    await c.say("order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian");
+    await c.say("make it two");
+    await c.say("swap it for something less spicy");
+    await c.say("yes");
+    const [order] = await c.orders();
+    expect(order.total).toBeLessThanOrEqual(600);
+  });
+  it("takes a new limit in so many words", async () => {
+    const c = new Chat(await makeUser(db, { diet: "veg", budget: 5000 }));
+    await c.say("masala dosa and idli sambar");
+    await c.say("under 100");
+    expect((await c.say("yes")).text).toContain("raise it");
+    expect((await c.say("up to 900 is fine")).tools.map((t) => t.name)).toEqual(["preview_order"]);
+    await c.say("yes");
+    expect(await c.orders()).toHaveLength(1);
+  });
   it("remembers which dish a follow-up question is about", async () => {
     const c = new Chat(await makeUser(db, { diet: "veg" }));
     await c.say("is rava upma spicy?");
@@ -242,6 +268,12 @@ describe("failover", () => {
     const c = new Chat(await makeUser(db, { diet: "veg" }), { models: [scripted([() => ({ text: "Your order has been placed!" }), () => ({ text: "I have ordered it." })])] });
     expect((await c.say("masala dosa now")).text).not.toMatch(/has been placed|have ordered/);
     expect(await c.orders()).toHaveLength(0);
+  });
+  it("streams sentence by sentence and stops before a made-up price", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const c = new Chat(await makeUser(db), { models: [scripted([() => ({ text: "Soup is lovely in the rain. It costs Rs. 999 only. Buy it." })])] });
+    const { text } = await c.say("what goes well with rainy weather?");
+    expect(text).toBe("Soup is lovely in the rain. Tell me which one you like and I'll check the exact price.");
   });
   it("changes one dish and adds another in one message", async () => {
     const c = new Chat(await makeUser(db, { diet: "veg" }));

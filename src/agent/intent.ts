@@ -140,13 +140,17 @@ const LIMITS = [
   /\b(?:not (?:too )?spicy|spicy|teekha|tikha|mild)\b/gi, /\b(?:pure veg|vegetarian|jain|eggetarian)\b/gi,
 ];
 
+/** "Up to 600 is fine": a new limit and nothing else. */
+export const onlyRaisesLimit = (text: string) =>
+  readStated(text).max_total !== null && LIMITS.reduce((s, re) => s.replace(re, " "), text.toLowerCase()).split(/[^a-z]+/).filter(Boolean).every((w) => /^(?:ok|okay|yes|is|its|fine|good|thats|make|raise|increase|change|set|my|the|limit|budget|to|it|please|now|new|chalega)$/.test(w));
+
 /**
  * True when code understands every single word, so a model could add nothing but cost and delay. One word it does
  * not know ("without onion", "for my date") and the message goes to the model.
  */
 export function understoodFully(text: string, vocabulary: Set<string>): boolean {
   const t = text.trim().toLowerCase().replace(/[’`]/g, "'").replace(/(\d),(\d{3})/g, "$1$2");
-  if (COMMAND.test(t)) return true;
+  if (COMMAND.test(t) || onlyRaisesLimit(t)) return true;
   if (t.includes("?")) return false;
   const swap = t.match(/^(?:please\s+)?(?:swap|replace|change)\s+(.+?)\s+(?:for|with|to)\s+(.+?)[\s.!]*$/);
   if (swap) return `${swap[1]} ${swap[2]}`.split(/\s+/).every((w) => vocabulary.has(w) || /^(?:the|my|it|that|a|an|one|something|else|less|more|spicy|spicier|milder|mild)$/.test(w));

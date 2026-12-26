@@ -110,25 +110,48 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
           }),
           temperature: 0.2, maxOutputTokens: 900, maxRetries: 0, abortSignal: options.signal, onError: () => {}, // logged by the chain
         });
-        // Text waits until it has been checked. Replies are two or three sentences, so little is lost by not streaming them.
-        let reply = "";
+        // Text streams a sentence at a time, each one checked first, so that a made-up price never reaches the screen.
+        const textId = `t${++counter}`;
+        let waiting = "";
+        let shown = false;
+        untrue = false;
+        const flush = (all: boolean) => {
+          for (;;) {
+            const cut = all ? waiting.length : (waiting.match(SENTENCE)?.[0].length ?? 0);
+            if (!cut || untrue) return;
+            const sentence = waiting.slice(0, cut);
+            waiting = waiting.slice(cut);
+            if (!isGrounded(sentence, seen)) { untrue = true; return; }
+            // After a cart change the app shows the preview and says the rest itself.
+            if (used.some((t) => CART_EDITS.has(t))) continue;
+            const delta = shown ? tidy(sentence) : tidy(sentence).trimStart();
+            if (!delta) continue;
+            if (!shown) writer.write({ type: "text-start", id: textId });
+            shown = true;
+            writer.write({ type: "text-delta", id: textId, delta });
+          }
+        };
         const parts = toUIMessageStream({ stream: result.stream, sendStart: false, sendFinish: false, sendReasoning: false });
+        let failed = false;
         for await (const part of parts as unknown as AsyncIterable<UIMessageChunk>) {
-          if (part.type === "error") return false;
-          if (part.type === "text-delta") reply += part.delta;
+          if (part.type === "error") { failed = true; break; }
+          if (part.type === "text-delta") { waiting += part.delta; flush(false); }
+          if (part.type === "text-end") { waiting += "\n"; flush(true); }
           if (part.type.startsWith("text-")) continue;
           // Show the call that was really made, after unasked-for filters were removed.
           if (part.type === "tool-input-available") part.input = onlyStated(part.toolName, (part.input ?? {}) as Record<string, unknown>, userTexts);
           writer.write(part as Parameters<typeof writer.write>[0]);
         }
+        if (untrue) console.warn(`[genie] ${meta.model} made something up, reply dropped`);
+        if (shown) {
+          if (untrue) writer.write({ type: "text-delta", id: textId, delta: "Tell me which one you like and I'll check the exact price." });
+          writer.write({ type: "text-end", id: textId });
+        }
+        if (failed) return shown;
         const usage = await result.usage;
         meta.input_tokens += usage.inputTokens ?? 0;
         meta.output_tokens += usage.outputTokens ?? 0;
-        untrue = !isGrounded(reply, seen);
-        if (untrue) console.warn(`[genie] ${meta.model} made something up, reply dropped`);
-        // After a cart change the app shows the preview and says the rest itself.
-        else if (reply.trim() && !used.some((t) => CART_EDITS.has(t))) { writeText(writer, tidy(reply)); return true; }
-        return !!shownPreview || (!untrue && used.length > 0);
+        return shown || shownPreview !== undefined || (!untrue && used.length > 0);
       }
     },
   });
@@ -137,7 +160,9 @@ export function runGenie(db: Db, user: User, messages: GenieMessage[], options: 
 const CORRECTION = "Your last draft stated a price or an order that no tool returned, so it was thrown away. Look it up with a tool now and say only what the tool returns.";
 
 /** Internal ids mean nothing to a person. */
-const tidy = (reply: string) => reply.replace(/\s*[[(](?:id:?\s*)?[DR]\d{3,4}[\])]|\b[DR]\d{3,4}\b[:,]?\s*/g, "").trim();
+const tidy = (text: string) => text.replace(/\s*[[(](?:id:?\s*)?[DR]\d{3,4}[\])]|\b[DR]\d{3,4}\b[:,]?\s*/g, "");
+/** Up to the end of a sentence or line. "Rs. 200" is not two sentences, or the price would lose its unit. */
+const SENTENCE = /^[\s\S]*?(?:(?<!\brs)[.!?]\s+|\n+)/i;
 
 /** False if a reply quotes a rupee amount nobody has seen, or claims an order that the model cannot have placed. */
 export function isGrounded(reply: string, seen: unknown[]) {

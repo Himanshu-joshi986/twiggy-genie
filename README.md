@@ -69,6 +69,7 @@ cp .env.example .env         # optional: add a Gemini or Groq key
 npm run dev                  # http://localhost:3000
 npm test                     # unit, MCP and hostile-model tests
 npm run evals                # needs the app running
+npm run check:live -- --url http://localhost:3000   # every line of the brief, checked from outside
 ```
 
 With `DATABASE_URL` set, run `npm run db:setup` once. On Vercel the build does it.
@@ -143,6 +144,7 @@ This is the run after the fixes below. The run before them passed 44 of 46, also
 - *A late "yes" could order an old preview.* A yes now counts only when the preview is the last thing Genie showed.
 - *A model invented "Idli Sambar, ₹145"; the real price is ₹409.* That model was removed, and code now drops any reply with a price no tool returned.
 - *The model said Dosa House 41 has no jeera rice.* It has three. The model had added "South Indian" and "under ₹200" on its own. Code now removes any filter the user never mentioned.
+- *"Something spicy under 300", then "make it two", could never be ordered.* The ₹300 limit blocked ₹544. Found by `npm run check:live`, not by the evals. A limit now grows with the quantity, and the reply says so.
 - *An allergy named mid-chat removed the dish and left the user with nothing.* Genie now offers replacements in the same reply.
 - *A mid-chat dairy allergy was reported as a violation.* This one was the eval's mistake: it judged the cart from before the user had mentioned it.
 

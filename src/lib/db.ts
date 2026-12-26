@@ -90,7 +90,9 @@ async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) return openPostgres(url);
   if (process.env.VERCEL) throw new Error("DATABASE_URL is required in production");
-  return openPglite(process.env.PGLITE_DIR || undefined);
+  const db = await openPglite(process.env.PGLITE_DIR || undefined);
+  await (await import("../domain/users")).seedTestLogins(db); // hosted databases get these from npm run db:setup
+  return db;
 }
 
 /** Tests inject their own database. */

@@ -2,7 +2,7 @@ import type { Cart } from "../domain/cart";
 import { fixTypo } from "../domain/search";
 import type { Decision } from "./intent";
 import { effectiveAllergens } from "../domain/constraints";
-import { isExplicitYes, readStated, wantsAnything } from "./intent";
+import { isExplicitYes, onlyRaisesLimit, readStated, wantsAnything } from "./intent";
 import type { CallTool, ToolResult } from "./tools";
 
 /**
@@ -29,10 +29,10 @@ const about = (d: { name: string; price: number; spice_level: number; allergens:
   `${d.name} is ₹${d.price}, ${SPICE[d.spice_level]}, and takes about ${eta} min. ${d.allergens.length ? `It contains ${d.allergens.join(", ").replace(/_/g, " ")}.` : "It has no listed allergens."}`;
 const listed = (found: Found[]) => found.slice(0, 3).map((r) => `${r.dishes[0].name} from ${r.name} (₹${r.dishes[0].price}, ${r.dishes[0].eta_minutes} min)`).join("; ");
 
-export const OVER_LIMIT = "Your cart is above the limit you gave me. Remove something, or tell me a new limit.";
+export const OVER_LIMIT = "Your cart is above the limit you gave me. Remove something, or raise it, for example \"up to ₹600 is fine\".";
 
-async function preview(call: CallTool, intro = "") {
-  const p = await call("preview_order");
+async function preview(call: CallTool, intro = "", max_total?: number) {
+  const p = await call("preview_order", max_total ? { max_total } : {});
   // Tool errors are written for a model, so the one a user can run into here gets its own words.
   if (p.error === "OVER_STATED_LIMIT") return OVER_LIMIT;
   if (p.error) return `${intro} ${p.message}`.trim();
@@ -45,6 +45,20 @@ function offer(r: ToolResult) {
   const blocked = r.blocked_for_user as { count: number; reasons: string[] };
   const why = blocked.count ? `I can't order that for you: every match ${blocked.reasons.join(" / ")}.` : "I couldn't find an exact match for that.";
   return alts.length ? `${why} These are safe for you: ${alts.join("; ")}. Would you like one of them?` : `${why} Could you try a different dish or a higher limit?`;
+}
+
+/**
+ * "Something under 300" and then "make it two": the user knows two cost more than one, so the limit grows with
+ * the quantity and the reply says so. Without this, an order the user asked for could never be placed.
+ */
+async function changeQuantity(call: CallTool, cart: Cart, dishId: string, quantity: number) {
+  const line = cart.lines.find((l) => l.dish.id === dishId)!;
+  const r = await call("update_cart_item", { dish_id: dishId, quantity });
+  if (r.error) return `${r.message}`;
+  const limit = cart.row.max_total;
+  if (limit === null || cart.lines.length > 1 || quantity <= line.quantity || Number(r.total) <= limit) return preview(call, "Updated.");
+  const each = Math.floor(limit / line.quantity);
+  return preview(call, `Updated. I'm taking your ₹${each} limit as per portion.`, each * quantity);
 }
 
 /** "Dosa and idli": finds one restaurant that has every dish, because an order comes from one kitchen. */
@@ -132,8 +146,9 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
         .filter((d) => base(d.name) !== base(old.name))
         .filter((d) => (/less spicy|mild|kam/.test(t) ? d.spice_level < old.spice_level : /spicier|more spicy/.test(t) ? d.spice_level > old.spice_level : true))
         .filter((d) => !want.length || want.some((w) => words(d.name).includes(w)))
+        .filter((d) => cart.row.max_total === null || cart.total + (d.price - old.price) * line.quantity <= cart.row.max_total)
         .sort((a, b) => b.rating - a.rating)[0];
-      if (!pick) return "I couldn't find a fitting swap in this restaurant that is safe for you. Shall I look at other restaurants instead?";
+      if (!pick) return `I couldn't find a fitting swap in this restaurant that is safe for you${cart.row.max_total !== null ? ` and within ₹${cart.row.max_total}` : ""}. Shall I look at other restaurants instead?`;
       const added = await call("add_to_cart", { dish_id: pick.dish_id, quantity: line.quantity });
       if (added.error) return `${added.message}`;
       await call("update_cart_item", { dish_id: old.id, quantity: 0 });
@@ -141,15 +156,14 @@ export async function runRules(ctx: RulesContext, call: CallTool): Promise<strin
     }
     if (said.quantity && /\b(make|only|just|total|quantity|kar)\b/.test(t)) {
       const d = mentioned(t) ?? inCart[inCart.length - 1];
-      const r = await call("update_cart_item", { dish_id: d.id, quantity: said.quantity });
-      return r.error ? `${r.message}` : preview(call, "Updated.");
+      return changeQuantity(call, cart, d.id, said.quantity);
     }
     if (/^(?:ek aur|(?:one|1) more|another(?: one)?|add (?:one|another)(?: more)?|same again|double it)[\s.!]*$/.test(t) || /^\d{1,2}$/.test(t)) {
       const line = cart.lines[cart.lines.length - 1];
-      const r = await call("update_cart_item", { dish_id: line.dish.id, quantity: /^\d+$/.test(t) ? Number(t) : /double/.test(t) ? line.quantity * 2 : line.quantity + 1 });
-      return r.error ? `${r.message}` : preview(call, "Updated.");
+      return changeQuantity(call, cart, line.dish.id, /^\d+$/.test(t) ? Number(t) : /double/.test(t) ? line.quantity * 2 : line.quantity + 1);
     }
     if (/\b(cart|total|preview|checkout|bill)\b|\bhow (?:long|much time)\b/.test(t)) return preview(call);
+    if (onlyRaisesLimit(text)) return preview(call, "Got it, new limit noted.");
     if (ELSE.test(t)) {
       const now = inCart[inCart.length - 1];
       const f = await call("search_restaurants", {

@@ -120,3 +120,15 @@ export async function rateLimit(db: Db, key: string, max: number, windowSeconds:
      returning hits`, [key, windowSeconds]);
   if (rows[0].hits > max) throw new DomainError("RATE_LIMITED", "Too many requests. Please wait a little and try again.");
 }
+
+/** The public test logins listed in the README. Safe to run repeatedly. */
+export async function seedTestLogins(db: Db) {
+  for (const profile of [
+    { email: "veg@twiggy.test", name: "Asha", diet: "veg", allergens: ["peanut"], city: "Bengaluru", budget: 500 },
+    { email: "nonveg@twiggy.test", name: "Kabir", diet: "nonveg", allergens: ["shellfish"], city: "Chennai", budget: 800 },
+  ]) {
+    await signUp(db, { ...profile, password: "twiggy-demo" }).catch((e) => {
+      if (!(e instanceof DomainError && e.code === "EMAIL_TAKEN")) throw e;
+    });
+  }
+}
